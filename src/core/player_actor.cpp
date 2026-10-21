@@ -9,6 +9,8 @@
 #include "graphics/color.h"
 #include "graphics/debug_layer.h"
 #include "math/ray.h"
+#include "math/spring.h"
+#include "math/transform.h"
 #include "math/vector3.h"
 
 using namespace std::literals;
@@ -70,7 +72,8 @@ namespace ufps
           _input_map{input_map},
           _character_controller{character_controller},
           _scene{scene},
-          _walk_sound_timer{}
+          _walk_sound_timer{},
+          _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f}
     {
         service<CameraHandle>() = _camera;
     }
@@ -100,6 +103,8 @@ namespace ufps
         yaw += _input_map.delta_x;
         pitch -= _input_map.delta_y;
 
+        const auto &[pos, _] = _recoil_spring.update(delta);
+
         constexpr auto pitch_eps = 0.0001f;
         pitch = std::clamp(pitch, (-std::numbers::pi_v<float> / 2.f) + pitch_eps, (std::numbers::pi_v<float> / 2.f) - pitch_eps);
 
@@ -111,6 +116,7 @@ namespace ufps
         const auto transform = player->transform();
 
         auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{yaw, pitch, 0.f}};
+        new_transform = new_transform * Transform{{}, {1.f}, {0.f, -pos, 0.f}};
         new_transform.position.y = transform.position.y;
 
         player->set_transform(new_transform);
@@ -122,6 +128,7 @@ namespace ufps
                 _shoot_timer = {};
 
                 am.play("single-laser-shot.wav");
+                _recoil_spring.add_position(0.05f);
 
                 const auto bullet_ray = Ray{camera->transform().position, camera->direction() * 100.f};
 

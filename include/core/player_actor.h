@@ -11,6 +11,7 @@
 #include "core/scene.h"
 #include "events/input_map.h"
 #include "graphics/color.h"
+#include "math/spring.h"
 #include "math/vector3.h"
 #include "physics/virtual_character_controller.h"
 
@@ -35,6 +36,7 @@ namespace ufps
         const Scene &_scene;
         Duration _walk_sound_timer;
         Duration _shoot_timer;
+        Spring _recoil_spring;
     };
 
 }
