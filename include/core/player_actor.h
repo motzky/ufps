@@ -22,6 +22,7 @@ namespace ufps
     public:
         PlayerActor(
             EntityHandle entity,
+            EntityHandle gun,
             const InputMap &input_map,
             VirtualCharacterController &character_controller,
             const Scene &scene);
@@ -30,6 +31,7 @@ namespace ufps
         auto update(Duration delta) -> void override;
 
     private:
+        EntityHandle _gun;
         const InputMap &_input_map;
         VirtualCharacterController &_character_controller;
         std::vector<std::tuple<Vector3, Vector3, Color>> _pew_pew_lines;
@@ -37,6 +39,7 @@ namespace ufps
         Duration _walk_sound_timer;
         Duration _shoot_timer;
         Spring _recoil_spring;
+        Spring _turn_spring;
     };
 
 }

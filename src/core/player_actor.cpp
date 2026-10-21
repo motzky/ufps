@@ -65,15 +65,18 @@ namespace ufps
 {
     PlayerActor::PlayerActor(
         EntityHandle entity,
+        EntityHandle gun,
         const InputMap &input_map,
         VirtualCharacterController &character_controller,
         const Scene &scene)
         : Actor{entity},
+          _gun{gun},
           _input_map{input_map},
           _character_controller{character_controller},
           _scene{scene},
           _walk_sound_timer{},
-          _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f}
+          _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f},
+          _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f}
     {
         service<CameraHandle>() = _camera;
     }
@@ -120,6 +123,23 @@ namespace ufps
         new_transform.position.y = transform.position.y;
 
         player->set_transform(new_transform);
+
+        auto gun = em[_gun];
+        contract_assert(gun);
+
+        const auto &[gun_pos, _] = _turn_spring.update(delta);
+
+        static auto gun_roll = float{};
+        const auto roll_delta = gun_pos - gun_roll;
+        gun_roll = gun_pos;
+
+        static auto gun_pitch = float{};
+        const auto pitch_delta = pos - gun_pitch;
+        gun_pitch = pos;
+
+        _turn_spring.add_position(_input_map.delta_x * 0.05f);
+        const auto gun_transform = gun->local_transform() * Transform{{}, {1.f}, Quaternion{-roll_delta, 0.f, -pitch_delta}};
+        gun->set_transform(gun_transform);
 
         if (const auto mouse_event = _input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
         {

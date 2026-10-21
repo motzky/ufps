@@ -518,7 +518,7 @@ auto start(int argc, char **argv) -> int
                                                      { return em[e]->name() == "player"; });
     ufps::ensure(player_entity_handle != std::ranges::cend(entity_handles), "no player in scene");
 
-    auto player_actor = ufps::PlayerActor{*player_entity_handle, input_map, player_controller, scene};
+    auto player_actor = ufps::PlayerActor{*player_entity_handle, scene.gun(), input_map, player_controller, scene};
 
     const auto flycam_entity_handle = std::ranges::find_if(entity_handles, [&](auto e)
                                                            { return em[e]->name() == "flycam"; });
