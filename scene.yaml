@@ -110,9 +110,9 @@ Description:
           Transform:
             position:
               Vector3:
-                x: 1.3432078
+                x: 1.6523145
                 y: 2
-                z: -1.9678961
+                z: 0.3826829
             scale:
               Vector3:
                 x: 1
@@ -120,10 +120,10 @@ Description:
                 z: 1
             rotation:
               Quaternion:
-                x: -0.12332099
-                y: 0.25481662
-                z: -0.032783676
-                w: -0.9585331
+                x: -0.07728086
+                y: 0.81907994
+                z: -0.11364842
+                w: -0.5569738
         aabb:
           AABB:
             min:
@@ -145,20 +145,20 @@ Description:
                 Transform:
                   position:
                     Vector3:
-                      x: 0
-                      y: 0
-                      z: 0
+                      x: 1.6523145
+                      y: 2
+                      z: 0.3826829
                   scale:
                     Vector3:
-                      x: 1
+                      x: 1.0000001
                       y: 1
-                      z: 1
+                      z: 1.0000002
                   rotation:
                     Quaternion:
-                      x: 0
-                      y: 0
-                      z: 0
-                      w: 1
+                      x: 0.07728085
+                      y: -0.81908005
+                      z: 0.11364845
+                      w: 0.55697364
               fov: 0.7853982
               width: 3840
               height: 2160
@@ -172,9 +172,9 @@ Description:
           Transform:
             position:
               Vector3:
-                x: -0.6115605
-                y: 1.8277693
-                z: 2.0590892
+                x: 0
+                y: 2
+                z: 0
             scale:
               Vector3:
                 x: 1
@@ -182,10 +182,10 @@ Description:
                 z: 1
             rotation:
               Quaternion:
-                x: -0.0014275977
-                y: 0.9985405
-                z: -0.041963935
-                w: -0.033969983
+                x: 0
+                y: 1
+                z: 0
+                w: -4.371139e-08
         aabb:
           AABB:
             min:
@@ -210,7 +210,7 @@ Description:
                   position:
                     Vector3:
                       x: 0
-                      y: 0
+                      y: 2
                       z: 0
                   scale:
                     Vector3:
@@ -220,9 +220,9 @@ Description:
                   rotation:
                     Quaternion:
                       x: 0
-                      y: 0
+                      y: 1
                       z: 0
-                      w: 1
+                      w: -4.371139e-08
               fov: 0.7853982
               width: 1920
               height: 1080
@@ -789,14 +789,14 @@ Description:
           AABB:
             min:
               Vector3:
-                x: -3.327793
-                y: -0.1192618
+                x: -4.093223
+                y: -0.38264126
                 z: -8
             max:
               Vector3:
-                x: 4.081047
-                y: 4.279462
-                z: 3.7758843e-17
+                x: 4.104806
+                y: 4.4271092
+                z: 4.7683716e-07
         rigid_bodies: ~
         render_entities:
           - SM_Corridor019_06_08_B.fbx
@@ -1156,7 +1156,7 @@ Description:
         light: ~
     - Description:
         name: north_corridor_0_alert_light
-        emissive_strength: 2.002305
+        emissive_strength: 6.506133
         transform:
           Transform:
             position:
@@ -1208,7 +1208,7 @@ Description:
               linear_attenuation: 1.692
               quadratic_attenuation: 1.319
               specular_power: 32
-              intensity: 2.002305
+              intensity: 6.506133
     - Description:
         name: level_child_0
         emissive_strength: 1
@@ -1370,27 +1370,27 @@ Description:
                 z: 0.6670682
             scale:
               Vector3:
-                x: 0.0075807797
-                y: 0.00704042
-                z: 0.007636256
+                x: 0.0075784023
+                y: 0.00704038
+                z: 0.0076339208
             rotation:
               Quaternion:
-                x: 0.04
-                y: 0.72
-                z: 0.06
-                w: 0.69
+                x: -0.0055481424
+                y: 0.72239006
+                z: 0.012460423
+                w: 0.69135123
         aabb:
           AABB:
             min:
               Vector3:
-                x: -0.053433396
-                y: -0.5502794
-                z: -0.14810744
+                x: -49.994473
+                y: -21.191158
+                z: -6.246684
             max:
               Vector3:
-                x: 0.053433403
-                y: 0.41483355
-                z: 0.19927938
+                x: 49.53155
+                y: 20.872263
+                z: 6.2466774
         rigid_bodies: ~
         render_entities:
           - SciFiRifle01_1.fbx
