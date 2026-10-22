@@ -76,7 +76,10 @@ namespace ufps
           _scene{scene},
           _walk_sound_timer{},
           _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f},
-          _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f}
+          _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f},
+          _yaw{std::numbers::pi_v<float>},
+          _pitch{},
+          _recoil_target{}
     {
         service<CameraHandle>() = _camera;
     }
@@ -100,55 +103,14 @@ namespace ufps
         const auto camera = cm[_camera];
         contract_assert(camera);
 
-        static auto yaw = std::numbers::pi_v<float>;
-        static auto pitch = 0.f;
-
-        yaw += _input_map.delta_x;
-        pitch -= _input_map.delta_y;
-
-        const auto &[pos, _] = _recoil_spring.update(delta);
-
-        constexpr auto pitch_eps = 0.0001f;
-        pitch = std::clamp(pitch, (-std::numbers::pi_v<float> / 2.f) + pitch_eps, (std::numbers::pi_v<float> / 2.f) - pitch_eps);
-
-        _character_controller.set_walk_direction(walk_direction(_input_map, *camera));
-
-        auto player = em[_entity];
-        contract_assert(player);
-
-        const auto transform = player->transform();
-
-        auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{yaw, pitch, 0.f}};
-        new_transform = new_transform * Transform{{}, {1.f}, {0.f, -pos, 0.f}};
-        new_transform.position.y = transform.position.y;
-
-        player->set_transform(new_transform);
-
-        auto gun = em[_gun];
-        contract_assert(gun);
-
-        const auto &[gun_pos, _] = _turn_spring.update(delta);
-
-        static auto gun_roll = float{};
-        const auto roll_delta = gun_pos - gun_roll;
-        gun_roll = gun_pos;
-
-        static auto gun_pitch = float{};
-        const auto pitch_delta = pos - gun_pitch;
-        gun_pitch = pos;
-
-        _turn_spring.add_position(_input_map.delta_x * 0.05f);
-        const auto gun_transform = gun->local_transform() * Transform{{}, {1.f}, Quaternion{-roll_delta, 0.f, -pitch_delta}};
-        gun->set_transform(gun_transform);
-
         if (const auto mouse_event = _input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
         {
             if (_shoot_timer >= 600ms)
             {
                 _shoot_timer = {};
+                _recoil_target += 0.02f;
 
                 am.play("single-laser-shot.wav");
-                _recoil_spring.add_position(0.05f);
 
                 const auto bullet_ray = Ray{camera->transform().position, camera->direction() * 100.f};
 
@@ -164,6 +126,58 @@ namespace ufps
                 }
             }
         }
+        else
+        {
+            _recoil_target = {};
+        }
+
+        _recoil_spring.set_equilibrium_position(_recoil_target);
+        const auto recoil = _recoil_spring.update(delta);
+
+        auto mouse_delta = _input_map.delta_y;
+
+        if (mouse_delta > 0.f && recoil > 0.f)
+        {
+            const auto compensation = std::min(mouse_delta, recoil);
+            _recoil_spring.add_impulse(-compensation);
+            _recoil_target = std::max(0.f, _recoil_target - compensation);
+            _recoil_spring.set_equilibrium_position(_recoil_target);
+        }
+
+        _pitch += mouse_delta;
+        _yaw -= _input_map.delta_x;
+
+        constexpr auto pitch_eps = 0.0001f;
+        _pitch = std::clamp(_pitch, (-std::numbers::pi_v<float> / 2.f) + pitch_eps, (std::numbers::pi_v<float> / 2.f) - pitch_eps);
+
+        _character_controller.set_walk_direction(walk_direction(_input_map, *camera));
+
+        auto player = em[_entity];
+        contract_assert(player);
+
+        const auto transform = player->transform();
+
+        auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{_yaw, _pitch, 0.f}};
+        new_transform.position.y = transform.position.y;
+
+        player->set_transform(new_transform);
+
+        auto gun = em[_gun];
+        contract_assert(gun);
+
+        const auto gun_pos = _turn_spring.update(delta);
+
+        static auto gun_roll = float{};
+        const auto roll_delta = gun_pos - gun_roll;
+        gun_roll = gun_pos;
+
+        static auto gun_pitch = float{};
+        const auto pitch_delta = recoil - gun_pitch;
+        gun_pitch = recoil;
+
+        _turn_spring.add_impulse(_input_map.delta_x * 0.05f);
+        const auto gun_transform = gun->local_transform() * Transform{{}, {1.f}, Quaternion{-roll_delta, 0.f, -pitch_delta}};
+        gun->set_transform(gun_transform);
 
         for (const auto &[start, end, color] : _pew_pew_lines)
         {

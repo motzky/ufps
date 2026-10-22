@@ -10,12 +10,6 @@ namespace ufps
     class Spring
     {
     public:
-        struct State
-        {
-            float position;
-            float velocity;
-        };
-
         enum class DampingMode
         {
             OVER,
@@ -31,12 +25,15 @@ namespace ufps
             DampingMode damping_mode,
             float damping_ratio);
 
-        constexpr auto add_position(float pos_delta) -> void;
+        constexpr auto add_impulse(float pos_delta) -> void;
 
-        constexpr auto update(Duration delta) -> State;
+        constexpr auto set_equilibrium_position(float equilibrium) -> void;
+
+        constexpr auto update(Duration delta) -> float;
 
     private:
-        State _state;
+        float _position;
+        float _velocity;
         float _equilibrium_position;
         float _angular_frequency;
         DampingMode _damping_mode;
@@ -55,7 +52,8 @@ namespace ufps
         float angular_frequency,
         DampingMode damping_mode,
         float damping_ratio)
-        : _state{.position = position, .velocity = velocity},
+        : _position{position},
+          _velocity{velocity},
           _equilibrium_position{equilibrium_position},
           _angular_frequency{angular_frequency},
           _damping_mode{damping_mode},
@@ -78,12 +76,17 @@ namespace ufps
         }
     }
 
-    constexpr auto Spring::add_position(float pos_delta) -> void
+    constexpr auto Spring::add_impulse(float pos_delta) -> void
     {
-        _state.position += pos_delta;
+        _position += pos_delta;
     }
 
-    constexpr auto Spring::update(Duration delta) -> State
+    constexpr auto Spring::set_equilibrium_position(float equilibrium) -> void
+    {
+        _equilibrium_position = equilibrium;
+    }
+
+    constexpr auto Spring::update(Duration delta) -> float
     {
         const auto delta_time = std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
         switch (_damping_mode)
@@ -154,13 +157,13 @@ namespace ufps
             break;
         }
 
-        const auto old_pos = _state.position - _equilibrium_position;
-        const auto old_vel = _state.velocity;
+        const auto old_pos = _position - _equilibrium_position;
+        const auto old_vel = _velocity;
 
-        _state.position = old_pos * _pos_pos_coef + old_vel * _pos_vel_coef + _equilibrium_position;
-        _state.velocity = old_pos * _vel_pos_coef + old_vel * _vel_vel_coef;
+        _position = old_pos * _pos_pos_coef + old_vel * _pos_vel_coef + _equilibrium_position;
+        _velocity = old_pos * _vel_pos_coef + old_vel * _vel_vel_coef;
 
-        return _state;
+        return _position;
     }
 
 }
