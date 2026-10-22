@@ -144,8 +144,8 @@ namespace ufps
             _recoil_spring.set_equilibrium_position(_recoil_target);
         }
 
-        _pitch += mouse_delta;
-        _yaw -= _input_map.delta_x;
+        _pitch -= mouse_delta;
+        _yaw += _input_map.delta_x;
 
         constexpr auto pitch_eps = 0.0001f;
         _pitch = std::clamp(_pitch, (-std::numbers::pi_v<float> / 2.f) + pitch_eps, (std::numbers::pi_v<float> / 2.f) - pitch_eps);
