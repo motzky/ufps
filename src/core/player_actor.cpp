@@ -157,7 +157,7 @@ namespace ufps
 
         const auto transform = player->transform();
 
-        auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{_yaw, _pitch, 0.f}};
+        auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{_yaw, _pitch - recoil, 0.f}};
         new_transform.position.y = transform.position.y;
 
         player->set_transform(new_transform);
