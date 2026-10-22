@@ -84,6 +84,16 @@ namespace ufps
         service<CameraHandle>() = _camera;
     }
 
+    auto PlayerActor::gun() const -> const Gun &
+    {
+        return _gun;
+    }
+
+    auto PlayerActor::set_gun(Gun gun) -> void
+    {
+        _gun = std::move(gun);
+    }
+
     auto PlayerActor::update(Duration delta) -> void
     {
         const auto &[em, cm, dl, am] = services<EntityManager, CameraManager, DebugLayer, AudioManager>();
