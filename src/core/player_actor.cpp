@@ -105,7 +105,7 @@ namespace ufps
 
         if (const auto mouse_event = _input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
         {
-            if (_shoot_timer >= 600ms)
+            if (_shoot_timer >= 100ms)
             {
                 _shoot_timer = {};
                 _recoil_target += 0.02f;
