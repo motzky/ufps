@@ -1390,6 +1390,11 @@ namespace ufps
 
             if (::ImGui::Button("Save"))
             {
+                const auto gun_yaml = ufps::yaml::serialize(desc);
+                contract_assert(gun_yaml);
+                auto out = std::ofstream("gun.yaml");
+
+                out << *gun_yaml;
             }
 
             auto fire_rate = BoundedUint32<0u, 10'000u>{

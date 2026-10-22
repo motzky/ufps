@@ -1,18 +1,20 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
 #include <concepts>
 #include <expected>
 #include <meta>
 #include <optional>
+#include <ratio>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <type_traits>
 
-#include <yaml-cpp/node/node.h>
 #include <yaml-cpp/yaml.h>
 
+#include "core/clock.h"
 #include "math/bounded_number.h"
 #include "math/matrix4.h"
 #include "utils/exception.h"
@@ -22,6 +24,12 @@ namespace ufps::yaml
 
     namespace impl
     {
+        struct DurationValue
+        {
+            std::uint64_t value;
+            std::string units;
+        };
+
         template <class T>
         concept Bounded = requires {
             typename T::type;
@@ -54,26 +62,40 @@ namespace ufps::yaml
         concept CanPushBack = requires(T t, S s) { t.push_back(s); };
 
         template <Class T>
-        auto do_serialize(const T &obj) -> ::YAML::Node;
-        auto do_serialize(const Map auto &obj) -> ::YAML::Node;
-        auto do_serialize(const Matrix4 &obj) -> ::YAML::Node;
+        auto do_serialize(const T &obj) -> std::expected<::YAML::Node, std::string>;
+        auto do_serialize(const Map auto &obj) -> std::expected<::YAML::Node, std::string>;
+        auto do_serialize(const Matrix4 &obj) -> std::expected<::YAML::Node, std::string>;
 
         template <Class T>
         auto do_deserialize(const ::YAML::Node &node) -> std::expected<T, std::string>;
 
-        auto do_serialize(const BaseType auto &obj) -> ::YAML::Node
+        auto do_serialize(const BaseType auto &obj) -> std::expected<::YAML::Node, std::string>
         {
             return ::YAML::Node{obj};
         }
 
+        inline auto do_serialize(const Duration &obj) -> std::expected<::YAML::Node, std::string>
+        {
+            const auto value = DurationValue{
+                .value = static_cast<std::uint64_t>(obj.count()),
+                .units = std::format("{:%q}", obj)};
+            auto inner_object = do_serialize(value);
+            if (!inner_object)
+            {
+                return std::unexpected(inner_object.error());
+            }
+
+            return *inner_object;
+        }
+
         template <Bounded T>
-        auto do_serialize(const T &obj) -> ::YAML::Node
+        auto do_serialize(const T &obj) -> std::expected<::YAML::Node, std::string>
         {
             return ::YAML::Node(*obj);
         }
 
         template <Enum T>
-        auto do_serialize(const T &obj) -> ::YAML::Node
+        auto do_serialize(const T &obj) -> std::expected<::YAML::Node, std::string>
         {
             auto node = ::YAML::Node{};
 
@@ -86,47 +108,61 @@ namespace ufps::yaml
                 }
             }
 
-            node = "<unknown>";
-            return node;
+            return std::unexpected(std::format("unknown enum: {}", obj));
         }
 
-        auto do_serialize(const Array auto &obj) -> ::YAML::Node
+        auto do_serialize(const Array auto &obj) -> std::expected<::YAML::Node, std::string>
         {
             auto node = ::YAML::Node{};
 
             for (const auto &e : obj)
             {
-                node.push_back(do_serialize(e));
+                auto inner_node = do_serialize(e);
+                if (!inner_node)
+                {
+                    return std::unexpected(inner_node.error());
+                }
+                node.push_back(std::move(*inner_node));
             }
 
             return node;
         }
 
-        auto do_serialize(const Map auto &obj) -> ::YAML::Node
+        auto do_serialize(const Map auto &obj) -> std::expected<::YAML::Node, std::string>
         {
             auto node = ::YAML::Node{};
 
             for (const auto &[k, v] : obj)
             {
-                node[k] = do_serialize(v);
+                auto inner_object = do_serialize(v);
+                if (!inner_object)
+                {
+                    return std::unexpected(inner_object.error());
+                }
+                node[k] = std::move(*inner_object);
             }
 
             return node;
         }
 
-        auto do_serialize(const Sparse auto &obj) -> ::YAML::Node
+        auto do_serialize(const Sparse auto &obj) -> std::expected<::YAML::Node, std::string>
         {
             auto node = ::YAML::Node{};
 
             for (const auto &e : obj.data())
             {
-                node.push_back(do_serialize(e));
+                auto inner_object = do_serialize(e);
+                if (!inner_object)
+                {
+                    return std::unexpected(inner_object.error());
+                }
+                node.push_back(std::move(*inner_object));
             }
 
             return node;
         }
 
-        inline auto do_serialize(const Matrix4 &obj) -> ::YAML::Node
+        inline auto do_serialize(const Matrix4 &obj) -> std::expected<::YAML::Node, std::string>
         {
             auto node = ::YAML::Node{};
             std::ranges::for_each(obj.data(), [&node](auto e)
@@ -135,7 +171,7 @@ namespace ufps::yaml
         }
 
         template <Class T>
-        auto do_serialize(const T &obj) -> ::YAML::Node
+        auto do_serialize(const T &obj) -> std::expected<::YAML::Node, std::string>
         {
             auto node = ::YAML::Node{};
             auto members = ::YAML::Node{};
@@ -143,7 +179,12 @@ namespace ufps::yaml
             constexpr auto ctx = std::meta::access_context::current();
             template for (constexpr auto e : std::define_static_array(std::meta::nonstatic_data_members_of(^^T, ctx)))
             {
-                members[std::meta::identifier_of(e)] = do_serialize(obj.[:e:]);
+                auto inner_object = do_serialize(obj.[:e:]);
+                if (!inner_object)
+                {
+                    return std::unexpected(inner_object.error());
+                }
+                members[std::meta::identifier_of(e)] = std::move(*inner_object);
             }
 
             node[std::meta::identifier_of(^^T)] = members;
@@ -155,6 +196,23 @@ namespace ufps::yaml
         auto do_deserialize(const ::YAML::Node &node) -> std::expected<T, std::string>
         {
             return node.as<T>();
+        }
+
+        template <>
+        inline auto do_deserialize(const ::YAML::Node &node) -> std::expected<Duration, std::string>
+        {
+            const auto value = do_deserialize<DurationValue>(node);
+            if (!value)
+            {
+                return std::unexpected(value.error());
+            }
+
+            if (value->units == "us")
+            {
+                return std::chrono::microseconds{value->value};
+            }
+
+            return std::unexpected(std::format("unknwon units: {}", value->units));
         }
 
         template <Bounded T>
@@ -299,12 +357,13 @@ namespace ufps::yaml
     {
         try
         {
-            auto node = impl::do_serialize(obj);
-
-            auto ss = std::stringstream{};
-            ss << node;
-
-            return ss.str();
+            return impl::do_serialize(obj).and_then(
+                [](const auto &e) -> std::expected<std::string, std::string>
+                {
+                    auto ss = std::stringstream{};
+                    ss << e;
+                    return ss.str();
+                });
         }
         catch (const ::YAML::Exception &e)
         {
