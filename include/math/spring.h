@@ -15,8 +15,8 @@ namespace ufps
             float velocity,
             float equilibrium_position,
             float angular_frequency,
-            float damping_ratio = 1.f);
-        pre(angular_frequency > 1.f);
+            float damping_ratio = 1.f)
+            pre(angular_frequency > 1.f);
 
         constexpr auto add_impulse(float pos_delta) -> void;
 
