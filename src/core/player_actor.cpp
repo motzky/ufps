@@ -75,8 +75,8 @@ namespace ufps
           _character_controller{character_controller},
           _scene{scene},
           _walk_sound_timer{},
-          _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f},
-          _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, Spring::DampingMode::CRITICAL, 1.f},
+          _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
+          _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>},
           _yaw{std::numbers::pi_v<float>},
           _pitch{},
           _recoil_target{}

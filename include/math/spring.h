@@ -10,20 +10,13 @@ namespace ufps
     class Spring
     {
     public:
-        enum class DampingMode
-        {
-            OVER,
-            CRITICAL,
-            UNDER,
-        };
-
         constexpr Spring(
             float position,
             float velocity,
             float equilibrium_position,
             float angular_frequency,
-            DampingMode damping_mode,
-            float damping_ratio);
+            float damping_ratio = 1.f);
+        pre(angular_frequency > 1.f);
 
         constexpr auto add_impulse(float pos_delta) -> void;
 
@@ -36,7 +29,6 @@ namespace ufps
         float _velocity;
         float _equilibrium_position;
         float _angular_frequency;
-        DampingMode _damping_mode;
         float _damping_ratio;
 
         float _pos_pos_coef;
@@ -50,30 +42,17 @@ namespace ufps
         float velocity,
         float equilibrium_position,
         float angular_frequency,
-        DampingMode damping_mode,
         float damping_ratio)
         : _position{position},
           _velocity{velocity},
           _equilibrium_position{equilibrium_position},
           _angular_frequency{angular_frequency},
-          _damping_mode{damping_mode},
           _damping_ratio{damping_ratio},
           _pos_pos_coef{1.f},
           _pos_vel_coef{},
           _vel_pos_coef{},
           _vel_vel_coef{1.f}
     {
-        contract_assert(damping_ratio >= 0.f);
-        contract_assert(angular_frequency >= 0.f);
-
-        if (damping_mode == DampingMode::OVER)
-        {
-            contract_assert(damping_ratio > 1.f);
-        }
-        else if (damping_mode == DampingMode::UNDER)
-        {
-            contract_assert(damping_ratio < 1.f);
-        }
     }
 
     constexpr auto Spring::add_impulse(float pos_delta) -> void
@@ -89,11 +68,8 @@ namespace ufps
     constexpr auto Spring::update(Duration delta) -> float
     {
         const auto delta_time = std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
-        switch (_damping_mode)
-        {
-            using enum DampingMode;
 
-        case OVER:
+        if (_damping_ratio > 1.f)
         {
             const auto za = -_angular_frequency * _damping_ratio;
             const auto zb = _angular_frequency * sqrtf(_damping_ratio * _damping_ratio - 1.0f);
@@ -115,23 +91,8 @@ namespace ufps
             _pos_vel_coef = -e1_Over_TwoZb + e2_Over_TwoZb;
             _vel_pos_coef = (z1e1_Over_TwoZb - z2e2_Over_TwoZb + e2) * z2;
             _vel_vel_coef = -z1e1_Over_TwoZb + z2e2_Over_TwoZb;
-
-            break;
         }
-        case CRITICAL:
-        {
-            const auto exp_term = expf(-_angular_frequency * delta_time);
-            const auto timeExp = delta_time * exp_term;
-            const auto timeExpFreq = timeExp * _angular_frequency;
-
-            _pos_pos_coef = timeExpFreq + exp_term;
-            _pos_vel_coef = timeExp;
-
-            _vel_pos_coef = -_angular_frequency * timeExpFreq;
-            _vel_vel_coef = -timeExpFreq + exp_term;
-            break;
-        }
-        case UNDER:
+        else if (_damping_ratio > 1.f)
         {
             const auto omega_zeta = _angular_frequency * _damping_ratio;
             const auto alpha = _angular_frequency * sqrtf(1.0f - _damping_ratio * _damping_ratio);
@@ -150,11 +111,18 @@ namespace ufps
 
             _vel_pos_coef = -exp_sin * alpha - omega_zeta * exp_omega_zeta_sin_over_alpha;
             _vel_vel_coef = exp_cos - exp_omega_zeta_sin_over_alpha;
-            break;
         }
+        else
+        {
+            const auto exp_term = expf(-_angular_frequency * delta_time);
+            const auto timeExp = delta_time * exp_term;
+            const auto timeExpFreq = timeExp * _angular_frequency;
 
-        default:
-            break;
+            _pos_pos_coef = timeExpFreq + exp_term;
+            _pos_vel_coef = timeExp;
+
+            _vel_pos_coef = -_angular_frequency * timeExpFreq;
+            _vel_vel_coef = -timeExpFreq + exp_term;
         }
 
         const auto old_pos = _position - _equilibrium_position;
@@ -165,5 +133,4 @@ namespace ufps
 
         return _position;
     }
-
 }
