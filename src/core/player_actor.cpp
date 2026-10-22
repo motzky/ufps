@@ -77,6 +77,7 @@ namespace ufps
           _walk_sound_timer{},
           _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
           _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>},
+          _bob_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, 0.5f},
           _yaw{std::numbers::pi_v<float>},
           _pitch{},
           _recoil_target{}
@@ -96,6 +97,7 @@ namespace ufps
             if (_walk_sound_timer >= 600ms)
             {
                 am.play("walk.wav");
+                _bob_spring.add_impulse(0.01f);
                 _walk_sound_timer = {};
             }
         }
@@ -175,8 +177,15 @@ namespace ufps
         const auto pitch_delta = recoil - gun_pitch;
         gun_pitch = recoil;
 
+        const auto bob_amount = _bob_spring.update(delta);
+
+        static auto bob = float{};
+        const auto bob_delta = bob_amount - bob;
+        bob = bob_amount;
+
         _turn_spring.add_impulse(_input_map.delta_x * 0.05f);
-        const auto gun_transform = gun->local_transform() * Transform{{}, {1.f}, Quaternion{-roll_delta, 0.f, -pitch_delta}};
+        auto gun_transform = gun->local_transform() * Transform{{}, {1.f}, Quaternion{-roll_delta, 0.f, -pitch_delta}};
+        gun_transform.position.y += bob_delta;
         gun->set_transform(gun_transform);
 
         for (const auto &[start, end, color] : _pew_pew_lines)

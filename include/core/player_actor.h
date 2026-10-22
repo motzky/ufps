@@ -40,6 +40,7 @@ namespace ufps
         Duration _shoot_timer;
         Spring _recoil_spring;
         Spring _turn_spring;
+        Spring _bob_spring;
         float _yaw;
         float _pitch;
         float _recoil_target;
