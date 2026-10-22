@@ -1,11 +1,13 @@
 #include "graphics/debug_renderer.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstring>
 #include <memory>
 #include <meta>
 #include <ranges>
+#include <ratio>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -1384,7 +1386,20 @@ namespace ufps
         {
             ::ImGui::PushID("player_info");
 
-            ::ImGui::Button("Save");
+            auto desc = _player_actor.gun().description();
+
+            if (::ImGui::Button("Save"))
+            {
+            }
+
+            auto fire_rate = BoundedUint32<0u, 10'000u>{
+                static_cast<std::uint32_t>(std::chrono::duration_cast<std::chrono::milliseconds>(desc.fire_rate).count())};
+
+            create_debug_control("fire_rate", fire_rate);
+
+            desc.fire_rate = std::chrono::milliseconds{fire_rate};
+
+            _player_actor.set_gun(Gun{desc});
 
             ::ImGui::PopID();
         }
