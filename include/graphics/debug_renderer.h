@@ -7,6 +7,7 @@
 #include "core/camera_manager.h"
 #include "core/entity.h"
 #include "core/entity_manager.h"
+#include "core/player_actor.h"
 #include "core/scene.h"
 #include "events/key_event.h"
 #include "events/mouse_button_event.h"
@@ -22,7 +23,7 @@ namespace ufps
     class DebugRenderer : public Renderer
     {
     public:
-        DebugRenderer(const Window &window, ResourceLoader &resource_loader);
+        DebugRenderer(const Window &window, ResourceLoader &resource_loader, PlayerActor &player_actor);
         ~DebugRenderer();
 
         auto add_mouse_event(const MouseButtonEvent &evt) -> void;
@@ -41,6 +42,7 @@ namespace ufps
         auto draw_render_targets() -> void;
         auto draw_inspector(Scene &scene) -> void;
         auto draw_gizmo(const Camera &camera) -> void;
+        auto draw_player_info() -> void;
 
         bool _enabled;
         bool _snap_enabled;
@@ -49,6 +51,7 @@ namespace ufps
         RenderEntityHandle _highlight_render_entity;
         EntityHandle _highlight_entity;
         RigidBodyHandle _highlight_rigid_body;
+        PlayerActor &_player_actor;
 
         auto init_platform(const Window &window) const -> void;
         auto new_frame() const -> void;

@@ -9,6 +9,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 #include <imgui.h>
 
@@ -19,6 +20,7 @@
 #include "core/camera_manager.h"
 #include "core/entity_manager.h"
 #include "core/light_manager.h"
+#include "core/player_actor.h"
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "events/key.h"
@@ -110,7 +112,7 @@ namespace
 
 namespace ufps
 {
-    DebugRenderer::DebugRenderer(const Window &window, ResourceLoader &resource_loader)
+    DebugRenderer::DebugRenderer(const Window &window, ResourceLoader &resource_loader, PlayerActor &player_actor)
         : Renderer{window, resource_loader},
           _enabled{false},
           _snap_enabled{false},
@@ -118,7 +120,8 @@ namespace ufps
           _selected{std::monostate{}},
           _highlight_render_entity{},
           _highlight_entity{},
-          _highlight_rigid_body{}
+          _highlight_rigid_body{},
+          _player_actor{player_actor}
     {
         IMGUI_CHECKVERSION();
         ::ImGui::CreateContext();
@@ -236,6 +239,7 @@ namespace ufps
         // draw_metrics();
         draw_inspector(scene);
         draw_gizmo(camera);
+        draw_player_info();
 
         static auto first = true;
         if (first)
@@ -1374,4 +1378,16 @@ namespace ufps
         }
     }
 
+    auto DebugRenderer::draw_player_info() -> void
+    {
+        if (::ImGui::Begin("PlayerInfo"))
+        {
+            ::ImGui::PushID("player_info");
+
+            ::ImGui::Button("Save");
+
+            ::ImGui::PopID();
+        }
+        ::ImGui::End();
+    }
 }

@@ -485,9 +485,6 @@ auto start(int argc, char **argv) -> int
         ufps::CameraManager,
         ufps::AudioManager>();
 
-    auto renderer = ufps::DebugRenderer{window, *resource_loader};
-    auto show_debug_ui = false;
-
     auto scene_desc = ufps::yaml::deserialize<ufps::Scene::Description>(ss.str());
     ufps::ensure(scene_desc);
 
@@ -535,6 +532,9 @@ auto start(int argc, char **argv) -> int
 
     auto delta = ufps::Duration{};
     auto start_time = ufps::Clock::now();
+
+    auto renderer = ufps::DebugRenderer{window, *resource_loader, player_actor};
+    auto show_debug_ui = false;
 
     while (running)
     {
