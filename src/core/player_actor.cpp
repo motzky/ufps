@@ -3,6 +3,7 @@
 #include "audio/audio_manager.h"
 #include "core/actor.h"
 #include "core/camera.h"
+#include "core/gun.h"
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "events/input_map.h"
@@ -65,22 +66,20 @@ namespace ufps
 {
     PlayerActor::PlayerActor(
         EntityHandle entity,
-        EntityHandle gun,
+        EntityHandle gun_handle,
+        Gun gun,
         const InputMap &input_map,
         VirtualCharacterController &character_controller,
         const Scene &scene)
         : Actor{entity},
-          _gun{gun},
+          _gun_handle{gun_handle},
+          _gun{std::move(gun)},
           _input_map{input_map},
           _character_controller{character_controller},
           _scene{scene},
           _walk_sound_timer{},
-          _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
-          _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>},
-          _bob_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, 0.5f},
           _yaw{std::numbers::pi_v<float>},
-          _pitch{},
-          _recoil_target{}
+          _pitch{}
     {
         service<CameraHandle>() = _camera;
     }
@@ -89,7 +88,6 @@ namespace ufps
     {
         const auto &[em, cm, dl, am] = services<EntityManager, CameraManager, DebugLayer, AudioManager>();
 
-        _shoot_timer += delta;
         _walk_sound_timer += delta;
 
         if (_input_map.is_any_set<Key::W, Key::S, Key::A, Key::D>())
@@ -97,7 +95,7 @@ namespace ufps
             if (_walk_sound_timer >= 600ms)
             {
                 am.play("walk.wav");
-                _bob_spring.add_impulse(0.01f);
+                // _bob_spring.add_impulse(0.01f);
                 _walk_sound_timer = {};
             }
         }
@@ -105,46 +103,10 @@ namespace ufps
         const auto camera = cm[_camera];
         contract_assert(camera);
 
-        if (const auto mouse_event = _input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
-        {
-            if (_shoot_timer >= 100ms)
-            {
-                _shoot_timer = {};
-                _recoil_target += 0.02f;
+        auto gun_entity = em[_gun_handle];
+        contract_assert(gun_entity);
 
-                am.play("single-laser-shot.wav");
-
-                const auto bullet_ray = Ray{camera->transform().position, camera->direction() * 100.f};
-
-                if (const auto intersection = _scene.intersect_ray(bullet_ray); intersection)
-                {
-                    _pew_pew_lines.push_back(std::make_tuple(intersection->position, intersection->position + (intersection->normal * 0.5f), Color::blue()));
-
-                    _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * intersection->distance), Color::hot_pink()));
-                }
-                else
-                {
-                    _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * 100.f), Color::red()));
-                }
-            }
-        }
-        else
-        {
-            _recoil_target = {};
-        }
-
-        _recoil_spring.set_equilibrium_position(_recoil_target);
-        const auto recoil = _recoil_spring.update(delta);
-
-        auto mouse_delta = _input_map.delta_y;
-
-        if (mouse_delta > 0.f && recoil > 0.f)
-        {
-            const auto compensation = std::min(mouse_delta, recoil);
-            _recoil_spring.add_impulse(-compensation);
-            _recoil_target = std::max(0.f, _recoil_target - compensation);
-            _recoil_spring.set_equilibrium_position(_recoil_target);
-        }
+        const auto &[mouse_delta, final_recoil, bullets_fired] = _gun.update(delta, *gun_entity, _input_map, *camera);
 
         _pitch -= mouse_delta;
         _yaw += _input_map.delta_x;
@@ -157,36 +119,26 @@ namespace ufps
         auto player = em[_entity];
         contract_assert(player);
 
-        const auto transform = player->transform();
+        const auto &transform = player->transform();
 
-        auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{_yaw, _pitch - recoil, 0.f}};
+        auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{_yaw, _pitch - final_recoil, 0.f}};
         new_transform.position.y = transform.position.y;
 
         player->set_transform(new_transform);
 
-        auto gun = em[_gun];
-        contract_assert(gun);
+        for (const auto &bullet_ray : bullets_fired)
+        {
+            if (const auto intersection = _scene.intersect_ray(bullet_ray); intersection)
+            {
+                _pew_pew_lines.push_back(std::make_tuple(intersection->position, intersection->position + (intersection->normal * 0.5f), Color::blue()));
 
-        const auto gun_pos = _turn_spring.update(delta);
-
-        static auto gun_roll = float{};
-        const auto roll_delta = gun_pos - gun_roll;
-        gun_roll = gun_pos;
-
-        static auto gun_pitch = float{};
-        const auto pitch_delta = recoil - gun_pitch;
-        gun_pitch = recoil;
-
-        const auto bob_amount = _bob_spring.update(delta);
-
-        static auto bob = float{};
-        const auto bob_delta = bob_amount - bob;
-        bob = bob_amount;
-
-        _turn_spring.add_impulse(_input_map.delta_x * 0.05f);
-        auto gun_transform = gun->local_transform() * Transform{{}, {1.f}, Quaternion{-roll_delta, 0.f, -pitch_delta}};
-        gun_transform.position.y += bob_delta;
-        gun->set_transform(gun_transform);
+                _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * intersection->distance), Color::hot_pink()));
+            }
+            else
+            {
+                _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * 100.f), Color::red()));
+            }
+        }
 
         for (const auto &[start, end, color] : _pew_pew_lines)
         {
