@@ -492,7 +492,18 @@ auto start(int argc, char **argv) -> int
 
     ss = {};
     auto gun_description_yaml = std::ifstream("gun.yaml");
-    ss << gun_description_yaml.rdbuf();
+    if (gun_description_yaml.is_open())
+    {
+        ss << gun_description_yaml.rdbuf();
+    }
+    else
+    {
+        if constexpr (ufps::config::use_embedded_resource_loader)
+        {
+            auto descr_str = resource_loader->load_string("configs/gun.yaml");
+            ss << descr_str;
+        }
+    }
 
     auto gun_description = ufps::yaml::deserialize<ufps::Gun::Description>(ss.str());
     ufps::ensure(gun_description);

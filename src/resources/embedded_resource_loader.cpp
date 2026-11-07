@@ -153,6 +153,10 @@ namespace
 #embed "../../assets/textures/Pipes01_Metallic.png"
     };
 
+    constexpr const std::uint8_t gun_gonfig[] = {
+#embed "../../gun.yaml"
+    };
+
     template <class T>
     auto to_container(std::span<const std::uint8_t> data) -> T
     {
@@ -169,6 +173,8 @@ namespace ufps
     {
         _lookup = {
             {"models/SM_Corner01_8_8_X.fbx", sm_corner_01_8_8_X_fbx},
+
+            {"configs/gun.yaml", std::span{gun_config, sizeof(gun_config)}},
 
             {"shaders/simple.vert", simple_vertex_shader},
             {"shaders/simple.frag", simple_fragment_shader},
@@ -205,6 +211,7 @@ namespace ufps
             {"textures/Pipes01_BaseColor.png", Pipes01_BaseColor},
             {"textures/Pipes01_Normal.png", Pipes01_Normal},
             {"textures/Pipes01_Metallic.png", Pipes01_Metallic},
+
         };
     }
 
