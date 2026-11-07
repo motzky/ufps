@@ -10,22 +10,43 @@
 #include "math/ray.h"
 #include "math/spring.h"
 
+namespace
+{
+    constexpr auto duration_to_angular_frequency(ufps::Duration duration) -> float
+    {
+        constexpr static auto settling_constant = 5.8339f;
+        return settling_constant / std::chrono::duration_cast<std::chrono::duration<float>>(duration).count();
+    }
+}
+
 namespace ufps
 {
 
     Gun::Gun(Description description)
-        : _shoot_timer{},
+        : _rest_transform{},
+          _rest_transform_set{false},
+          _shoot_timer{},
           _fire_rate{description.fire_rate},
           _shot_recoil{description.shot_recoil},
           _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
-          _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>},
-          _bob_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, 0.5f},
+          _yaw_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.yaw_settle_time)},
+          _yaw_gain{description.yaw_gain},
+          _yaw_settle_time{description.yaw_settle_time},
+          _pitch_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.pitch_settle_time)},
+          _pitch_gain{description.pitch_gain},
+          _pitch_settle_time{description.pitch_settle_time},
           _recoil_target{}
     {
     }
 
     auto Gun::update(Duration delta, Entity &entity, const InputMap &input_map, const Camera &camera) -> UpdateResult
     {
+        if (!_rest_transform_set)
+        {
+            _rest_transform = entity.local_transform();
+            _rest_transform_set = true;
+        }
+
         auto result = UpdateResult{};
 
         const auto &[am] = services<AudioManager>();
@@ -64,25 +85,13 @@ namespace ufps
             result.final_mouse_y_delta -= compensation;
         }
 
-        const auto gun_pos = _turn_spring.update(delta);
+        _yaw_spring.add_impulse(input_map.delta_x * _yaw_gain);
+        const auto yaw_offset = _yaw_spring.update(delta);
 
-        static auto gun_roll = float{};
-        const auto roll_delta = gun_pos - gun_roll;
-        gun_roll = gun_pos;
+        _pitch_spring.add_impulse(input_map.delta_y * _pitch_gain);
+        const auto _pitch_offset = _pitch_spring.update(delta);
 
-        static auto gun_pitch = float{};
-        const auto pitch_delta = result.final_recoil - gun_pitch;
-        gun_pitch = result.final_recoil;
-
-        const auto bob_amount = _bob_spring.update(delta);
-
-        static auto bob = float{};
-        const auto bob_delta = bob_amount - bob;
-        bob = bob_amount;
-
-        _turn_spring.add_impulse(input_map.delta_x * 0.05f);
-        auto gun_transform = entity.local_transform() * Transform{{}, {1.f}, Quaternion{-roll_delta, 0.f, -pitch_delta}};
-        gun_transform.position.y += bob_delta;
+        auto gun_transform = _rest_transform * Transform{{}, {1.f}, Quaternion{-_pitch_offset, 0.f, -yaw_offset}};
         entity.set_transform(gun_transform);
 
         return result;
@@ -90,7 +99,13 @@ namespace ufps
 
     auto Gun::description() const -> Description
     {
-        return {.fire_rate = _fire_rate, .shot_recoil = _shot_recoil};
+        return {
+            .fire_rate = _fire_rate,
+            .shot_recoil = _shot_recoil,
+            .yaw_gain = _yaw_gain,
+            .yaw_settle_time = _yaw_settle_time,
+            .pitch_gain = _pitch_gain,
+            .pitch_settle_time = _pitch_settle_time};
     }
 
 }

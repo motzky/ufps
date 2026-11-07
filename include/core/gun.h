@@ -9,6 +9,7 @@
 #include "math/bounded_number.h"
 #include "math/ray.h"
 #include "math/spring.h"
+#include "math/transform.h"
 
 namespace ufps
 {
@@ -19,6 +20,10 @@ namespace ufps
         {
             Duration fire_rate;
             BoundedFloat<0.f, 1.f> shot_recoil;
+            BoundedFloat<0.f, 1.f> yaw_gain;
+            Duration yaw_settle_time;
+            BoundedFloat<0.f, 1.f> pitch_gain;
+            Duration pitch_settle_time;
         };
 
         struct UpdateResult
@@ -35,12 +40,18 @@ namespace ufps
         auto description() const -> Description;
 
     private:
+        Transform _rest_transform;
+        bool _rest_transform_set;
         Duration _shoot_timer;
         Duration _fire_rate;
         BoundedFloat<0.f, 1.f> _shot_recoil;
         Spring _recoil_spring;
-        Spring _turn_spring;
-        Spring _bob_spring;
+        Spring _yaw_spring;
+        BoundedFloat<0.f, 2.f> _yaw_gain;
+        Duration _yaw_settle_time;
+        Spring _pitch_spring;
+        BoundedFloat<0.f, 2.f> _pitch_gain;
+        Duration _pitch_settle_time;
         float _recoil_target;
     };
 }

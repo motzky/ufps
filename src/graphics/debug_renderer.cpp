@@ -1414,6 +1414,32 @@ namespace ufps
                 _player_actor.set_gun(Gun{desc});
             }
 
+            if (create_debug_control("yaw_gain", desc.yaw_gain))
+            {
+                _player_actor.set_gun(Gun{desc});
+            }
+
+            auto yaw_settle_time = BoundedUint32<0u, 1'000u>{static_cast<std::uint32_t>(
+                std::chrono::duration_cast<std::chrono::milliseconds>(desc.yaw_settle_time).count())};
+            if (create_debug_control("yaw_settle_time", yaw_settle_time))
+            {
+                desc.yaw_settle_time = std::chrono::milliseconds{yaw_settle_time};
+                _player_actor.set_gun(Gun{desc});
+            }
+
+            if (create_debug_control("pitch_gain", desc.pitch_gain))
+            {
+                _player_actor.set_gun(Gun{desc});
+            }
+
+            auto pitch_settle_time = BoundedUint32<0u, 1'000u>{static_cast<std::uint32_t>(
+                std::chrono::duration_cast<std::chrono::milliseconds>(desc.pitch_settle_time).count())};
+            if (create_debug_control("pitch_settle_time", pitch_settle_time))
+            {
+                desc.pitch_settle_time = std::chrono::milliseconds{pitch_settle_time};
+                _player_actor.set_gun(Gun{desc});
+            }
+
             ::ImGui::PopID();
         }
         ::ImGui::End();
