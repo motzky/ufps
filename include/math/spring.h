@@ -20,6 +20,8 @@ namespace ufps
 
         constexpr auto add_impulse(float pos_delta) -> void;
 
+        constexpr auto set_position(float position) -> void;
+
         constexpr auto set_equilibrium_position(float equilibrium) -> void;
 
         constexpr auto update(Duration delta) -> float;
@@ -58,6 +60,11 @@ namespace ufps
     constexpr auto Spring::add_impulse(float pos_delta) -> void
     {
         _position += pos_delta;
+    }
+
+    constexpr auto Spring::set_position(float position) -> void
+    {
+        _position = position;
     }
 
     constexpr auto Spring::set_equilibrium_position(float equilibrium) -> void

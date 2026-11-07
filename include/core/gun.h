@@ -27,6 +27,9 @@ namespace ufps
             BoundedFloat<0.f, .15f> kick_distance;
             BoundedFloat<0.f, .2f> kick_pitch;
             Duration kick_settle_time;
+            BoundedFloat<0.f, 1.f> bob_amplitude;
+            BoundedFloat<0.f, 10.f> bob_frequency;
+            Duration bob_settle_time;
         };
 
         struct UpdateResult
@@ -53,5 +56,7 @@ namespace ufps
         Spring _yaw_spring;
         Spring _pitch_spring;
         Spring _kick_spring;
+        Spring _bob_reset;
+        float _bob_elapsed_time;
     };
 }

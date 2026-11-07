@@ -1,5 +1,6 @@
 #include "core/gun.h"
 
+#include <chrono>
 #include <vector>
 
 #include "audio/audio_manager.h"
@@ -32,7 +33,9 @@ namespace ufps
           _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
           _yaw_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.yaw_settle_time)},
           _pitch_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.pitch_settle_time)},
-          _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time) * .5f}
+          _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time) * .5f},
+          _bob_reset{0.f, 0.f, 0.f, duration_to_angular_frequency(description.bob_settle_time) * .1f},
+          _bob_elapsed_time{}
     {
     }
 
@@ -69,6 +72,20 @@ namespace ufps
             _recoil_target = {};
         }
 
+        auto bob = float{};
+        _bob_elapsed_time += std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
+
+        if (input_map.is_any_set<Key::W, Key::A, Key::S, Key::D>())
+        {
+            bob = std::sin(_bob_elapsed_time * _description.bob_frequency) * _description.bob_amplitude;
+            _bob_reset.set_position(bob);
+        }
+        else
+        {
+            _bob_elapsed_time = {};
+            bob = _bob_reset.update(delta);
+        }
+
         _recoil_spring.set_equilibrium_position(_recoil_target);
 
         result.final_recoil = _recoil_spring.update(delta);
@@ -94,7 +111,7 @@ namespace ufps
 
         auto gun_transform =
             Transform{
-                {0.f, 0.f, -(_description.kick_distance * kick_recoil)},
+                {0.f, bob, -(_description.kick_distance * kick_recoil)},
                 {1.f},
                 Quaternion{-_pitch_offset, 0.f, yaw_offset}} *
             _rest_transform;
