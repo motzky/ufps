@@ -32,7 +32,7 @@ namespace ufps
           _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
           _yaw_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.yaw_settle_time)},
           _pitch_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.pitch_settle_time)},
-          _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time)}
+          _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time) * .5f}
     {
     }
 
@@ -93,11 +93,11 @@ namespace ufps
         const auto kick_recoil = _kick_spring.update(delta);
 
         auto gun_transform =
-            _rest_transform *
             Transform{
-                {0.f, 0.f, _description.kick_distance * kick_recoil},
+                {0.f, 0.f, -(_description.kick_distance * kick_recoil)},
                 {1.f},
-                Quaternion{-_pitch_offset, 0.f, yaw_offset + static_cast<float>(_description.kick_pitch) * kick_recoil}};
+                Quaternion{-_pitch_offset, 0.f, yaw_offset}} *
+            _rest_transform;
 
         entity.set_transform(gun_transform);
 
