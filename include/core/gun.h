@@ -45,20 +45,13 @@ namespace ufps
     private:
         Transform _rest_transform;
         bool _rest_transform_set;
+        Description _description;
+        float _recoil_target;
         Duration _shoot_timer;
         Duration _fire_rate;
-        BoundedFloat<0.f, 1.f> _shot_recoil;
         Spring _recoil_spring;
         Spring _yaw_spring;
-        BoundedFloat<0.f, 2.f> _yaw_gain;
-        Duration _yaw_settle_time;
         Spring _pitch_spring;
-        BoundedFloat<0.f, 2.f> _pitch_gain;
-        Duration _pitch_settle_time;
-        float _recoil_target;
         Spring _kick_spring;
-        BoundedFloat<0.f, .15f> _kick_distance;
-        BoundedFloat<0.f, .2f> _kick_pitch;
-        Duration _kick_settle_time;
     };
 }

@@ -25,21 +25,14 @@ namespace ufps
     Gun::Gun(Description description)
         : _rest_transform{},
           _rest_transform_set{false},
+          _description{description},
+          _recoil_target{},
           _shoot_timer{},
           _fire_rate{description.fire_rate},
-          _shot_recoil{description.shot_recoil},
           _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
           _yaw_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.yaw_settle_time)},
-          _yaw_gain{description.yaw_gain},
-          _yaw_settle_time{description.yaw_settle_time},
           _pitch_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.pitch_settle_time)},
-          _pitch_gain{description.pitch_gain},
-          _pitch_settle_time{description.pitch_settle_time},
-          _recoil_target{},
-          _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time)},
-          _kick_distance{description.kick_distance},
-          _kick_pitch{description.kick_pitch},
-          _kick_settle_time{description.kick_settle_time}
+          _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time)}
     {
     }
 
@@ -64,7 +57,7 @@ namespace ufps
                 _kick_spring.add_impulse(1.f);
 
                 _shoot_timer = {};
-                _recoil_target += _shot_recoil;
+                _recoil_target += _description.shot_recoil;
 
                 am.play("single-laser-shot.wav");
 
@@ -91,10 +84,10 @@ namespace ufps
             result.final_mouse_y_delta -= compensation;
         }
 
-        _yaw_spring.add_impulse(input_map.delta_x * _yaw_gain);
+        _yaw_spring.add_impulse(input_map.delta_x * _description.yaw_gain);
         const auto yaw_offset = _yaw_spring.update(delta);
 
-        _pitch_spring.add_impulse(input_map.delta_y * _pitch_gain);
+        _pitch_spring.add_impulse(input_map.delta_y * _description.pitch_gain);
         const auto _pitch_offset = _pitch_spring.update(delta);
 
         const auto kick_recoil = _kick_spring.update(delta);
@@ -102,9 +95,9 @@ namespace ufps
         auto gun_transform =
             _rest_transform *
             Transform{
-                {0.f, 0.f, _kick_distance * kick_recoil},
+                {0.f, 0.f, _description.kick_distance * kick_recoil},
                 {1.f},
-                Quaternion{-_pitch_offset, 0.f, yaw_offset + static_cast<float>(_kick_pitch) * kick_recoil}};
+                Quaternion{-_pitch_offset, 0.f, yaw_offset + static_cast<float>(_description.kick_pitch) * kick_recoil}};
 
         entity.set_transform(gun_transform);
 
@@ -113,16 +106,7 @@ namespace ufps
 
     auto Gun::description() const -> Description
     {
-        return {
-            .fire_rate = _fire_rate,
-            .shot_recoil = _shot_recoil,
-            .yaw_gain = _yaw_gain,
-            .yaw_settle_time = _yaw_settle_time,
-            .pitch_gain = _pitch_gain,
-            .pitch_settle_time = _pitch_settle_time,
-            .kick_distance = _kick_distance,
-            .kick_pitch = _kick_pitch,
-            .kick_settle_time = _kick_settle_time};
+        return _description;
     }
 
 }
