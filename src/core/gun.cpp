@@ -35,7 +35,11 @@ namespace ufps
           _pitch_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.pitch_settle_time)},
           _pitch_gain{description.pitch_gain},
           _pitch_settle_time{description.pitch_settle_time},
-          _recoil_target{}
+          _recoil_target{},
+          _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time)},
+          _kick_distance{description.kick_distance},
+          _kick_pitch{description.kick_pitch},
+          _kick_settle_time{description.kick_settle_time}
     {
     }
 
@@ -57,6 +61,8 @@ namespace ufps
         {
             if (_shoot_timer >= _fire_rate)
             {
+                _kick_spring.add_impulse(1.f);
+
                 _shoot_timer = {};
                 _recoil_target += _shot_recoil;
 
@@ -91,7 +97,15 @@ namespace ufps
         _pitch_spring.add_impulse(input_map.delta_y * _pitch_gain);
         const auto _pitch_offset = _pitch_spring.update(delta);
 
-        auto gun_transform = _rest_transform * Transform{{}, {1.f}, Quaternion{-_pitch_offset, 0.f, -yaw_offset}};
+        const auto kick_recoil = _kick_spring.update(delta);
+
+        auto gun_transform =
+            _rest_transform *
+            Transform{
+                {0.f, 0.f, _kick_distance * kick_recoil},
+                {1.f},
+                Quaternion{-_pitch_offset, 0.f, yaw_offset + static_cast<float>(_kick_pitch) * kick_recoil}};
+
         entity.set_transform(gun_transform);
 
         return result;
@@ -105,7 +119,10 @@ namespace ufps
             .yaw_gain = _yaw_gain,
             .yaw_settle_time = _yaw_settle_time,
             .pitch_gain = _pitch_gain,
-            .pitch_settle_time = _pitch_settle_time};
+            .pitch_settle_time = _pitch_settle_time,
+            .kick_distance = _kick_distance,
+            .kick_pitch = _kick_pitch,
+            .kick_settle_time = _kick_settle_time};
     }
 
 }

@@ -24,6 +24,9 @@ namespace ufps
             Duration yaw_settle_time;
             BoundedFloat<0.f, 1.f> pitch_gain;
             Duration pitch_settle_time;
+            BoundedFloat<0.f, .15f> kick_distance;
+            BoundedFloat<0.f, .2f> kick_pitch;
+            Duration kick_settle_time;
         };
 
         struct UpdateResult
@@ -53,5 +56,9 @@ namespace ufps
         BoundedFloat<0.f, 2.f> _pitch_gain;
         Duration _pitch_settle_time;
         float _recoil_target;
+        Spring _kick_spring;
+        BoundedFloat<0.f, .15f> _kick_distance;
+        BoundedFloat<0.f, .2f> _kick_pitch;
+        Duration _kick_settle_time;
     };
 }

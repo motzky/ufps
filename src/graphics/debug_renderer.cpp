@@ -1440,6 +1440,24 @@ namespace ufps
                 _player_actor.set_gun(Gun{desc});
             }
 
+            if (create_debug_control("kick_distance", desc.kick_distance))
+            {
+                _player_actor.set_gun(Gun{desc});
+            }
+
+            if (create_debug_control("kick_pitch", desc.kick_pitch))
+            {
+                _player_actor.set_gun(Gun{desc});
+            }
+
+            auto kick_settle_time = BoundedUint32<0u, 1'000u>{static_cast<std::uint32_t>(
+                std::chrono::duration_cast<std::chrono::milliseconds>(desc.kick_settle_time).count())};
+            if (create_debug_control("kick_settle_time", kick_settle_time))
+            {
+                desc.kick_settle_time = std::chrono::milliseconds{kick_settle_time};
+                _player_actor.set_gun(Gun{desc});
+            }
+
             ::ImGui::PopID();
         }
         ::ImGui::End();
