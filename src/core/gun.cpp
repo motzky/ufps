@@ -16,6 +16,7 @@ namespace ufps
     Gun::Gun(Description description)
         : _shoot_timer{},
           _fire_rate{description.fire_rate},
+          _shot_recoil{description.shot_recoil},
           _recoil_spring{0.f, 0.f, 0.f, 2.f * std::numbers::pi_v<float>},
           _turn_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>},
           _bob_spring{0.f, 0.f, 0.f, 4.f * std::numbers::pi_v<float>, 0.5f},
@@ -36,7 +37,7 @@ namespace ufps
             if (_shoot_timer >= _fire_rate)
             {
                 _shoot_timer = {};
-                _recoil_target += 0.02f;
+                _recoil_target += _shot_recoil;
 
                 am.play("single-laser-shot.wav");
 
@@ -89,7 +90,7 @@ namespace ufps
 
     auto Gun::description() const -> Description
     {
-        return {.fire_rate = _fire_rate};
+        return {.fire_rate = _fire_rate, .shot_recoil = _shot_recoil};
     }
 
 }

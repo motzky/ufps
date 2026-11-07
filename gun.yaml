@@ -3,3 +3,4 @@ Description:
     DurationValue:
       value: 100000
       units: us
+  shot_recoil: 0.02

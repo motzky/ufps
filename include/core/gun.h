@@ -6,6 +6,7 @@
 #include "core/clock.h"
 #include "core/entity.h"
 #include "events/input_map.h"
+#include "math/bounded_number.h"
 #include "math/ray.h"
 #include "math/spring.h"
 
@@ -17,6 +18,7 @@ namespace ufps
         struct Description
         {
             Duration fire_rate;
+            BoundedFloat<0.f, 1.f> shot_recoil;
         };
 
         struct UpdateResult
@@ -35,6 +37,7 @@ namespace ufps
     private:
         Duration _shoot_timer;
         Duration _fire_rate;
+        BoundedFloat<0.f, 1.f> _shot_recoil;
         Spring _recoil_spring;
         Spring _turn_spring;
         Spring _bob_spring;
