@@ -1,11 +1,112 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <contracts>
 #include <numbers>
 #include <print>
 
 #include "math/matrix4.h"
 #include "math/quaternion.h"
+#include "math/vector4.h"
+
+namespace
+{
+
+    constexpr auto pi = std::numbers::pi_v<float>;
+    constexpr auto half_sqrt_two = 0.70710678118654752440f;
+
+    void expect_quaternion_near(const ufps::Quaternion &actual, const ufps::Quaternion &expected, float tolerance = 1.0e-5f)
+    {
+        EXPECT_NEAR(actual.x, expected.x, tolerance);
+        EXPECT_NEAR(actual.y, expected.y, tolerance);
+        EXPECT_NEAR(actual.z, expected.z, tolerance);
+        EXPECT_NEAR(actual.w, expected.w, tolerance);
+    }
+
+    void expect_vector_near(const ufps::Vector3 &actual, const ufps::Vector3 &expected, float tolerance = 1.0e-5f)
+    {
+        EXPECT_NEAR(actual.x, expected.x, tolerance);
+        EXPECT_NEAR(actual.y, expected.y, tolerance);
+        EXPECT_NEAR(actual.z, expected.z, tolerance);
+    }
+
+    auto rotate(const ufps::Quaternion &rotation, const ufps::Vector3 &vector) -> ufps::Vector3
+    {
+        const auto rotated = ufps::Matrix4{rotation} * ufps::Vector4{vector, 0.0f};
+        return {rotated.x, rotated.y, rotated.z};
+    }
+
+}
+
+TEST(quaternion, default_ctor)
+{
+    const auto q = ufps::Quaternion{};
+    ASSERT_FLOAT_EQ(q.x, 0.0f);
+    ASSERT_FLOAT_EQ(q.y, 0.0f);
+    ASSERT_FLOAT_EQ(q.z, 0.0f);
+    ASSERT_FLOAT_EQ(q.w, 1.0f);
+}
+
+TEST(quaternion, value_ctor)
+{
+    const auto q = ufps::Quaternion{1.0f, 2.0f, 3.0f, 4.0f};
+    ASSERT_FLOAT_EQ(q.x, 1.0f);
+    ASSERT_FLOAT_EQ(q.y, 2.0f);
+    ASSERT_FLOAT_EQ(q.z, 3.0f);
+    ASSERT_FLOAT_EQ(q.w, 4.0f);
+}
+
+TEST(quaternion, axis_angle_ctor)
+{
+    const auto q = ufps::Quaternion{{0.0f, 0.0f, 1.0f}, pi / 2.0f};
+
+    expect_quaternion_near(q, {0.0f, 0.0f, half_sqrt_two, half_sqrt_two});
+    expect_vector_near(rotate(q, {1.0f, 0.0f, 0.0f}), {0.0f, 1.0f, 0.0f});
+}
+
+TEST(quaternion, vector_to_vector_ctor)
+{
+    const auto from = ufps::Vector3::normalize({1.0f, 2.0f, 3.0f});
+    const auto to = ufps::Vector3::normalize({-3.0f, 1.0f, 2.0f});
+    const auto q = ufps::Quaternion{from, to};
+
+    EXPECT_NEAR(std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w), 1.0f, 1.0e-5f);
+    expect_vector_near(rotate(q, from), to);
+}
+
+TEST(quaternion, vector_to_same_vector_ctor)
+{
+    const auto vector = ufps::Vector3::normalize({1.0f, 2.0f, 3.0f});
+    const auto q = ufps::Quaternion{vector, vector};
+
+    expect_quaternion_near(q, {});
+    expect_vector_near(rotate(q, vector), vector);
+}
+
+TEST(quaternion, vector_to_opposite_vector_ctor)
+{
+    const auto from = ufps::Vector3{1.0f, 0.0f, 0.0f};
+    const auto to = -from;
+    const auto q = ufps::Quaternion{from, to};
+
+    EXPECT_NEAR(std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w), 1.0f, 1.0e-5f);
+    expect_vector_near(rotate(q, from), to);
+}
+
+TEST(quaternion, euler_ctor)
+{
+    expect_quaternion_near(ufps::Quaternion{pi / 2.0f, 0.0f, 0.0f}, {0.0f, half_sqrt_two, 0.0f, half_sqrt_two});
+    expect_quaternion_near(ufps::Quaternion{0.0f, pi / 2.0f, 0.0f}, {half_sqrt_two, 0.0f, 0.0f, half_sqrt_two});
+    expect_quaternion_near(ufps::Quaternion{0.0f, 0.0f, pi / 2.0f}, {0.0f, 0.0f, half_sqrt_two, half_sqrt_two});
+}
+
+TEST(quaternion, normalise)
+{
+    const auto q = ufps::Quaternion::normalize({1.0f, 2.0f, 3.0f, 4.0f});
+    const auto length = std::sqrt(30.0f);
+
+    expect_quaternion_near(q, {1.0f / length, 2.0f / length, 3.0f / length, 4.0f / length});
+}
 
 TEST(quaternion, multiply)
 {
@@ -17,10 +118,7 @@ TEST(quaternion, multiply)
     auto result = q1 * q2;
 
     auto expected = ufps::Quaternion(.5f, .5f, .5f, .5f);
-    ASSERT_FLOAT_EQ(result.x, expected.x);
-    ASSERT_FLOAT_EQ(result.y, expected.y);
-    ASSERT_FLOAT_EQ(result.z, expected.z);
-    ASSERT_FLOAT_EQ(result.w, expected.w);
+    expect_quaternion_near(result, expected);
 }
 
 TEST(quaternion, multiply2)
@@ -86,4 +184,32 @@ TEST(quaternion, 90_deg_roll)
     ASSERT_FLOAT_EQ(q.y, 0.f);
     ASSERT_FLOAT_EQ(q.z, std::sin(angle / 2.f));
     ASSERT_FLOAT_EQ(q.w, std::cos(angle / 2.f));
+}
+
+TEST(quaternion, multiply_assign)
+{
+    const auto rotate_x = ufps::Quaternion{{1.0f, 0.0f, 0.0f}, pi / 2.0f};
+    const auto rotate_y = ufps::Quaternion{{0.0f, 1.0f, 0.0f}, pi / 2.0f};
+    auto combined = rotate_y;
+
+    auto &result = combined *= rotate_x;
+
+    EXPECT_EQ(&result, &combined);
+    expect_quaternion_near(combined, rotate_y * rotate_x);
+}
+
+TEST(quaternion, equality)
+{
+    const auto q = ufps::Quaternion{1.0f, 2.0f, 3.0f, 4.0f};
+    const auto different = ufps::Quaternion{1.0f, 2.0f, 3.0f, 5.0f};
+
+    EXPECT_EQ(q, q);
+    EXPECT_NE(q, different);
+}
+
+TEST(quaternion, to_string)
+{
+    const auto q = ufps::Quaternion{1.0f, 2.0f, 3.0f, 4.0f};
+
+    EXPECT_EQ(q.to_string(), "x=1 y=2 z=3 w=4");
 }
