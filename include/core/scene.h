@@ -410,7 +410,7 @@ namespace ufps
 
     constexpr auto Scene::add_decal(const Transform &transform) -> void
     {
-        _decals.push_back({.transform = transform});
+        _decals.push_back({transform});
     }
 
 }
