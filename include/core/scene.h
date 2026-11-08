@@ -13,6 +13,7 @@
 #include "core/service_locator.h"
 #include "core/sparse_set.h"
 #include "graphics/color.h"
+#include "graphics/decal.h"
 #include "graphics/point_light.h"
 #include "math/bounded_number.h"
 #include "math/matrix4.h"
@@ -133,6 +134,10 @@ namespace ufps
 
         constexpr auto remove(EntityHandle entity) -> void;
 
+        constexpr auto decals() const -> std::span<const Decal>;
+
+        constexpr auto add_decal(const Transform &transform) -> void;
+
     private:
         std::vector<EntityHandle> _entities;
         EntityHandle _gun;
@@ -145,6 +150,7 @@ namespace ufps
         VignetteOptions _vignette_options;
         FilmGrainOptions _film_grain_options;
         BloomOptions _bloom_options;
+        std::vector<Decal> _decals;
     };
 
     constexpr auto Scene::intersect_ray(const Ray &ray) const -> std::optional<IntersectionResult>
@@ -395,6 +401,16 @@ namespace ufps
         expect(iter != std::ranges::cend(_entities), "Entity not found");
 
         _entities.erase(iter);
+    }
+
+    constexpr auto Scene::decals() const -> std::span<const Decal>
+    {
+        return _decals;
+    }
+
+    constexpr auto Scene::add_decal(const Transform &transform) -> void
+    {
+        _decals.push_back({.transform = transform});
     }
 
 }
