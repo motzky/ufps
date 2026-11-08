@@ -190,6 +190,7 @@ namespace ufps
           _bloom_downsample_program{create_program(resource_loader, "bloom_downsample_program"sv, "shaders/bloom_downsample.vert"sv, "bloom_downsample_vertex_shader"sv, "shaders/bloom_downsample.frag"sv, "bloom_downsample_fragement_shader"sv)},                         //
           _bloom_upsample_program{create_program(resource_loader, "bloom_upsample_program"sv, "shaders/bloom_upsample.vert"sv, "bloom_upsample_vertex_shader"sv, "shaders/bloom_upsample.frag"sv, "bloom_upsample_fragement_shader"sv)},                                     //
           _bloom_mix_program{create_program(resource_loader, "bloom_mix_program"sv, "shaders/bloom_mix.vert"sv, "bloom_mix_vertex_shader"sv, "shaders/bloom_mix.frag"sv, "bloom_mix_fragement_shader"sv)},                                                                   //
+          _decal_program{create_program(resource_loader, "decal_program"sv, "shaders/decal.vert"sv, "decal_vertex_shader"sv, "shaders/decal.frag"sv, "decal_fragement_shader"sv)},                                                                                           //
           _ssao_noise_sampler{FilterType::NEAREST, FilterType::NEAREST, WrapMode::REPEAT, WrapMode::REPEAT, "ssao_noise_sampler"},                                                                                                                                           //
           _ssao_noise_texture_bindless_handle{create_ssao_noise_texture(_ssao_noise_sampler)},                                                                                                                                                                               //
           _fb_sampler{FilterType::LINEAR, FilterType::LINEAR, WrapMode::CLAMP_TO_EDGE, WrapMode::CLAMP_TO_EDGE, "fb_sampler"},                                                                                                                                               //
@@ -300,6 +301,7 @@ namespace ufps
         _camera_buffer.write(camera->data_view(), 0zu);
 
         execute_gbuffer_pass(scene);
+        execute_decal_pass(scene);
 
         execute_lighting_pass(scene);
 
@@ -444,6 +446,32 @@ namespace ufps
             reinterpret_cast<const void *>(_command_buffer.offset_bytes()),
             command_count,
             0);
+    }
+
+    auto Renderer::execute_decal_pass(Scene &scene) -> void
+    {
+        auto &&[mm] = services<MeshManager>();
+
+        _decal_program.bind();
+
+        const auto [vertex_buffer_handle, index_buffer_handle] = mm.native_handle();
+        ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
+        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 1, _camera_buffer.native_handle(), _camera_buffer.frame_offset_bytes(), sizeof(CameraData));
+        ::glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer_handle);
+
+        const auto cube_parts = mm.mesh("cube");
+        ensure(cube_parts.size() == 1u, "cube mesh should have exactly 1 part");
+        const auto cube_indices_offset_bytes = cube_parts.front().index_offset * sizeof(std::uint32_t);
+        const auto cube_vertex_offset = cube_parts.front().vertex_offset;
+
+        for (const auto &[transform] : scene.decals())
+        {
+            _decal_program.set_uniforms(Matrix4{transform});
+
+            ::glDrawElementsBaseVertex(GL_TRIANGLES, 36, GL_UNSIGNED_INT, reinterpret_cast<const void *>(cube_indices_offset_bytes), cube_vertex_offset);
+        }
+
+        _decal_program.unbind();
     }
 
     auto Renderer::execute_gun_gbuffer_pass(Scene &scene) -> void

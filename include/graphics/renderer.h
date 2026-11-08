@@ -87,6 +87,7 @@ namespace ufps
         Program _bloom_downsample_program;
         Program _bloom_upsample_program;
         Program _bloom_mix_program;
+        Program _decal_program;
         Sampler _ssao_noise_sampler;
         std::uint64_t _ssao_noise_texture_bindless_handle;
         Sampler _fb_sampler;
@@ -107,6 +108,7 @@ namespace ufps
 
     private:
         auto execute_gbuffer_pass(Scene &scene) -> void;
+        auto execute_decal_pass(Scene &scene) -> void;
         auto execute_gun_gbuffer_pass(Scene &scene) -> void;
         auto execute_lighting_pass(Scene &scene) -> void;
         auto execute_gun_lighting_pass(Scene &scene) -> void;
