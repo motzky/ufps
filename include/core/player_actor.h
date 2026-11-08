@@ -27,7 +27,7 @@ namespace ufps
             Gun gun,
             const InputMap &input_map,
             VirtualCharacterController &character_controller,
-            const Scene &scene);
+            Scene &scene);
         ~PlayerActor() override = default;
 
         auto gun() const -> const Gun &;
@@ -41,7 +41,7 @@ namespace ufps
         const InputMap &_input_map;
         VirtualCharacterController &_character_controller;
         std::vector<std::tuple<Vector3, Vector3, Color>> _pew_pew_lines;
-        const Scene &_scene;
+        Scene &_scene;
         Duration _walk_sound_timer;
         float _yaw;
         float _pitch;

@@ -70,7 +70,7 @@ namespace ufps
         Gun gun,
         const InputMap &input_map,
         VirtualCharacterController &character_controller,
-        const Scene &scene)
+        Scene &scene)
         : Actor{entity},
           _gun_handle{gun_handle},
           _gun{std::move(gun)},
@@ -105,7 +105,6 @@ namespace ufps
             if (_walk_sound_timer >= 600ms)
             {
                 am.play("walk.wav");
-                // _bob_spring.add_impulse(0.01f);
                 _walk_sound_timer = {};
             }
         }
@@ -143,6 +142,8 @@ namespace ufps
                 _pew_pew_lines.push_back(std::make_tuple(intersection->position, intersection->position + (intersection->normal * 0.5f), Color::blue()));
 
                 _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * intersection->distance), Color::hot_pink()));
+
+                _scene.add_decal({intersection->position, {.05f, .01f, .05f}, {{0.f, 1.f, 0.f}, intersection->normal}});
             }
             else
             {
