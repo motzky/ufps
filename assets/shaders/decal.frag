@@ -50,6 +50,11 @@ void main()
 
     vec2 decal_uv = vec2(decal_frag_pos.x, decal_frag_pos.z);
     decal_uv = (decal_uv + vec2(1.0)) / vec2(2.0);
+    vec4 decal_color = texture(decal_texture, decal_uv);
+    if(decal_color.a < 0.001)
+    {
+        discard;
+    }
     out_color = texture(decal_texture, decal_uv);
 
     out_normal = vec4(0.0f);
