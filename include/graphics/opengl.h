@@ -40,6 +40,7 @@
     DO(::PFNGLVERTEXATTRIBPOINTERPROC, glVertexAttribPointer)                                 \
     DO(::PFNGLENABLEVERTEXATTRIBARRAYPROC, glEnableVertexAttribArray)                         \
     DO(::PFNGLDRAWELEMENTSBASEVERTEXPROC, glDrawElementsBaseVertex)                           \
+    DO(::PFNGLDRAWELEMENTSINSTANCEDBASEVERTEXPROC, glDrawElementsInstancedBaseVertex)         \
     DO(::PFNGLUSEPROGRAMPROC, glUseProgram)                                                   \
     DO(::PFNGLGETSHADERINFOLOGPROC, glGetShaderInfoLog)                                       \
     DO(::PFNGLGETPROGRAMINFOLOGPROC, glGetProgramInfoLog)                                     \
