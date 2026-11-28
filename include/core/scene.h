@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <deque>
+#include <ios>
 #include <optional>
 #include <ranges>
 #include <vector>
@@ -413,7 +415,26 @@ namespace ufps
     {
         const auto &tm = service<TextureManager>();
 
-        _decals.push_back({transform, tm.bindless_handle(decal_texture)});
+        const auto mat = Matrix4{transform};
+        const auto pos = transform.position;
+        const auto normal = Vector3::normalize({mat[4], mat[5], mat[6]});
+
+        if (std::ranges::none_of(
+                _decals,
+                [pos, normal](const auto &mat)
+                {
+                    const auto decal_pos = Vector3{mat[12], mat[13], mat[14]};
+                    const auto decal_normal = Vector3::normalize({mat[4], mat[5], mat[6]});
+
+                    const auto distance = Vector3::distance(pos, decal_pos);
+                    const auto normal_alignment = Vector3::dot(normal, decal_normal);
+
+                    return distance < .01f && normal_alignment > .95f;
+                },
+                &Decal::transform))
+        {
+            _decals.push_back({transform, tm.bindless_handle(decal_texture)});
+        }
     }
 
 }
