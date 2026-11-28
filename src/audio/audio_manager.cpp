@@ -130,7 +130,7 @@ namespace ufps
         }
     }
 
-    auto AudioManager::play(std::string_view track_name, PlayMode mode) -> void
+    auto AudioManager::play(std::string_view track_name, PlayMode mode, float pitch) -> void
     {
         const auto track = _tracks.find(track_name);
         if (track == std::ranges::cend(_tracks))
@@ -158,6 +158,7 @@ namespace ufps
             .pContext = nullptr,
         };
 
+        ensure(FAudioSourceVoice_SetFrequencyRatio(voice.get(), pitch, FAUDIO_COMMIT_NOW) == FAUDIO_OK, "failed to set pitch");
         ensure(FAudioSourceVoice_SubmitSourceBuffer(voice.get(), &buffer, nullptr) == FAUDIO_OK, "failed to set source");
         ensure(FAudioSourceVoice_Start(voice.get(), 0u, FAUDIO_COMMIT_NOW) == FAUDIO_OK, "failed to start sound");
     }
