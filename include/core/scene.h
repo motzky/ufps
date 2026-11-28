@@ -154,6 +154,8 @@ namespace ufps
         FilmGrainOptions _film_grain_options;
         BloomOptions _bloom_options;
         std::vector<Decal> _decals;
+        std::vector<Decal>::iterator _next_decal;
+        bool _decals_full;
     };
 
     constexpr auto Scene::intersect_ray(const Ray &ray) const -> std::optional<IntersectionResult>
@@ -241,7 +243,10 @@ namespace ufps
           _chromatic_aberration_options{description.chromatic_aberration_options},
           _vignette_options{description.vignette_options},
           _film_grain_options{description.film_grain_options},
-          _bloom_options{description.bloom_options}
+          _bloom_options{description.bloom_options},
+          _decals{100zu},
+          _next_decal{std::ranges::begin(_decals)},
+          _decals_full{false}
     {
         auto &&[em, rem, ps, lm, cm] = services<EntityManager, RenderEntityManager, PhysicsSystem, LightManager, CameraManager>();
 
@@ -408,7 +413,10 @@ namespace ufps
 
     constexpr auto Scene::decals() const -> std::span<const Decal>
     {
-        return _decals;
+        const auto begin = std::ranges::cbegin(_decals);
+        const auto end = _decals_full ? std::ranges::cend(_decals) : _next_decal;
+
+        return {begin, end};
     }
 
     constexpr auto Scene::add_decal(const Transform &transform, std::string_view decal_texture) -> void
@@ -433,7 +441,14 @@ namespace ufps
                 },
                 &Decal::transform))
         {
-            _decals.push_back({transform, tm.bindless_handle(decal_texture)});
+            *_next_decal = Decal{transform, tm.bindless_handle(decal_texture)};
+            ++_next_decal;
+
+            if (_next_decal == std::ranges::cend(_decals))
+            {
+                _decals_full = true;
+                _next_decal = std::ranges::begin(_decals);
+            }
         }
     }
 
