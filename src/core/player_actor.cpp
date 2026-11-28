@@ -1,5 +1,7 @@
 #include "core/player_actor.h"
 
+#include <numbers>
+
 #include "audio/audio_manager.h"
 #include "core/actor.h"
 #include "core/camera.h"
@@ -8,6 +10,7 @@
 #include "core/service_locator.h"
 #include "events/input_map.h"
 #include "graphics/color.h"
+#include "math/random.h"
 #include "math/ray.h"
 #include "math/spring.h"
 #include "math/transform.h"
@@ -134,11 +137,22 @@ namespace ufps
 
         player->set_transform(new_transform);
 
+        static const auto textures = std::array<std::string_view, 4zu>{{
+            "textures/bullet_hole1.dds",
+            "textures/bullet_hole2.dds",
+            "textures/bullet_hole3.dds",
+            "textures/bullet_hole4.dds",
+        }};
+
         for (const auto &bullet_ray : bullets_fired)
         {
             if (const auto intersection = _scene.intersect_ray(bullet_ray); intersection)
             {
-                _scene.add_decal({intersection->position, {.05f, .01f, .05f}, {{0.f, 1.f, 0.f}, intersection->normal}}, "textures/bullet_hole1.dds");
+                _scene.add_decal(
+                    {intersection->position,
+                     {.05f, .01f, .05f},
+                     Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
+                    random::rand_element(textures));
             }
         }
     }
