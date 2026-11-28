@@ -455,6 +455,7 @@ namespace ufps
         ::glDepthRange(0.1f, 1.f);
         ::glEnable(GL_BLEND);
         ::glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        ::glDepthMask(GL_FALSE);
 
         auto &&[mm] = services<MeshManager>();
 
@@ -482,6 +483,7 @@ namespace ufps
         }
 
         ::glDisable(GL_BLEND);
+        ::glDepthMask(GL_TRUE);
 
         _decal_program.unbind();
     }
