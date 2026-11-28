@@ -117,6 +117,7 @@ auto main(int argc, char **argv) -> int
             // "textures/default_BaseColor.dds",
             // "textures/default_Normal.dds",
             // "textures/default_Metallic.dds",
+            "textures/bullet_hole1.dds",
         };
 
         {
