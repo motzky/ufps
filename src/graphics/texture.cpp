@@ -18,8 +18,6 @@ namespace
             using enum ufps::TextureFormat;
         case R:
             return include_size ? GL_R8 : GL_RED;
-        case RG16F:
-            return include_size ? GL_RG16F : GL_RG;
         case RGB:
             return include_size ? GL_RGB8 : GL_RGB;
         case SRGB:
@@ -28,6 +26,10 @@ namespace
             return include_size ? GL_RGBA8 : GL_RGBA;
         case SRGBA:
             return include_size ? GL_SRGB8_ALPHA8 : GL_RGBA;
+        case R16F:
+            return include_size ? GL_R16F : GL_R;
+        case RG16F:
+            return include_size ? GL_RG16F : GL_RG;
         case RGB16F:
             return include_size ? GL_RGB16F : GL_RGB;
         case RGBA16F:

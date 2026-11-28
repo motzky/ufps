@@ -197,7 +197,7 @@ namespace ufps
           _ssao_noise_texture_bindless_handle{create_ssao_noise_texture(_ssao_noise_sampler)},                                                                                                                                                                               //
           _fb_sampler{FilterType::LINEAR, FilterType::LINEAR, WrapMode::CLAMP_TO_EDGE, WrapMode::CLAMP_TO_EDGE, "fb_sampler"},                                                                                                                                               //
           _gbuffer_rt{create_render_target(                                                                                                                                                                                                                                  // 7u,
-              {TextureFormat::RGBA16F, TextureFormat::RGBA16F, TextureFormat::RGBA32F, TextureFormat::RGB16F, TextureFormat::RGB16F, TextureFormat::RGB16F, TextureFormat::RGB16F},
+              {TextureFormat::RGBA16F, TextureFormat::RGBA16F, TextureFormat::RGBA32F, TextureFormat::RG16F, TextureFormat::RGB16F, TextureFormat::RGB16F, TextureFormat::RGB16F},
               window.width(), window.height(), _fb_sampler, "gbuffer")},                                                                                  //
           _light_pass_rt{create_render_target({TextureFormat::RGBA16F}, window.width(), window.height(), _fb_sampler, "light_pass")},                     //
           _forward_transparency_rt{create_render_target({TextureFormat::RGBA16F}, window.width(), window.height(), _fb_sampler, "forward_transparency")}, //

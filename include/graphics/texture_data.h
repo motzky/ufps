@@ -11,11 +11,12 @@ namespace ufps
     enum class TextureFormat
     {
         R,
-        RG16F,
         RGB,
         SRGB,
         RGBA,
         SRGBA,
+        R16F,
+        RG16F,
         RGB16F,
         RGBA16F,
         RGBA32F,
@@ -43,6 +44,8 @@ namespace ufps
             return "R";
         case RG16F:
             return "RG16F";
+        case R16F:
+            return "R16F";
         case RGB:
             return "RGB";
         case SRGB:
