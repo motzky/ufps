@@ -8,7 +8,6 @@
 #include "core/service_locator.h"
 #include "events/input_map.h"
 #include "graphics/color.h"
-#include "graphics/debug_layer.h"
 #include "math/ray.h"
 #include "math/spring.h"
 #include "math/transform.h"
@@ -96,7 +95,7 @@ namespace ufps
 
     auto PlayerActor::update(Duration delta) -> void
     {
-        const auto &[em, cm, dl, am] = services<EntityManager, CameraManager, DebugLayer, AudioManager>();
+        const auto &[em, cm, am] = services<EntityManager, CameraManager, AudioManager>();
 
         _walk_sound_timer += delta;
 
@@ -139,21 +138,8 @@ namespace ufps
         {
             if (const auto intersection = _scene.intersect_ray(bullet_ray); intersection)
             {
-                _pew_pew_lines.push_back(std::make_tuple(intersection->position, intersection->position + (intersection->normal * 0.5f), Color::blue()));
-
-                _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * intersection->distance), Color::hot_pink()));
-
                 _scene.add_decal({intersection->position, {.05f, .01f, .05f}, {{0.f, 1.f, 0.f}, intersection->normal}}, "textures/bullet_hole1.dds");
             }
-            else
-            {
-                _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * 100.f), Color::red()));
-            }
-        }
-
-        for (const auto &[start, end, color] : _pew_pew_lines)
-        {
-            dl.push_line(start, end, color, DebugLayerType::DEFAULT);
         }
     }
 }
