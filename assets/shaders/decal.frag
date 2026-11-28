@@ -27,6 +27,7 @@ layout(location = 0) uniform mat4 model;
 layout(location = 1) uniform mat4 inv_model;
 
 layout(bindless_sampler, location = 2) uniform sampler2D position_texture;
+layout(bindless_sampler, location = 3) uniform sampler2D decal_texture;
 
 layout(location = 0) out vec4 out_color;
 layout(location = 1) out vec4 out_normal;
@@ -47,7 +48,10 @@ void main()
         discard;
     }
 
-    out_color = vec4(1.0, 0.0, 0.0, 1.0);
+    vec2 decal_uv = vec2(decal_frag_pos.x, decal_frag_pos.z);
+    decal_uv = (decal_uv + vec2(1.0)) / vec2(2.0);
+    out_color = texture(decal_texture, decal_uv);
+
     out_normal = vec4(0.0f);
     out_pos = vec4(0.0f);
     out_specular = vec4(0.0f);

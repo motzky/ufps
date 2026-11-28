@@ -453,6 +453,8 @@ namespace ufps
     {
         _gbuffer_rt.fb.bind();
         ::glDepthRange(0.1f, 1.f);
+        ::glEnable(GL_BLEND);
+        ::glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         auto &&[mm] = services<MeshManager>();
 
@@ -468,15 +470,18 @@ namespace ufps
         const auto cube_indices_offset_bytes = cube_parts.front().index_offset * sizeof(std::uint32_t);
         const auto cube_vertex_offset = cube_parts.front().vertex_offset;
 
-        for (const auto &[transform, inv_transform] : scene.decals())
+        for (const auto &[transform, inv_transform, decal_handle] : scene.decals())
         {
             _decal_program.set_uniforms(
                 Matrix4{transform},
                 Matrix4{inv_transform},
-                _gbuffer_rt.color_texture_bindless_handle_2);
+                _gbuffer_rt.color_texture_bindless_handle_2,
+                decal_handle);
 
             ::glDrawElementsBaseVertex(GL_TRIANGLES, 36, GL_UNSIGNED_INT, reinterpret_cast<const void *>(cube_indices_offset_bytes), cube_vertex_offset);
         }
+
+        ::glDisable(GL_BLEND);
 
         _decal_program.unbind();
     }

@@ -15,6 +15,7 @@
 #include "graphics/color.h"
 #include "graphics/decal.h"
 #include "graphics/point_light.h"
+#include "graphics/texture_manager.h"
 #include "math/bounded_number.h"
 #include "math/matrix4.h"
 #include "math/ray.h"
@@ -136,7 +137,7 @@ namespace ufps
 
         constexpr auto decals() const -> std::span<const Decal>;
 
-        constexpr auto add_decal(const Transform &transform) -> void;
+        constexpr auto add_decal(const Transform &transform, std::string_view decal_texture) -> void;
 
     private:
         std::vector<EntityHandle> _entities;
@@ -408,9 +409,11 @@ namespace ufps
         return _decals;
     }
 
-    constexpr auto Scene::add_decal(const Transform &transform) -> void
+    constexpr auto Scene::add_decal(const Transform &transform, std::string_view decal_texture) -> void
     {
-        _decals.push_back({transform});
+        const auto &tm = service<TextureManager>();
+
+        _decals.push_back({transform, tm.bindless_handle(decal_texture)});
     }
 
 }

@@ -143,7 +143,7 @@ namespace ufps
 
                 _pew_pew_lines.push_back(std::make_tuple(bullet_ray.origin, bullet_ray.origin + (bullet_ray.direction * intersection->distance), Color::hot_pink()));
 
-                _scene.add_decal({intersection->position, {.05f, .01f, .05f}, {{0.f, 1.f, 0.f}, intersection->normal}});
+                _scene.add_decal({intersection->position, {.05f, .01f, .05f}, {{0.f, 1.f, 0.f}, intersection->normal}}, "textures/bullet_hole1.dds");
             }
             else
             {
