@@ -52,28 +52,29 @@ namespace
     };
 
     auto create_render_target(
-        std::uint32_t color_attachment_count,
+        const std::vector<ufps::TextureFormat> color_formats,
         std::uint32_t width,
         std::uint32_t height,
         ufps::Sampler &sampler,
-        std::string_view name,
-        ufps::TextureFormat format = ufps::TextureFormat::RGBA16F) -> ufps::RenderTarget
+        std::string_view name) -> ufps::RenderTarget
     {
         auto &texture_manager = ufps::service<ufps::TextureManager>();
 
-        const auto color_attachment_texture_data = ufps::TextureData{
-            .width = width,
-            .height = height,
-            .format = format,
-            .data = std::nullopt,
-            .is_compressed = false,
-        };
+        const auto color_attachment_count = std::ranges::size(color_formats);
 
         auto color_attachments =
             std::views::iota(0u, color_attachment_count) |
             std::views::transform(
                 [&](auto index)
                 {
+                    const auto color_attachment_texture_data = ufps::TextureData{
+                        .width = width,
+                        .height = height,
+                        .format = color_formats[index],
+                        .data = std::nullopt,
+                        .is_compressed = false,
+                    };
+
                     return ufps::Texture{color_attachment_texture_data, std::format("{}_{}_texture", name, index), sampler};
                 }) |
             std::ranges::to<std::vector>();
@@ -195,15 +196,17 @@ namespace ufps
           _ssao_noise_sampler{FilterType::NEAREST, FilterType::NEAREST, WrapMode::REPEAT, WrapMode::REPEAT, "ssao_noise_sampler"},                                                                                                                                           //
           _ssao_noise_texture_bindless_handle{create_ssao_noise_texture(_ssao_noise_sampler)},                                                                                                                                                                               //
           _fb_sampler{FilterType::LINEAR, FilterType::LINEAR, WrapMode::CLAMP_TO_EDGE, WrapMode::CLAMP_TO_EDGE, "fb_sampler"},                                                                                                                                               //
-          _gbuffer_rt{create_render_target(7u, window.width(), window.height(), _fb_sampler, "gbuffer")},                                                                                                                                                                    //
-          _light_pass_rt{create_render_target(1u, window.width(), window.height(), _fb_sampler, "light_pass")},                                                                                                                                                              //
-          _forward_transparency_rt{create_render_target(1u, window.width(), window.height(), _fb_sampler, "forward_transparency")},                                                                                                                                          //
-          _tone_map_rt{create_render_target(1u, window.width(), window.height(), _fb_sampler, "tone_map")},
-          _ssao_rt{create_render_target(1u, window.width() / 2u, window.height() / 2u, _fb_sampler, "ssao", TextureFormat::RG16F)},
-          _ssao_blur_rt{create_render_target(1u, window.width() / 2u, window.height() / 2u, _fb_sampler, "ssao", TextureFormat::RG16F)},
-          _chromatic_aberration_rt{create_render_target(1u, window.width(), window.height(), _fb_sampler, "chromatic_aberration")},
+          _gbuffer_rt{create_render_target(                                                                                                                                                                                                                                  // 7u,
+              {TextureFormat::RGBA16F, TextureFormat::RGBA16F, TextureFormat::RGBA32F, TextureFormat::RGB16F, TextureFormat::RGB16F, TextureFormat::RGB16F, TextureFormat::RGB16F},
+              window.width(), window.height(), _fb_sampler, "gbuffer")},                                                                                  //
+          _light_pass_rt{create_render_target({TextureFormat::RGBA16F}, window.width(), window.height(), _fb_sampler, "light_pass")},                     //
+          _forward_transparency_rt{create_render_target({TextureFormat::RGBA16F}, window.width(), window.height(), _fb_sampler, "forward_transparency")}, //
+          _tone_map_rt{create_render_target({TextureFormat::RGBA16F}, window.width(), window.height(), _fb_sampler, "tone_map")},
+          _ssao_rt{create_render_target({TextureFormat::RGBA16F}, window.width() / 2u, window.height() / 2u, _fb_sampler, "ssao")},
+          _ssao_blur_rt{create_render_target({TextureFormat::RGBA16F}, window.width() / 2u, window.height() / 2u, _fb_sampler, "ssao")},
+          _chromatic_aberration_rt{create_render_target({TextureFormat::RGBA16F}, window.width(), window.height(), _fb_sampler, "chromatic_aberration")},
           _bloom_mips{},
-          _bloom_rt{create_render_target(1u, window.width(), window.height(), _fb_sampler, "bloom")},
+          _bloom_rt{create_render_target({TextureFormat::RGBA16F}, window.width(), window.height(), _fb_sampler, "bloom")},
           _final_fb{},
           _enable_post_processing{true},
           _debug_line_buffer{sizeof(LineData) * 2u, "line_data_buffer"},
@@ -254,7 +257,7 @@ namespace ufps
             const auto scale = std::pow(0.5, static_cast<float>((i + 1u)));
             _bloom_mips.push_back(
                 create_render_target(
-                    1u,
+                    {TextureFormat::RGB16F},
                     window.width() * scale,
                     window.height() * scale,
                     _fb_sampler,
