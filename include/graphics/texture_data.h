@@ -18,6 +18,7 @@ namespace ufps
         SRGBA,
         RGB16F,
         RGBA16F,
+        RGBA32F,
         DEPTH24,
         BC5U,
         BC7,
@@ -53,7 +54,9 @@ namespace ufps
         case RGB16F:
             return "RGB16F";
         case RGBA16F:
-            return "RGB16AF";
+            return "RGBA16F";
+        case RGBA32F:
+            return "RGBA32F";
         case DEPTH24:
             return "DEPTH24";
         case BC5U:

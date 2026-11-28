@@ -32,6 +32,8 @@ namespace
             return include_size ? GL_RGB16F : GL_RGB;
         case RGBA16F:
             return include_size ? GL_RGBA16F : GL_RGBA;
+        case RGBA32F:
+            return include_size ? GL_RGBA32F : GL_RGBA;
         case DEPTH24:
             return GL_DEPTH_COMPONENT24;
         case BC5U:
