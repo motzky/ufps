@@ -23,6 +23,7 @@ namespace
         char log[512];
         ::glGetProgramInfoLog(handle, sizeof(log), nullptr, log);
 
+        ufps::log::error("{} '{}':\n{}", message, name, log);
         throw ufps::Exception("{} '{}':\n{}", message, name, log);
     }
 

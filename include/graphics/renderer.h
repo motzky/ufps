@@ -88,6 +88,7 @@ namespace ufps
         Program _bloom_upsample_program;
         Program _bloom_mix_program;
         Program _decal_program;
+        MultiBuffer<PersistentBuffer> _decal_buffer;
         Sampler _ssao_noise_sampler;
         std::uint64_t _ssao_noise_texture_bindless_handle;
         Sampler _fb_sampler;

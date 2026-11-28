@@ -22,12 +22,21 @@ layout(binding = 1, std430) readonly buffer camera
     float pad;
 };
 
+struct Decal
+{
+    mat4 model;
+    mat4 inv_model;
+    uvec2 tex;
+};
 
-layout(location = 0) uniform mat4 model;
-layout(location = 1) uniform mat4 inv_model;
+layout(binding = 2, std430) readonly buffer decals_buffer
+{
+    Decal decals[];
+};
 
-layout(bindless_sampler, location = 2) uniform sampler2D position_texture;
-layout(bindless_sampler, location = 3) uniform sampler2D decal_texture;
+layout(bindless_sampler, location = 0) uniform sampler2D position_texture;
+
+layout(location = 0) in flat uint instance_id;
 
 layout(location = 0) out vec4 out_color;
 layout(location = 1) out vec4 out_normal;
@@ -37,6 +46,8 @@ layout(location = 4) out vec4 out_emissive;
 
 void main()
 {
+    mat4 inv_model = decals[instance_id].inv_model;
+
     vec3 world_frag_pos = texelFetch(position_texture, ivec2(gl_FragCoord.xy), 0).xyz;
     vec3 decal_frag_pos = (inv_model * vec4(world_frag_pos, 1.0)).xyz;
 
@@ -50,13 +61,14 @@ void main()
 
     vec2 decal_uv = vec2(decal_frag_pos.x, decal_frag_pos.z);
     decal_uv = (decal_uv + vec2(1.0)) / vec2(2.0);
-    vec4 decal_color = texture(decal_texture, decal_uv);
+
+    vec4 decal_color = texture(sampler2D(decals[instance_id].tex), decal_uv);
     if(decal_color.a < 0.001)
     {
         discard;
     }
-    out_color = texture(decal_texture, decal_uv);
 
+    out_color = decal_color;
     out_normal = vec4(0.0f);
     out_pos = vec4(0.0f);
     out_specular = vec4(0.0f);
