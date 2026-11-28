@@ -456,8 +456,6 @@ namespace ufps
     {
         _gbuffer_rt.fb.bind();
         ::glDepthRange(0.1f, 1.f);
-        ::glEnable(GL_BLEND);
-        ::glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         ::glDepthMask(GL_FALSE);
 
         auto &&[mm] = services<MeshManager>();
@@ -485,7 +483,6 @@ namespace ufps
             ::glDrawElementsBaseVertex(GL_TRIANGLES, 36, GL_UNSIGNED_INT, reinterpret_cast<const void *>(cube_indices_offset_bytes), cube_vertex_offset);
         }
 
-        ::glDisable(GL_BLEND);
         ::glDepthMask(GL_TRUE);
 
         _decal_program.unbind();
