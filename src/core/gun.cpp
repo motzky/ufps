@@ -8,6 +8,7 @@
 #include "core/clock.h"
 #include "core/entity.h"
 #include "events/input_map.h"
+#include "math/random.h"
 #include "math/ray.h"
 #include "math/spring.h"
 
@@ -62,7 +63,7 @@ namespace ufps
                 _shoot_timer = {};
                 _recoil_target += _description.shot_recoil;
 
-                am.play("single-laser-shot.wav");
+                am.play("single-laser-shot.wav", PlayMode::SINGLE, random::rand_real(1.f, 1.4f));
 
                 result.bullets_fired.push_back({camera.transform().position, camera.direction() * 100.f});
             }
