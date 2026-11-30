@@ -10,6 +10,7 @@
 #include "core/service_locator.h"
 #include "events/input_map.h"
 #include "graphics/color.h"
+#include "graphics/particle_manager.h"
 #include "math/random.h"
 #include "math/ray.h"
 #include "math/spring.h"
@@ -98,7 +99,7 @@ namespace ufps
 
     auto PlayerActor::update(Duration delta) -> void
     {
-        const auto &[em, cm, am] = services<EntityManager, CameraManager, AudioManager>();
+        const auto &[em, cm, am, pm] = services<EntityManager, CameraManager, AudioManager, ParticleManager>();
 
         _walk_sound_timer += delta;
 
@@ -153,6 +154,8 @@ namespace ufps
                      {.05f, .01f, .05f},
                      Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
                     random::rand_element(textures));
+
+                pm.spawn_sparks(intersection->position);
             }
         }
     }
