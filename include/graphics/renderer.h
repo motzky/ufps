@@ -89,6 +89,8 @@ namespace ufps
         Program _bloom_mix_program;
         Program _decal_program;
         MultiBuffer<PersistentBuffer> _decal_buffer;
+        Program _particle_program;
+        MultiBuffer<PersistentBuffer> _particle_buffer;
         Sampler _ssao_noise_sampler;
         std::uint64_t _ssao_noise_texture_bindless_handle;
         Sampler _fb_sampler;
@@ -113,6 +115,7 @@ namespace ufps
         auto execute_gun_gbuffer_pass(Scene &scene) -> void;
         auto execute_lighting_pass(Scene &scene) -> void;
         auto execute_gun_lighting_pass(Scene &scene) -> void;
+        auto execute_particle_pass() -> void;
         auto execute_bloom_pass(Scene &scene) -> void;
         auto execute_forward_transparency_pass(Scene &scene) -> void;
         auto execute_luminance_histogram_pass(Scene &scene) -> void;

@@ -1,6 +1,7 @@
 #include "graphics/renderer.h"
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <random>
@@ -21,6 +22,7 @@
 #include "graphics/mesh_manager.h"
 #include "graphics/object_data.h"
 #include "graphics/opengl.h"
+#include "graphics/particle_manager.h"
 #include "graphics/point_light.h"
 #include "graphics/program.h"
 #include "graphics/shader.h"
@@ -160,6 +162,12 @@ namespace
         const auto tex_index = texture_manager.add(std::move(tex));
         return texture_manager.texture(tex_index)->bindless_handle();
     }
+
+    auto particle_buffer_size() -> std::size_t
+    {
+        const auto &pm = ufps::service<ufps::ParticleManager>();
+        return pm.particles().size_bytes();
+    }
 }
 
 namespace ufps
@@ -195,6 +203,8 @@ namespace ufps
           _bloom_mix_program{create_program(resource_loader, "bloom_mix_program"sv, "shaders/bloom_mix.vert"sv, "bloom_mix_vertex_shader"sv, "shaders/bloom_mix.frag"sv, "bloom_mix_fragement_shader"sv)},                                                                   //
           _decal_program{create_program(resource_loader, "decal_program"sv, "shaders/decal.vert"sv, "decal_vertex_shader"sv, "shaders/decal.frag"sv, "decal_fragement_shader"sv)},                                                                                           //
           _decal_buffer{100zu * sizeof(Decal), "decal_buffer"},
+          _particle_program{create_program(resource_loader, "particle_program"sv, "shaders/particle.vert"sv, "particle_vertex_shader"sv, "shaders/particle.frag"sv, "particle_fragment_shader"sv)},
+          _particle_buffer{particle_buffer_size(), "particle_buffer"},
           _ssao_noise_sampler{FilterType::NEAREST, FilterType::NEAREST, WrapMode::REPEAT, WrapMode::REPEAT, "ssao_noise_sampler"}, //
           _ssao_noise_texture_bindless_handle{create_ssao_noise_texture(_ssao_noise_sampler)},                                     //
           _fb_sampler{FilterType::LINEAR, FilterType::LINEAR, WrapMode::CLAMP_TO_EDGE, WrapMode::CLAMP_TO_EDGE, "fb_sampler"},     //
@@ -308,6 +318,7 @@ namespace ufps
 
         execute_gbuffer_pass(scene);
         execute_decal_pass(scene);
+        execute_particle_pass();
 
         execute_lighting_pass(scene);
 
@@ -1089,4 +1100,41 @@ namespace ufps
         }
     }
 
+    auto Renderer::execute_particle_pass() -> void
+    {
+        _gbuffer_rt.fb.bind();
+        ::glDepthMask(GL_FALSE);
+
+        const auto &[mm, pm] = services<MeshManager, ParticleManager>();
+
+        const auto auto_bind = AutoBind{_particle_program};
+
+        const auto particles = pm.particles();
+
+        auto writer = BufferWriter{_particle_buffer};
+        writer.write(particles);
+
+        const auto [vertex_buffer_handle, index_buffer_handle] = mm.native_handle();
+        ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
+        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 1, _camera_buffer.native_handle(), _camera_buffer.frame_offset_bytes(), sizeof(CameraData));
+        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 2, _particle_buffer.native_handle(), _particle_buffer.frame_offset_bytes(), _particle_buffer.size());
+        ::glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer_handle);
+
+        const auto sprite_parts = mm.mesh("sprite");
+        ensure(sprite_parts.size() == 1zu, "sprite mesh should have exactly 1 part");
+        const auto sprite_indices_offeset_bytes = sprite_parts.front().index_offset * sizeof(std::uint32_t);
+        const auto sprite_vertex_offset = sprite_parts.front().vertex_offset;
+
+        ::glDrawElementsInstancedBaseVertex(
+            GL_TRIANGLES,
+            6,
+            GL_UNSIGNED_INT,
+            reinterpret_cast<const void *>(sprite_indices_offeset_bytes),
+            static_cast<::GLsizei>(std::ranges::size(particles)),
+            sprite_vertex_offset);
+
+        ::glDepthMask(GL_TRUE);
+
+        _particle_buffer.advance();
+    }
 }
