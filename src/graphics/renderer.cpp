@@ -322,7 +322,6 @@ namespace ufps
 
         execute_gbuffer_pass(scene);
         execute_decal_pass(scene);
-        execute_particle_pass(delta);
 
         execute_lighting_pass(scene);
 
@@ -346,6 +345,8 @@ namespace ufps
         ::glEnable(GL_BLEND);
 
         execute_forward_transparency_pass(scene);
+
+        execute_particle_pass(delta);
 
         if (_enable_post_processing)
         {
@@ -1106,8 +1107,7 @@ namespace ufps
 
     auto Renderer::execute_particle_pass(Duration delta) -> void
     {
-        _gbuffer_rt.fb.bind();
-        ::glDepthMask(GL_FALSE);
+        _forward_transparency_rt.fb.bind();
 
         const auto &[mm, pm] = services<MeshManager, ParticleManager>();
 
@@ -1158,7 +1158,5 @@ namespace ufps
                 static_cast<::GLsizei>(std::ranges::size(particles)),
                 sprite_vertex_offset);
         }
-
-        ::glDepthMask(GL_TRUE);
     }
 }
