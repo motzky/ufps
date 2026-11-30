@@ -155,7 +155,7 @@ namespace ufps
                      Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
                     random::rand_element(textures));
 
-                pm.spawn_sparks(intersection->position);
+                pm.spawn_sparks(intersection->position, intersection->normal);
             }
         }
     }

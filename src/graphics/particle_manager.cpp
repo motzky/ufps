@@ -9,16 +9,17 @@
 namespace ufps
 {
     ParticleManager::ParticleManager()
-        : _particles{100zu, {.position = {}, .life = 0.f}},
+        : _particles{100zu, {.position = {}, .life = 0.f, .velocity = {}}},
           _next{std::ranges::begin(_particles)}
     {
     }
 
-    auto ParticleManager::spawn_sparks(const Vector3 &position) -> void
+    auto ParticleManager::spawn_sparks(const Vector3 &position, const Vector3 &velocity) -> void
     {
         *_next = {
             .position = position,
-            .life = 3.f};
+            .life = 3.f,
+            .velocity = velocity};
 
         ++_next;
 
