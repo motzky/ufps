@@ -42,6 +42,7 @@
 #include "graphics/mesh_data.h"
 #include "graphics/mesh_manager.h"
 #include "graphics/multi_buffer.h"
+#include "graphics/particle_manager.h"
 #include "graphics/persistent_buffer.h"
 #include "graphics/renderer.h"
 #include "graphics/sampler.h"
@@ -472,7 +473,8 @@ auto start(int argc, char **argv) -> int
         std::make_unique<ufps::CameraManager>(),
         ufps::CameraHandle{},
         std::make_unique<ufps::DebugLayer>(),
-        std::make_unique<ufps::AudioManager>(*resource_loader));
+        std::make_unique<ufps::AudioManager>(*resource_loader),
+        std::make_unique<ufps::ParticleManager>());
 
     ufps::set_services(services.get());
 
