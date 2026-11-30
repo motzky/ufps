@@ -9,7 +9,7 @@
 namespace ufps
 {
     ParticleManager::ParticleManager()
-        : _particles{1000zu, {.position = {}, .life = 0.f}},
+        : _particles{100zu, {.position = {}, .life = 0.f}},
           _next{std::ranges::begin(_particles)}
     {
     }
