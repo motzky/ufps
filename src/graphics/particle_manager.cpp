@@ -18,8 +18,9 @@ namespace ufps
     {
         *_next = {
             .position = position,
-            .life = 3.f,
-            .velocity = velocity};
+            .life = 1.f,
+            .velocity = velocity,
+            .pad = 1.f};
 
         ++_next;
 
@@ -30,6 +31,11 @@ namespace ufps
     }
 
     auto ParticleManager::particles() const -> std::span<const Particle>
+    {
+        return _particles;
+    }
+
+    auto ParticleManager::particles() -> std::span<Particle>
     {
         return _particles;
     }

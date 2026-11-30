@@ -204,6 +204,7 @@ namespace ufps
           _decal_program{create_program(resource_loader, "decal_program"sv, "shaders/decal.vert"sv, "decal_vertex_shader"sv, "shaders/decal.frag"sv, "decal_fragement_shader"sv)},                                                                                           //
           _decal_buffer{100zu * sizeof(Decal), "decal_buffer"},
           _particle_program{create_program(resource_loader, "particle_program"sv, "shaders/particle.vert"sv, "particle_vertex_shader"sv, "shaders/particle.frag"sv, "particle_fragment_shader"sv)},
+          _particle_update_program{create_program(resource_loader, "particle_update_program"sv, "shaders/particle.comp"sv, "particle_update_shader")},
           _particle_buffer{particle_buffer_size(), "particle_buffer"},
           _ssao_noise_sampler{FilterType::NEAREST, FilterType::NEAREST, WrapMode::REPEAT, WrapMode::REPEAT, "ssao_noise_sampler"}, //
           _ssao_noise_texture_bindless_handle{create_ssao_noise_texture(_ssao_noise_sampler)},                                     //
@@ -278,6 +279,9 @@ namespace ufps
 
         _post_processing_command_buffer.build(_post_process_sprite);
 
+        const auto &pm = service<ParticleManager>();
+        _particle_buffer.write(std::as_bytes(pm.particles()), 0zu);
+
         // ::glFrontFace(GL_CCW);
         // ::glCullFace(GL_BACK);
         ::glEnable(GL_CULL_FACE);
@@ -318,7 +322,7 @@ namespace ufps
 
         execute_gbuffer_pass(scene);
         execute_decal_pass(scene);
-        execute_particle_pass();
+        execute_particle_pass(delta);
 
         execute_lighting_pass(scene);
 
@@ -1100,41 +1104,61 @@ namespace ufps
         }
     }
 
-    auto Renderer::execute_particle_pass() -> void
+    auto Renderer::execute_particle_pass(Duration delta) -> void
     {
         _gbuffer_rt.fb.bind();
         ::glDepthMask(GL_FALSE);
 
         const auto &[mm, pm] = services<MeshManager, ParticleManager>();
 
-        const auto auto_bind = AutoBind{_particle_program};
+        auto particles = pm.particles();
 
-        const auto particles = pm.particles();
+        for (const auto &[index, particle] : std::views::enumerate(particles))
+        {
+            if (particle.life > 0.f)
+            {
+                _particle_buffer.write(std::as_bytes(std::span<Particle>(&particle, 1zu)), index * sizeof(Particle));
+                particle.life = 0.f;
+            }
+        }
 
-        auto writer = BufferWriter{_particle_buffer};
-        writer.write(particles);
+        {
+            const auto auto_bind = AutoBind{_particle_update_program};
 
-        const auto [vertex_buffer_handle, index_buffer_handle] = mm.native_handle();
-        ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
-        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 1, _camera_buffer.native_handle(), _camera_buffer.frame_offset_bytes(), sizeof(CameraData));
-        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 2, _particle_buffer.native_handle(), _particle_buffer.frame_offset_bytes(), _particle_buffer.size());
-        ::glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer_handle);
+            ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, _particle_buffer.native_handle(), 0, _particle_buffer.size());
 
-        const auto sprite_parts = mm.mesh("sprite");
-        ensure(sprite_parts.size() == 1zu, "sprite mesh should have exactly 1 part");
-        const auto sprite_indices_offeset_bytes = sprite_parts.front().index_offset * sizeof(std::uint32_t);
-        const auto sprite_vertex_offset = sprite_parts.front().vertex_offset;
+            const auto delta_s = std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
 
-        ::glDrawElementsInstancedBaseVertex(
-            GL_TRIANGLES,
-            6,
-            GL_UNSIGNED_INT,
-            reinterpret_cast<const void *>(sprite_indices_offeset_bytes),
-            static_cast<::GLsizei>(std::ranges::size(particles)),
-            sprite_vertex_offset);
+            _particle_update_program.set_uniforms(delta_s);
+
+            ::glDispatchCompute(static_cast<std::uint32_t>((std::ranges::size(particles) + 127) / 128), 1, 1);
+
+            ::glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
+        }
+
+        {
+            const auto auto_bind = AutoBind{_particle_program};
+
+            const auto [vertex_buffer_handle, index_buffer_handle] = mm.native_handle();
+            ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
+            ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 1, _camera_buffer.native_handle(), _camera_buffer.frame_offset_bytes(), sizeof(CameraData));
+            ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 2, _particle_buffer.native_handle(), 0, _particle_buffer.size());
+            ::glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer_handle);
+
+            const auto sprite_parts = mm.mesh("sprite");
+            ensure(sprite_parts.size() == 1zu, "sprite mesh should have exactly 1 part");
+            const auto sprite_indices_offeset_bytes = sprite_parts.front().index_offset * sizeof(std::uint32_t);
+            const auto sprite_vertex_offset = sprite_parts.front().vertex_offset;
+
+            ::glDrawElementsInstancedBaseVertex(
+                GL_TRIANGLES,
+                6,
+                GL_UNSIGNED_INT,
+                reinterpret_cast<const void *>(sprite_indices_offeset_bytes),
+                static_cast<::GLsizei>(std::ranges::size(particles)),
+                sprite_vertex_offset);
+        }
 
         ::glDepthMask(GL_TRUE);
-
-        _particle_buffer.advance();
     }
 }
