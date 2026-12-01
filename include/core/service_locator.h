@@ -21,6 +21,7 @@ namespace ufps
     class CameraManager;
     class DebugLayer;
     class ParticleManager;
+    class ResourceLoader;
 
     using CameraHandle = SparseSet<Camera>::handle_type;
 
@@ -37,7 +38,8 @@ namespace ufps
         CameraHandle,
         std::unique_ptr<DebugLayer>,
         std::unique_ptr<AudioManager>,
-        std::unique_ptr<ParticleManager>>;
+        std::unique_ptr<ParticleManager>,
+        std::unique_ptr<ResourceLoader>>;
 
     namespace impl
     {

@@ -118,8 +118,8 @@ namespace
 
 namespace ufps
 {
-    DebugRenderer::DebugRenderer(const Window &window, ResourceLoader &resource_loader, PlayerActor &player_actor)
-        : Renderer{window, resource_loader},
+    DebugRenderer::DebugRenderer(const Window &window, PlayerActor &player_actor)
+        : Renderer{window},
           _enabled{false},
           _snap_enabled{false},
           _click{},

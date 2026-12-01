@@ -7,7 +7,7 @@
 
 namespace ufps::shapes
 {
-    auto cube() -> ufps::MeshData
+    inline auto cube() -> ufps::MeshData
     {
         const ufps::Vector3 positions[] = {
             {-1.f, -1.f, 1.f},
@@ -141,7 +141,7 @@ namespace ufps::shapes
         return vs;
     }
 
-    auto sprite() -> ufps::MeshData
+    inline auto sprite() -> ufps::MeshData
     {
         const ufps::Vector3 positions[] = {
             {-1.0f, 1.0f, 0.0f}, {-1.0f, -1.0f, 0.0f}, {1.0f, -1.0f, 0.0f}, {1.0f, 1.0f, 0.0f}};

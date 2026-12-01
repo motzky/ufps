@@ -172,7 +172,7 @@ namespace
 
 namespace ufps
 {
-    Renderer::Renderer(const Window &window, ResourceLoader &resource_loader)
+    Renderer::Renderer(const Window &window)
         : _window{window},
           _dummy_vao{0u, [](auto e)
                      { ::glDeleteVertexArrays(1, &e); }},
@@ -181,30 +181,30 @@ namespace ufps
           _post_processing_command_buffer{"post_processing_command_buffer"},
           _gun_command_buffer{"gun_command_buffer"},
           _post_process_sprite{create_sprite()},
-          _camera_buffer{sizeof(CameraData), "camera_buffer"},                                                                                                                                                                      //
-          _light_buffer{1zu, "light_buffer"},                                                                                                                                                                                       //
-          _object_data_buffer{sizeof(ObjectData), "object_data_buffer"},                                                                                                                                                            //
-          _transparent_object_data_buffer{sizeof(ObjectData), "transparent_object_data_buffer"},                                                                                                                                    //
-          _gun_object_data_buffer{sizeof(ObjectData), "gun_object_data_buffer"},                                                                                                                                                    //
-          _luminance_histogram_buffer{sizeof(std::uint32_t) * 256, "luminance_histogram_buffer"},                                                                                                                                   //
-          _average_luminance_buffer{sizeof(float), "average_luminance_buffer"},                                                                                                                                                     //
-          _ssao_samples_buffer{sizeof(Vector4) * 64, "ssao_samples_buffer"},                                                                                                                                                        //
-          _gbuffer_program{create_program(resource_loader, "gbuffer_program"sv, "shaders/gbuffer.vert"sv, "gbuffer_vertex_shader"sv, "shaders/gbuffer.frag"sv, "gbuffer_fragement_shader"sv)},                                      //
-          _light_pass_program{create_program(resource_loader, "light_pass_program"sv, "shaders/light_pass.vert"sv, "light_pass_vertex_shader"sv, "shaders/light_pass.frag"sv, "light_pass_fragment_shader"sv)},                     //
-          _forward_transparency_program{create_program(resource_loader, "transparency_program"sv, "shaders/transparency.vert"sv, "transparency_vertex_shader"sv, "shaders/transparency.frag"sv, "transparency_fragment_shader"sv)}, //
-          _tone_map_program{create_program(resource_loader, "tone_map_program"sv, "shaders/tone_map.vert"sv, "tone_map_vertex_shader"sv, "shaders/tone_map.frag"sv, "tone_map_fragment_shader"sv)},                                 //
-          _luminance_program{create_program(resource_loader, "luminance_histogram_program"sv, "shaders/luminance_histogram.comp"sv, "luminance_history_compute")},
-          _average_luminance_program{create_program(resource_loader, "average_luminance_program"sv, "shaders/average_luminance.comp"sv, "average_luminance_compute")},
-          _ssao_program{create_program(resource_loader, "ssao_program"sv, "shaders/ssao.vert"sv, "ssao_vertex_shader"sv, "shaders/ssao.frag"sv, "ssao_fragement_shader"sv)},                                                                                                 //
-          _ssao_blur_program{create_program(resource_loader, "ssao_blur_program"sv, "shaders/ssao.vert"sv, "ssao_blur_vertex_shader"sv, "shaders/ssao_blur.frag"sv, "ssao_blur_fragement_shader"sv)},                                                                        //
-          _chromatic_aberration_program{create_program(resource_loader, "chromatic_aberration_program"sv, "shaders/chromatic_aberration.vert"sv, "chromatic_aberration_vertex_shader"sv, "shaders/chromatic_aberration.frag"sv, "chromatic_aberration_fragement_shader"sv)}, //
-          _bloom_downsample_program{create_program(resource_loader, "bloom_downsample_program"sv, "shaders/bloom_downsample.vert"sv, "bloom_downsample_vertex_shader"sv, "shaders/bloom_downsample.frag"sv, "bloom_downsample_fragement_shader"sv)},                         //
-          _bloom_upsample_program{create_program(resource_loader, "bloom_upsample_program"sv, "shaders/bloom_upsample.vert"sv, "bloom_upsample_vertex_shader"sv, "shaders/bloom_upsample.frag"sv, "bloom_upsample_fragement_shader"sv)},                                     //
-          _bloom_mix_program{create_program(resource_loader, "bloom_mix_program"sv, "shaders/bloom_mix.vert"sv, "bloom_mix_vertex_shader"sv, "shaders/bloom_mix.frag"sv, "bloom_mix_fragement_shader"sv)},                                                                   //
-          _decal_program{create_program(resource_loader, "decal_program"sv, "shaders/decal.vert"sv, "decal_vertex_shader"sv, "shaders/decal.frag"sv, "decal_fragement_shader"sv)},                                                                                           //
+          _camera_buffer{sizeof(CameraData), "camera_buffer"},                                                                                                                                                     //
+          _light_buffer{1zu, "light_buffer"},                                                                                                                                                                      //
+          _object_data_buffer{sizeof(ObjectData), "object_data_buffer"},                                                                                                                                           //
+          _transparent_object_data_buffer{sizeof(ObjectData), "transparent_object_data_buffer"},                                                                                                                   //
+          _gun_object_data_buffer{sizeof(ObjectData), "gun_object_data_buffer"},                                                                                                                                   //
+          _luminance_histogram_buffer{sizeof(std::uint32_t) * 256, "luminance_histogram_buffer"},                                                                                                                  //
+          _average_luminance_buffer{sizeof(float), "average_luminance_buffer"},                                                                                                                                    //
+          _ssao_samples_buffer{sizeof(Vector4) * 64, "ssao_samples_buffer"},                                                                                                                                       //
+          _gbuffer_program{create_program("gbuffer_program"sv, "shaders/gbuffer.vert"sv, "gbuffer_vertex_shader"sv, "shaders/gbuffer.frag"sv, "gbuffer_fragement_shader"sv)},                                      //
+          _light_pass_program{create_program("light_pass_program"sv, "shaders/light_pass.vert"sv, "light_pass_vertex_shader"sv, "shaders/light_pass.frag"sv, "light_pass_fragment_shader"sv)},                     //
+          _forward_transparency_program{create_program("transparency_program"sv, "shaders/transparency.vert"sv, "transparency_vertex_shader"sv, "shaders/transparency.frag"sv, "transparency_fragment_shader"sv)}, //
+          _tone_map_program{create_program("tone_map_program"sv, "shaders/tone_map.vert"sv, "tone_map_vertex_shader"sv, "shaders/tone_map.frag"sv, "tone_map_fragment_shader"sv)},                                 //
+          _luminance_program{create_program("luminance_histogram_program"sv, "shaders/luminance_histogram.comp"sv, "luminance_history_compute")},
+          _average_luminance_program{create_program("average_luminance_program"sv, "shaders/average_luminance.comp"sv, "average_luminance_compute")},
+          _ssao_program{create_program("ssao_program"sv, "shaders/ssao.vert"sv, "ssao_vertex_shader"sv, "shaders/ssao.frag"sv, "ssao_fragement_shader"sv)},                                                                                                 //
+          _ssao_blur_program{create_program("ssao_blur_program"sv, "shaders/ssao.vert"sv, "ssao_blur_vertex_shader"sv, "shaders/ssao_blur.frag"sv, "ssao_blur_fragement_shader"sv)},                                                                        //
+          _chromatic_aberration_program{create_program("chromatic_aberration_program"sv, "shaders/chromatic_aberration.vert"sv, "chromatic_aberration_vertex_shader"sv, "shaders/chromatic_aberration.frag"sv, "chromatic_aberration_fragement_shader"sv)}, //
+          _bloom_downsample_program{create_program("bloom_downsample_program"sv, "shaders/bloom_downsample.vert"sv, "bloom_downsample_vertex_shader"sv, "shaders/bloom_downsample.frag"sv, "bloom_downsample_fragement_shader"sv)},                         //
+          _bloom_upsample_program{create_program("bloom_upsample_program"sv, "shaders/bloom_upsample.vert"sv, "bloom_upsample_vertex_shader"sv, "shaders/bloom_upsample.frag"sv, "bloom_upsample_fragement_shader"sv)},                                     //
+          _bloom_mix_program{create_program("bloom_mix_program"sv, "shaders/bloom_mix.vert"sv, "bloom_mix_vertex_shader"sv, "shaders/bloom_mix.frag"sv, "bloom_mix_fragement_shader"sv)},                                                                   //
+          _decal_program{create_program("decal_program"sv, "shaders/decal.vert"sv, "decal_vertex_shader"sv, "shaders/decal.frag"sv, "decal_fragement_shader"sv)},                                                                                           //
           _decal_buffer{100zu * sizeof(Decal), "decal_buffer"},
-          _particle_program{create_program(resource_loader, "particle_program"sv, "shaders/particle.vert"sv, "particle_vertex_shader"sv, "shaders/particle.frag"sv, "particle_fragment_shader"sv)},
-          _particle_update_program{create_program(resource_loader, "particle_update_program"sv, "shaders/particle.comp"sv, "particle_update_shader")},
+          _particle_program{create_program("particle_program"sv, "shaders/particle.vert"sv, "particle_vertex_shader"sv, "shaders/particle.frag"sv, "particle_fragment_shader"sv)},
+          _particle_update_program{create_program("particle_update_program"sv, "shaders/particle.comp"sv, "particle_update_shader")},
           _particle_buffer{particle_buffer_size(), "particle_buffer"},
           _ssao_noise_sampler{FilterType::NEAREST, FilterType::NEAREST, WrapMode::REPEAT, WrapMode::REPEAT, "ssao_noise_sampler"}, //
           _ssao_noise_texture_bindless_handle{create_ssao_noise_texture(_ssao_noise_sampler)},                                     //
@@ -223,14 +223,12 @@ namespace ufps
           _final_fb{},
           _enable_post_processing{true},
           _debug_line_buffer{sizeof(LineData) * 2u, "line_data_buffer"},
-          _debug_line_program{create_program(resource_loader,
-                                             "debug_lines_program",
+          _debug_line_program{create_program("debug_lines_program",
                                              "shaders/line.vert",
                                              "line_vertex_shader",
                                              "shaders/line.frag",
                                              "line_fragment_shader")},
-          _debug_light_program{create_program(resource_loader,
-                                              "debug_light_program",
+          _debug_light_program{create_program("debug_light_program",
                                               "shaders/debug_light.vert",
                                               "debug_light_vertex_shader",
                                               "shaders/debug_light.frag",
@@ -288,26 +286,28 @@ namespace ufps
     }
 
     auto Renderer::create_program(
-        ufps::ResourceLoader &resource_loader,
         std::string_view program_name,
         std::string_view vertex_path,
         std::string_view vertex_name,
         std::string_view fragment_path,
         std::string_view fragment_name) -> ufps::Program
     {
-        const auto sample_vert = ufps::Shader{resource_loader.load_string(vertex_path), ufps::ShaderType::VERTEX, vertex_name};
-        const auto sample_frag = ufps::Shader{resource_loader.load_string(fragment_path), ufps::ShaderType::FRAGMENT, fragment_name};
+        auto &rl = ufps::service<ufps::ResourceLoader>();
+
+        const auto sample_vert = ufps::Shader{rl.load_string(vertex_path), ufps::ShaderType::VERTEX, vertex_name};
+        const auto sample_frag = ufps::Shader{rl.load_string(fragment_path), ufps::ShaderType::FRAGMENT, fragment_name};
 
         return ufps::Program{sample_vert, sample_frag, program_name};
     }
 
     auto Renderer::create_program(
-        ufps::ResourceLoader &resource_loader,
         std::string_view program_name,
         std::string_view compute_path,
         std::string_view compute_name) -> ufps::Program
     {
-        const auto comp_shader = ufps::Shader{resource_loader.load_string(compute_path), ufps::ShaderType::COMPUTE, compute_name};
+        auto &rl = ufps::service<ufps::ResourceLoader>();
+
+        const auto comp_shader = ufps::Shader{rl.load_string(compute_path), ufps::ShaderType::COMPUTE, compute_name};
 
         return ufps::Program{comp_shader, program_name};
     }

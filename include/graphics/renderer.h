@@ -36,14 +36,13 @@ namespace ufps
     class Renderer
     {
     public:
-        Renderer(const Window &window, ResourceLoader &resource_loader);
+        Renderer(const Window &window);
         virtual ~Renderer() = default;
 
         auto render(Scene &scene, Duration delta) -> void;
 
     protected:
         static auto create_program(
-            ufps::ResourceLoader &resource_loader,
             std::string_view program_name,
             std::string_view vertex_path,
             std::string_view vertex_name,
@@ -51,7 +50,6 @@ namespace ufps
             std::string_view fragment_name) -> ufps::Program;
 
         static auto create_program(
-            ufps::ResourceLoader &resource_loader,
             std::string_view program_name,
             std::string_view compute_path,
             std::string_view compute_name) -> ufps::Program;
