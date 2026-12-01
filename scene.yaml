@@ -1251,7 +1251,7 @@ Description:
               quadratic_attenuation: 1.319
               specular_power: 32
               intensity: 6.506133
-        can_intersect_ray: false
+        can_intersect_ray: true
     - Description:
         name: level_child_0
         emissive_strength: 1

@@ -7,6 +7,7 @@
 #include "core/camera_manager.h"
 #include "core/entity.h"
 #include "core/entity_manager.h"
+#include "core/light_manager.h"
 #include "core/player_actor.h"
 #include "core/scene.h"
 #include "events/key_event.h"
@@ -44,10 +45,12 @@ namespace ufps
         auto draw_gizmo(const Camera &camera) -> void;
         auto draw_player_info() -> void;
 
+        using SelectedType = std::variant<std::monostate, EntityHandle, LightHandle, RigidBodyHandle, CameraHandle>;
+
         bool _enabled;
         bool _snap_enabled;
         std::optional<MouseButtonEvent> _click;
-        std::variant<std::monostate, EntityHandle, LightHandle, RigidBodyHandle, CameraHandle> _selected;
+        SelectedType _selected;
         RenderEntityHandle _highlight_render_entity;
         EntityHandle _highlight_entity;
         RigidBodyHandle _highlight_rigid_body;
