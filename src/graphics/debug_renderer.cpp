@@ -38,6 +38,7 @@
 #include "math/ray.h"
 #include "math/transform.h"
 #include "physics/physics_debug_renderer.h"
+#include "physics/physics_layers.h"
 #include "physics/physics_system.h"
 #include "serialization/yaml_serializer.h"
 
@@ -991,7 +992,11 @@ namespace ufps
 
                     if (::ImGui::Button("add rigid body"))
                     {
-                        const auto body = service<PhysicsSystem>().create_box({{-1.f}, {1.f}}, entity->transform().position, ufps::PhysicsLayer::DYNAMIC);
+                        const auto body = ps.create_box(
+                            {{-1.f}, {1.f}},
+                            entity->transform().position,
+                            BroadPhaseLayer::STATIC,
+                            ObjectLayer::WORLD_COLLIDERS);
                         entity->add_rigid_body(body);
                         _selected = body;
                     }

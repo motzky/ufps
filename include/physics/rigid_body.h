@@ -3,6 +3,7 @@
 #include "math/transform.h"
 #include "math/vector3.h"
 #include "physics/jolt.h"
+#include "physics/physics_layers.h"
 
 namespace ufps
 {
@@ -14,6 +15,8 @@ namespace ufps
         {
             Matrix4 local_transform;
             Vector3 applied_scale;
+            BroadPhaseLayer broad_phase_layer;
+            ObjectLayer object_layer;
         };
 
         RigidBody(::JPH::BodyID body_id, ::JPH::BodyInterface *body_interface);
@@ -44,5 +47,7 @@ namespace ufps
         Transform _local_transform;
         Transform _parent_transform;
         Vector3 _applied_scale;
+        BroadPhaseLayer _broad_phase_layer;
+        ObjectLayer _object_layer;
     };
 }

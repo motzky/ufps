@@ -31,7 +31,7 @@ namespace ufps
         auto settings = ::JPH::Ref{new ::JPH::CharacterVirtualSettings{}};
         settings->mShape = _shape;
         settings->mInnerBodyShape = _inner_shape;
-        settings->mInnerBodyLayer = static_cast<::JPH::ObjectLayer>(PhysicsLayer::DYNAMIC);
+        settings->mInnerBodyLayer = static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER);
 
         _character = new ::JPH::CharacterVirtual(settings, ::JPH::Vec3::sZero(), ::JPH::Quat::sIdentity(), 0, std::addressof(ps));
 
@@ -54,8 +54,8 @@ namespace ufps
         _character->Update(
             jolt_delta,
             -_character->GetUp() * _ps.GetGravity().Length(),
-            _ps.GetDefaultBroadPhaseLayerFilter(static_cast<::JPH::ObjectLayer>(PhysicsLayer::DYNAMIC)),
-            _ps.GetDefaultLayerFilter(static_cast<::JPH::ObjectLayer>(PhysicsLayer::DYNAMIC)),
+            _ps.GetDefaultBroadPhaseLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER)),
+            _ps.GetDefaultLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER)),
             {},
             {},
             temp_allocator);

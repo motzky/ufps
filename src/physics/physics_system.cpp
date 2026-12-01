@@ -24,11 +24,11 @@ using namespace std::literals;
 
 namespace
 {
-    auto to_activation(ufps::PhysicsLayer layer) -> ::JPH::EActivation
+    auto to_activation(ufps::BroadPhaseLayer layer) -> ::JPH::EActivation
     {
         switch (layer)
         {
-            using enum ufps::PhysicsLayer;
+            using enum ufps::BroadPhaseLayer;
         case STATIC:
             return ::JPH::EActivation::DontActivate;
         case DYNAMIC:
@@ -38,11 +38,11 @@ namespace
         throw ufps::Exception("unknown layer type: {}", layer);
     }
 
-    auto to_motion(ufps::PhysicsLayer layer) -> ::JPH::EMotionType
+    auto to_motion(ufps::BroadPhaseLayer layer) -> ::JPH::EMotionType
     {
         switch (layer)
         {
-            using enum ufps::PhysicsLayer;
+            using enum ufps::BroadPhaseLayer;
         case STATIC:
             return ::JPH::EMotionType::Static;
         case DYNAMIC:
@@ -117,7 +117,7 @@ namespace ufps
         _player_controller = std::make_unique<VirtualCharacterController>(_physics_system);
     }
 
-    auto PhysicsSystem::create_box(const AABB &aabb, const Vector3 &position, PhysicsLayer layer) -> RigidBodyHandle
+    auto PhysicsSystem::create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer) -> RigidBodyHandle
     {
         const auto half_extents =
             Vector3{(aabb.max.x - aabb.min.x) / 2.f, (aabb.max.y - aabb.min.y) / 2.f, (aabb.max.z - aabb.min.z) / 2.f};
@@ -137,12 +137,12 @@ namespace ufps
             box,
             to_jolt(position),
             ::JPH::Quat::sIdentity(),
-            to_motion(layer),
-            static_cast<::JPH::ObjectLayer>(layer)};
+            to_motion(broad_phase_layer),
+            static_cast<::JPH::ObjectLayer>(object_layer)};
 
         auto &interface = _physics_system.GetBodyInterface();
 
-        const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(layer));
+        const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
 
         return _rigid_bodies.emplace(body_id, std::addressof(interface));
     }
@@ -150,7 +150,7 @@ namespace ufps
     auto PhysicsSystem::create_rigid_body(const RigidBody::Description &description) -> RigidBodyHandle
     {
         const auto transform = Transform{description.local_transform};
-        const auto handle = create_box({{-1.f}, {1.f}}, transform.position, ufps::PhysicsLayer::STATIC);
+        const auto handle = create_box({{-1.f}, {1.f}}, transform.position, description.broad_phase_layer, description.object_layer);
         _rigid_bodies[handle]->set_local_transform(transform);
 
         return handle;

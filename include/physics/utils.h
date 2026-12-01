@@ -8,6 +8,7 @@
 #include "physics/jolt.h"
 #include "physics/physics_layers.h"
 #include "utils/ensure.h"
+#include "utils/exception.h"
 #include "utils/formatter.h"
 
 namespace ufps
@@ -18,23 +19,34 @@ namespace ufps
     public:
         auto GetNumBroadPhaseLayers() const -> ::JPH::uint override
         {
-            return std::ranges::size(std::meta::enumerators_of(^^PhysicsLayer));
+            return std::ranges::size(std::meta::enumerators_of(^^BroadPhaseLayer));
         }
 
         auto GetBroadPhaseLayer(::JPH::ObjectLayer layer) const -> ::JPH::BroadPhaseLayer override
         {
-            return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(layer)};
+            const auto object_layer = ObjectLayer{layer};
+
+            switch (object_layer)
+            {
+                using enum ObjectLayer;
+            case WORLD_COLLIDERS:
+                return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(BroadPhaseLayer::STATIC)};
+            case PLAYER:
+                return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(BroadPhaseLayer::DYNAMIC)};
+            }
+
+            throw Exception("unknown object layer: {}", layer);
         }
 
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
         auto GetBroadPhaseLayerName(::JPH::BroadPhaseLayer layer) const -> const char * override
         {
-            const auto native_layer = PhysicsLayer{layer.GetValue()};
+            const auto native_layer = BroadPhaseLayer{layer.GetValue()};
 
             static auto lookup = []
             {
-                auto result = std::unordered_map<PhysicsLayer, std::string>{};
-                template for (constexpr auto e : std::define_static_array(std::meta::enumerators_of(^^PhysicsLayer)))
+                auto result = std::unordered_map<BroadPhaseLayer, std::string>{};
+                template for (constexpr auto e : std::define_static_array(std::meta::enumerators_of(^^BroadPhaseLayer)))
                 {
                     result[[:e:]] = std::string(std::meta::identifier_of(e));
                 }
@@ -54,10 +66,20 @@ namespace ufps
     class SimpleObjectVsBroadPhaseLayerFilter : public ::JPH::ObjectVsBroadPhaseLayerFilter
     {
     public:
-        auto ShouldCollide(::JPH::ObjectLayer layer1, ::JPH::BroadPhaseLayer layer2) const -> bool override
+        auto ShouldCollide(::JPH::ObjectLayer layer1, ::JPH::BroadPhaseLayer) const -> bool override
         {
-            return PhysicsLayer{layer1} == PhysicsLayer::DYNAMIC ||
-                   PhysicsLayer{layer2.GetValue()} == PhysicsLayer::DYNAMIC;
+            const auto object_layer = ObjectLayer{layer1};
+
+            switch (object_layer)
+            {
+                using enum ObjectLayer;
+            case WORLD_COLLIDERS:
+                return false;
+            case PLAYER:
+                return true;
+            }
+
+            throw Exception("unknown object layer: {}", layer1);
         }
     };
 
@@ -66,8 +88,10 @@ namespace ufps
     public:
         auto ShouldCollide(::JPH::ObjectLayer layer1, ::JPH::ObjectLayer layer2) const -> bool override
         {
-            return PhysicsLayer{layer1} == PhysicsLayer::DYNAMIC ||
-                   PhysicsLayer{layer2} == PhysicsLayer::DYNAMIC;
+            const auto object_layer1 = ObjectLayer{layer1};
+            const auto object_layer2 = ObjectLayer{layer2};
+
+            return object_layer1 != object_layer2;
         }
     };
 }

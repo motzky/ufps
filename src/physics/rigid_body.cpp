@@ -85,6 +85,8 @@ namespace ufps
     {
         return {
             .local_transform = _local_transform,
-            .applied_scale = _applied_scale};
+            .applied_scale = _applied_scale,
+            .broad_phase_layer = _broad_phase_layer,
+            .object_layer = _object_layer};
     }
 }
