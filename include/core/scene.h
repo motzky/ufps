@@ -259,7 +259,7 @@ namespace ufps
 
             for (const auto &rb_desc : entity_description.rigid_bodies)
             {
-                const auto rb = ps.create_rigid_body(rb_desc);
+                const auto rb = ps.create_rigid_body(rb_desc, new_entity_handle);
                 new_entity->add_rigid_body(rb);
             }
 

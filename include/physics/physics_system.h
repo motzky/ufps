@@ -19,6 +19,7 @@ namespace ufps
     struct IntersectionResult
     {
         EntityHandle entity;
+        RigidBodyHandle body;
         Vector3 position;
         Vector3 normal;
         float distance;
@@ -40,17 +41,20 @@ namespace ufps
         PhysicsSystem(PhysicsSystem &&) = delete;
         auto operator=(PhysicsSystem &&) -> PhysicsSystem & = delete;
 
-        auto create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer) -> RigidBodyHandle;
+        auto create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, EntityHandle entity) -> RigidBodyHandle;
 
-        auto create_rigid_body(const RigidBody::Description &description) -> RigidBodyHandle;
-        auto duplicate_rigid_body(RigidBodyHandle handle) -> RigidBodyHandle;
+        auto create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle;
         auto remove_rigid_body(RigidBodyHandle handle) -> void;
+
+        auto duplicate_rigid_body(RigidBodyHandle handle) -> RigidBodyHandle;
 
         auto player_controller() -> VirtualCharacterController &;
 
         constexpr auto rigid_body(this auto &&self, RigidBodyHandle handle);
 
         auto update() -> void;
+
+        auto cast_ray(const Ray &ray) const -> std::optional<IntersectionResult>;
 
         auto debug_renderer() -> std::optional<PhysicsDebugRenderer &>;
 

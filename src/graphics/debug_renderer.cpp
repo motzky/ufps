@@ -996,7 +996,8 @@ namespace ufps
                             {{-1.f}, {1.f}},
                             entity->transform().position,
                             BroadPhaseLayer::STATIC,
-                            ObjectLayer::WORLD_COLLIDERS);
+                            ObjectLayer::WORLD_COLLIDERS,
+                            *selected_entity);
                         entity->add_rigid_body(body);
                         _selected = body;
                     }

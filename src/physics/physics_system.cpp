@@ -7,8 +7,10 @@
 #include <string_view>
 
 #include "Jolt/Math/Vec3.h"
+#include "Jolt/Physics/Body/BodyLock.h"
 #include "Jolt/Physics/Collision/Shape/BoxShape.h"
 
+#include "core/entity.h"
 #include "log.h"
 #include "math/vector3.h"
 #include "physics/jolt.h"
@@ -24,6 +26,12 @@ using namespace std::literals;
 
 namespace
 {
+    struct HandlePair
+    {
+        ufps::EntityHandle entity;
+        ufps::RigidBodyHandle body;
+    };
+
     auto to_activation(ufps::BroadPhaseLayer layer) -> ::JPH::EActivation
     {
         switch (layer)
@@ -117,7 +125,7 @@ namespace ufps
         _player_controller = std::make_unique<VirtualCharacterController>(_physics_system);
     }
 
-    auto PhysicsSystem::create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer) -> RigidBodyHandle
+    auto PhysicsSystem::create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, EntityHandle entity) -> RigidBodyHandle
     {
         const auto half_extents =
             Vector3{(aabb.max.x - aabb.min.x) / 2.f, (aabb.max.y - aabb.min.y) / 2.f, (aabb.max.z - aabb.min.z) / 2.f};
@@ -144,13 +152,22 @@ namespace ufps
 
         const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
 
-        return _rigid_bodies.emplace(body_id, std::addressof(interface));
+        auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface));
+
+        static_assert(sizeof(HandlePair) == sizeof(std::uint64_t));
+
+        const auto handle_pair = HandlePair{.entity = entity, .body = rb};
+        const auto user_data = std::bit_cast<std::uint64_t>(handle_pair);
+
+        interface.SetUserData(body_id, user_data);
+
+        return rb;
     }
 
-    auto PhysicsSystem::create_rigid_body(const RigidBody::Description &description) -> RigidBodyHandle
+    auto PhysicsSystem::create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle
     {
         const auto transform = Transform{description.local_transform};
-        const auto handle = create_box({{-1.f}, {1.f}}, transform.position, description.broad_phase_layer, description.object_layer);
+        const auto handle = create_box({{-1.f}, {1.f}}, transform.position, description.broad_phase_layer, description.object_layer, entity);
         _rigid_bodies[handle]->set_local_transform(transform);
 
         return handle;
@@ -161,7 +178,10 @@ namespace ufps
         const auto &rb = rigid_body(handle);
         contract_assert(rb);
 
-        return create_rigid_body(rb->description());
+        const auto handle_pair = std::bit_cast<HandlePair>(rb->user_data());
+        contract_assert(handle_pair.body == handle);
+
+        return create_rigid_body(rb->description(), handle_pair.entity);
     }
 
     auto PhysicsSystem::remove_rigid_body(RigidBodyHandle handle) -> void
@@ -190,6 +210,39 @@ namespace ufps
             _physics_system.DrawBodies(settings, std::addressof(*_debug_renderer));
             _player_controller->debug_draw(*_debug_renderer);
         }
+    }
+
+    auto PhysicsSystem::cast_ray(const Ray &ray) const -> std::optional<IntersectionResult>
+    {
+        const auto jolt_ray = to_jolt(ray);
+        auto hit_result = ::JPH::RayCastResult{};
+
+        const auto hit = _physics_system.GetNarrowPhaseQuery().CastRay(jolt_ray, hit_result);
+
+        if (hit)
+        {
+            auto &interface = _physics_system.GetBodyInterface();
+            const auto body_id = hit_result.mBodyID;
+            const auto handle_pair = std::bit_cast<HandlePair>(interface.GetUserData(body_id));
+
+            if (const auto lock = ::JPH::BodyLockRead{_physics_system.GetBodyLockInterface(), body_id}; lock.Succeeded())
+            {
+                const auto hit_pos = jolt_ray.GetPointOnRay(hit_result.mFraction);
+
+                const auto &body = lock.GetBody();
+                const auto normal = body.GetWorldSpaceSurfaceNormal(hit_result.mSubShapeID2, hit_pos);
+
+                return IntersectionResult{
+                    .entity = handle_pair.entity,
+                    .body = handle_pair.body,
+                    .position = to_native(hit_pos),
+                    .normal = to_native(normal),
+                    .distance = (hit_pos - jolt_ray.mOrigin).Length(),
+                };
+            }
+        }
+
+        return {};
     }
 
     auto PhysicsSystem::debug_renderer() -> std::optional<PhysicsDebugRenderer &>
