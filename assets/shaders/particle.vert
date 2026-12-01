@@ -98,7 +98,7 @@ void main()
         vec4 out_frag_pos = model * vec4(pos, 1.0);
 
         float alpha = pos.x < 0.0 ? 0.0 : 1.0;
-        out_color = vec4(1.0, 1.0, 1.0, alpha);
+        out_color = vec4(5.0, 5.0, 5.0, alpha);
 
         gl_Position = projection * view * out_frag_pos;
     }

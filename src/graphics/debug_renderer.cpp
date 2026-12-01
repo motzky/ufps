@@ -765,6 +765,12 @@ namespace ufps
                 ::ImVec2(0.f, 1.f),
                 ::ImVec2(1.f, 0.f));
 
+            ::ImGui::Image(
+                tm.texture(_gbuffer_rt.depth_texture_bindless_handle)->native_handle(),
+                ::ImVec2(width * aspect_ratio, width),
+                ::ImVec2(0.f, 1.f),
+                ::ImVec2(1.f, 0.f));
+
             ::ImGui::PopID();
         }
 

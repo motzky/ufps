@@ -1126,10 +1126,14 @@ namespace ufps
             const auto auto_bind = AutoBind{_particle_update_program};
 
             ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 0, _particle_buffer.native_handle(), 0, _particle_buffer.size());
+            ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 1, _camera_buffer.native_handle(), _camera_buffer.frame_offset_bytes(), sizeof(CameraData));
 
             const auto delta_s = std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
 
-            _particle_update_program.set_uniforms(delta_s);
+            _particle_update_program.set_uniforms(
+                delta_s,
+                _gbuffer_rt.depth_texture_bindless_handle,
+                _gbuffer_rt.color_texture_bindless_handle_1);
 
             ::glDispatchCompute(static_cast<std::uint32_t>((std::ranges::size(particles) + 127) / 128), 1, 1);
 
