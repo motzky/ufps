@@ -103,6 +103,7 @@ Description:
           - level_child_0
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: flycam
         emissive_strength: 1
@@ -165,6 +166,7 @@ Description:
               near_plane: 0.1
               far_plane: 1000
         light: ~
+        can_intersect_ray: false
     - Description:
         name: player
         emissive_strength: 1
@@ -229,6 +231,7 @@ Description:
               near_plane: 0.1
               far_plane: 1000
         light: ~
+        can_intersect_ray: false
     - Description:
         name: world_colliders
         emissive_strength: 1
@@ -542,6 +545,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: north_corridor_0
         emissive_strength: 1
@@ -582,6 +586,7 @@ Description:
           - north_corridor_0_alert_light
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: north_corridor_1
         emissive_strength: 1
@@ -621,6 +626,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: north_corridor_3
         emissive_strength: 1
@@ -660,6 +666,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: north_corridor_6
         emissive_strength: 1
@@ -700,6 +707,7 @@ Description:
           - north_corridor_6_child_1
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0
         emissive_strength: 1
@@ -747,6 +755,7 @@ Description:
           - big_room_0_child_0
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_1
         emissive_strength: 1
@@ -786,6 +795,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: north_corridor_7
         emissive_strength: 1
@@ -825,6 +835,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_2
         emissive_strength: 1
@@ -864,6 +875,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_4
         emissive_strength: 1
@@ -903,6 +915,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_5
         emissive_strength: 1
@@ -942,6 +955,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_6
         emissive_strength: 1
@@ -981,6 +995,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_8
         emissive_strength: 1
@@ -1020,6 +1035,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_9
         emissive_strength: 1
@@ -1059,6 +1075,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_10
         emissive_strength: 1
@@ -1098,6 +1115,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_11
         emissive_strength: 1
@@ -1137,6 +1155,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: big_room_0_child_0
         emissive_strength: 1
@@ -1176,6 +1195,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: true
     - Description:
         name: north_corridor_0_alert_light
         emissive_strength: 6.506133
@@ -1231,6 +1251,7 @@ Description:
               quadratic_attenuation: 1.319
               specular_power: 32
               intensity: 6.506133
+        can_intersect_ray: false
     - Description:
         name: level_child_0
         emissive_strength: 1
@@ -1286,6 +1307,7 @@ Description:
               quadratic_attenuation: 0.157
               specular_power: 32
               intensity: 1
+        can_intersect_ray: false
     - Description:
         name: north_corridor_6_child_1
         emissive_strength: 1
@@ -1341,6 +1363,7 @@ Description:
               quadratic_attenuation: 0.157
               specular_power: 32
               intensity: 0.617
+        can_intersect_ray: false
     - Description:
         name: player_child_0
         emissive_strength: 1
@@ -1380,6 +1403,7 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: false
     - Description:
         name: gun
         emissive_strength: 1
@@ -1419,3 +1443,4 @@ Description:
         children: ~
         camera: ~
         light: ~
+        can_intersect_ray: false

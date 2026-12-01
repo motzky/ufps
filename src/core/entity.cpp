@@ -15,6 +15,7 @@ namespace ufps
         : _name{std::move(name)},
           _render_entities{std::ranges::cbegin(render_entities), std::ranges::cend(render_entities)},
           _rigid_bodies{},
+          _ray_intersect_rigid_bodies{},
           _light{},
           _local_transform{std::move(transform)},
           _parent_transform{{}, {1.f}, {}},
@@ -90,6 +91,11 @@ namespace ufps
         }
     }
 
+    auto Entity::set_ray_intersect_rigid_bodies(std::vector<RigidBodyHandle> handles) -> void
+    {
+        _ray_intersect_rigid_bodies = std::move(handles);
+    }
+
     auto Entity::rigid_bodies() const -> std::span<const RigidBodyHandle>
     {
         return _rigid_bodies;
@@ -158,7 +164,9 @@ namespace ufps
             .camera = camera.transform([](const auto &e)
                                        { return e.description(); }),
             .light = light.transform([](const auto &e)
-                                     { return e; })};
+                                     { return e; }),
+            .can_intersect_ray = !std::ranges::empty(_ray_intersect_rigid_bodies),
+        };
     }
 
     auto Entity::set_transform(const Transform &transform) -> void
@@ -214,7 +222,7 @@ namespace ufps
             child->set_parent_transform(_transform);
         }
 
-        for (auto rb_handle : _rigid_bodies)
+        for (auto rb_handle : std::views::concat(_rigid_bodies, _ray_intersect_rigid_bodies))
         {
             if (const auto &rb = ps.rigid_body(rb_handle); rb)
             {
@@ -244,5 +252,4 @@ namespace ufps
     {
         _camera = handle;
     }
-
 }

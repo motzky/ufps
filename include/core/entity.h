@@ -36,6 +36,7 @@ namespace ufps
             std::vector<std::string> children;
             std::optional<Camera::Description> camera;
             std::optional<PointLight> light;
+            bool can_intersect_ray;
         };
 
         Entity(std::string name, std::span<const RenderEntityHandle> render_entities, Transform transform);
@@ -69,6 +70,8 @@ namespace ufps
 
         auto add_rigid_body(RigidBodyHandle handle) -> void;
 
+        auto set_ray_intersect_rigid_bodies(std::vector<RigidBodyHandle> handles) -> void;
+
         auto rigid_bodies() const -> std::span<const RigidBodyHandle>;
 
         auto light() const -> LightHandle;
@@ -89,6 +92,7 @@ namespace ufps
         std::string _name;
         std::vector<RenderEntityHandle> _render_entities;
         std::vector<RigidBodyHandle> _rigid_bodies;
+        std::vector<RigidBodyHandle> _ray_intersect_rigid_bodies;
         LightHandle _light;
         Transform _local_transform;
         Transform _parent_transform;
