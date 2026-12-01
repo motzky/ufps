@@ -9,6 +9,7 @@ TEST(vector3, emtpy_ctor)
     ASSERT_FLOAT_EQ(v.x, 0.f);
     ASSERT_FLOAT_EQ(v.y, 0.f);
     ASSERT_FLOAT_EQ(v.z, 0.f);
+    ASSERT_TRUE(v.is_zero());
 }
 
 TEST(vector3, single_value_ctor)
@@ -17,6 +18,7 @@ TEST(vector3, single_value_ctor)
     ASSERT_FLOAT_EQ(v.x, 1.1f);
     ASSERT_FLOAT_EQ(v.y, 1.1f);
     ASSERT_FLOAT_EQ(v.z, 1.1f);
+    ASSERT_FALSE(v.is_zero());
 }
 
 TEST(vector3, all_components_ctor)

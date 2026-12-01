@@ -45,6 +45,18 @@ namespace ufps
             return {v.x / length, v.y / length, v.z / length};
         }
 
+        constexpr auto is_normalized() const -> bool //
+            pre(!is_zero())
+        {
+            static constexpr auto epsilon = 1e-4f;
+            return (std::abs(length()) - 1.f) < epsilon;
+        }
+
+        constexpr auto is_zero() const -> bool
+        {
+            return length() == 0.f;
+        }
+
         static constexpr auto cross(const Vector3 &v1, const Vector3 &v2) -> Vector3
         {
             const auto i = (v1.y * v2.z) - (v1.z * v2.y);
