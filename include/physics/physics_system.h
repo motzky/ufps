@@ -65,6 +65,7 @@ namespace ufps
         SimpleObjectVsBroadPhaseLayerFilter _object_vs_broadphase_layer_filter;
         SimpleObjectLayerPairFilter _object_layer_pair_filter;
         CastRayOBjectLayerFilter _cast_ray_layer_filter;
+        IgnoreLayerDrawFilter _ignore_layer_draw_filter;
         ::JPH::TempAllocatorImpl _temp_allocator;
         ::JPH::JobSystemThreadPool _job_system;
         ::JPH::PhysicsSystem _physics_system;

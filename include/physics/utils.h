@@ -114,4 +114,21 @@ namespace ufps
             return object_layer == ObjectLayer::LEVEL_GEOMETRY;
         }
     };
+
+    class IgnoreLayerDrawFilter : public ::JPH::BodyDrawFilter
+    {
+    public:
+        IgnoreLayerDrawFilter(ObjectLayer object_layer)
+            : _object_layer{static_cast<::JPH::ObjectLayer>(object_layer)}
+        {
+        }
+
+        auto ShouldDraw(const ::JPH::Body &body) const -> bool override
+        {
+            return body.GetObjectLayer() != _object_layer;
+        }
+
+    private:
+        ::JPH::ObjectLayer _object_layer;
+    };
 }

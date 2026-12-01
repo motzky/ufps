@@ -104,6 +104,7 @@ namespace ufps
           _object_vs_broadphase_layer_filter{},
           _object_layer_pair_filter{},
           _cast_ray_layer_filter{},
+          _ignore_layer_draw_filter{ObjectLayer::LEVEL_GEOMETRY},
           _temp_allocator{10u * 1024u * 1024u},
           _job_system{::JPH::cMaxPhysicsJobs, ::JPH::cMaxPhysicsBarriers, static_cast<int>(std::thread::hardware_concurrency() - 1zu)},
           _physics_system{},
@@ -278,9 +279,12 @@ namespace ufps
 
         if (_debug_renderer)
         {
-            // static const auto settings = ::JPH::BodyManager::DrawSettings{};
-            // _physics_system.DrawBodies(settings, std::addressof(*_debug_renderer));
-            // _player_controller->debug_draw(*_debug_renderer);
+            static const auto settings = ::JPH::BodyManager::DrawSettings{};
+            _physics_system.DrawBodies(
+                settings,
+                std::addressof(*_debug_renderer),
+                std::addressof(_ignore_layer_draw_filter));
+            _player_controller->debug_draw(*_debug_renderer);
         }
     }
 
