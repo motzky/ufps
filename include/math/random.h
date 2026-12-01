@@ -1,9 +1,15 @@
 #pragma once
 
+#include <cmath>
 #include <concepts>
+#include <contracts>
+#include <numbers>
 #include <random>
 #include <ranges>
 #include <span>
+
+#include "math/matrix3.h"
+#include "math/vector3.h"
 
 namespace ufps
 {
@@ -32,8 +38,28 @@ namespace ufps
         template <std::ranges::range T>
         const auto &rand_element(T &&elements)
         {
+            contract_assert(!std::ranges::empty(elements));
+
             const auto index = rand_int(0zu, std::ranges::size(elements) - 1zu);
             return *(std::ranges::cbegin(elements) + index);
+        }
+
+        auto rand_vector3(const Vector3 &normal, float cone_half_angle) -> Vector3 //
+            pre(normal.is_normalized() && !normal.is_zero())
+        {
+            const auto theta = rand_real(0.f, std::numbers::pi_v<float> * 2.f);
+            const auto z = rand_real(std::cos(cone_half_angle), 1.f);
+
+            const auto local =
+                Vector3{std::sqrt(1.f - (z * z)) * std::cos(theta), std::sqrt(1.f - (z * z)) * std::sin(theta), z};
+
+            const auto reference = std::abs(normal.y) < .999f ? Vector3{0.f, 1.f, 0.f} : Vector3{1.f, 0.f, 0.f};
+
+            const auto tangent = Vector3::normalize(Vector3::cross(normal, reference));
+            const auto bitangent = Vector3::cross(normal, tangent);
+
+            const auto rotate_mat = Matrix3{tangent, bitangent, normal};
+            return Vector3::normalize(rotate_mat * local);
         }
 
     private:
@@ -64,6 +90,11 @@ namespace ufps
         const auto &rand_element(T &&elements)
         {
             return instance().rand_element(elements);
+        }
+
+        inline auto rand_vector3(const Vector3 normal, float cone_half_angle) -> Vector3
+        {
+            return instance().rand_vector3(normal, cone_half_angle);
         }
     }
 }
