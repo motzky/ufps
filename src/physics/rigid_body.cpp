@@ -21,6 +21,11 @@ namespace ufps
         return _body_id;
     }
 
+    auto RigidBody::user_data() const -> std::uint64_t
+    {
+        return _body_interface->GetUserData(_body_id);
+    }
+
     auto RigidBody::position() const -> Vector3
     {
         return to_native(_body_interface->GetPosition(_body_id));

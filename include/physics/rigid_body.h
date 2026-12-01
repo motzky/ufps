@@ -28,6 +28,7 @@ namespace ufps
         auto operator=(RigidBody &&) -> RigidBody & = default;
 
         auto native_handle() const -> ::JPH::BodyID;
+        auto user_data() const -> std::uint64_t;
 
         auto position() const -> Vector3;
         auto transform() const -> Transform;
