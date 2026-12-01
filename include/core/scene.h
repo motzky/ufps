@@ -24,6 +24,7 @@
 #include "math/utils.h"
 #include "math/vector3.h"
 #include "math/vector4.h"
+#include "physics/physics_system.h"
 
 namespace ufps
 {

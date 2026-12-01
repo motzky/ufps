@@ -1,6 +1,5 @@
 #pragma once
 
-#include <algorithm>
 #include <optional>
 #include <ranges>
 #include <span>
@@ -15,13 +14,15 @@
 #include "core/utils.h"
 #include "math/aabb.h"
 #include "math/transform.h"
-#include "physics/physics_system.h"
+#include "physics/rigid_body.h"
 
 namespace ufps
 {
+    class Entity;
+    using EntityHandle = SparseSet<Entity>::handle_type;
+
     class Entity
     {
-        using EntityHandle = SparseSet<Entity>::handle_type;
 
     public:
         struct Description

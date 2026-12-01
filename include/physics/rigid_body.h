@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/sparse_set.h"
 #include "math/transform.h"
 #include "math/vector3.h"
 #include "physics/jolt.h"
@@ -50,4 +51,7 @@ namespace ufps
         BroadPhaseLayer _broad_phase_layer;
         ObjectLayer _object_layer;
     };
+
+    using RigidBodyHandle = SparseSet<RigidBody>::handle_type;
+
 }

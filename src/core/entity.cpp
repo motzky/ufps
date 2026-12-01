@@ -7,6 +7,7 @@
 #include "core/light_manager.h"
 #include "core/service_locator.h"
 #include "math/transform.h"
+#include "physics/physics_system.h"
 
 namespace ufps
 {
