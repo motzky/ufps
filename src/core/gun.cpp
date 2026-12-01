@@ -11,6 +11,7 @@
 #include "math/random.h"
 #include "math/ray.h"
 #include "math/spring.h"
+#include "math/vector3.h"
 
 namespace
 {
@@ -54,6 +55,8 @@ namespace ufps
 
         _shoot_timer += delta;
 
+        static auto half_angle = .0001f;
+
         if (const auto mouse_event = input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
         {
             if (_shoot_timer >= _fire_rate)
@@ -65,12 +68,16 @@ namespace ufps
 
                 am.play("single-laser-shot.wav", PlayMode::SINGLE, random::rand_real(1.f, 1.4f));
 
-                result.bullets_fired.push_back({camera.transform().position, camera.direction() * 100.f});
+                const auto bullet_direction = random::rand_vector3(Vector3::normalize(camera.direction()), half_angle);
+
+                result.bullets_fired.push_back({camera.transform().position, bullet_direction * 100.f});
+                half_angle += .001f;
             }
         }
         else
         {
             _recoil_target = {};
+            half_angle = .0001f;
         }
 
         auto bob = float{};
