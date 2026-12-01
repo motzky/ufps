@@ -83,7 +83,7 @@ namespace ufps
         return std::bit_cast<::JPH::Quat>(q);
     }
 
-    constexpr auto to_jolt(const Ray &ray, float distance = 300.f) -> ::JPH::RRayCast
+    constexpr auto to_jolt(const Ray &ray, float distance = 600.f) -> ::JPH::RRayCast
     {
         return {to_jolt(ray.origin), to_jolt(ray.direction * distance)};
     }

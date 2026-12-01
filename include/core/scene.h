@@ -24,6 +24,7 @@
 #include "math/utils.h"
 #include "math/vector3.h"
 #include "math/vector4.h"
+#include "physics/physics_layers.h"
 #include "physics/physics_system.h"
 
 namespace ufps
@@ -260,6 +261,11 @@ namespace ufps
             for (const auto &rb_desc : entity_description.rigid_bodies)
             {
                 const auto rb = ps.create_rigid_body(rb_desc, new_entity_handle);
+                new_entity->add_rigid_body(rb);
+            }
+
+            for (const auto rb : ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::LEVEL_GEOMETRY, new_entity_handle))
+            {
                 new_entity->add_rigid_body(rb);
             }
 

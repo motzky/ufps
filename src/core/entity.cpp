@@ -213,6 +213,14 @@ namespace ufps
             const auto child = em[handle];
             child->set_parent_transform(_transform);
         }
+
+        for (auto rb_handle : _rigid_bodies)
+        {
+            if (const auto &rb = ps.rigid_body(rb_handle); rb)
+            {
+                rb->set_parent_transform(_transform);
+            }
+        }
     }
 
     auto Entity::add_child(EntityHandle child) -> void

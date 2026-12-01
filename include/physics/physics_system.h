@@ -43,6 +43,8 @@ namespace ufps
 
         auto create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, EntityHandle entity) -> RigidBodyHandle;
 
+        auto create_meshes(BroadPhaseLayer borad_phase_layer, ObjectLayer object_layer, EntityHandle entity_hanlde) -> std::vector<RigidBodyHandle>;
+
         auto create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle;
         auto remove_rigid_body(RigidBodyHandle handle) -> void;
 
@@ -62,6 +64,7 @@ namespace ufps
         SimpleBroadPhaseLayer _broad_phase_layer;
         SimpleObjectVsBroadPhaseLayerFilter _object_vs_broadphase_layer_filter;
         SimpleObjectLayerPairFilter _object_layer_pair_filter;
+        CastRayOBjectLayerFilter _cast_ray_layer_filter;
         ::JPH::TempAllocatorImpl _temp_allocator;
         ::JPH::JobSystemThreadPool _job_system;
         ::JPH::PhysicsSystem _physics_system;
