@@ -16,7 +16,7 @@ namespace ufps
     {
         class Handle
         {
-            inline static constexpr auto Invalid = std::numeric_limits<std::uint32_t>::max();
+            inline static constexpr auto Invalid = std::numeric_limits<std::uint16_t>::max();
 
         public:
             constexpr Handle()
@@ -32,14 +32,14 @@ namespace ufps
             constexpr auto operator<=>(const Handle &) const = default;
 
         private:
-            constexpr explicit Handle(std::uint32_t index, std::uint32_t version)
+            constexpr explicit Handle(std::uint16_t index, std::uint16_t version)
                 : _index{index},
                   _version{version}
             {
             }
 
-            std::uint32_t _index;
-            std::uint32_t _version;
+            std::uint16_t _index;
+            std::uint16_t _version;
 
             friend SparseSet;
         };
@@ -53,11 +53,11 @@ namespace ufps
         template <class... Args>
         constexpr auto emplace(Args &&...args) -> handle_type
         {
-            const auto dense_index = static_cast<std::uint32_t>(std::ranges::size(_data));
+            const auto dense_index = static_cast<std::uint16_t>(std::ranges::size(_data));
             _data.emplace_back(std::forward<Args>(args)...);
 
-            auto sparse_index = static_cast<std::uint32_t>(std::ranges::size(_sparse));
-            auto version = 0u;
+            auto sparse_index = static_cast<std::uint16_t>(std::ranges::size(_sparse));
+            auto version = std::uint16_t{};
 
             if (!std::ranges::empty(_free))
             {
@@ -122,7 +122,7 @@ namespace ufps
         using VectorRebind = std::vector<U, typename std::allocator_traits<Allocator>::template rebind_alloc<U>>;
 
         VectorRebind<handle_type> _sparse;
-        VectorRebind<std::uint32_t> _dense;
+        VectorRebind<std::uint16_t> _dense;
         std::vector<T, Allocator> _data;
         VectorRebind<std::size_t> _free;
     };
@@ -195,7 +195,7 @@ namespace ufps
                    {
                        const auto &[index, handle] = e;
                        const auto correct_index = handle._index == handle_type::Invalid ? handle._index : index;
-                       return handle_type{static_cast<std::uint32_t>(correct_index), handle._version};
+                       return handle_type{static_cast<std::uint16_t>(correct_index), handle._version};
                    }) |
                std::views::filter([](const auto &e)
                                   { return e._index != handle_type::Invalid; }) |
