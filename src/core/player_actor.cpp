@@ -160,12 +160,12 @@ namespace ufps
                 {
                     pm.spawn_sparks(
                         intersection->position,
-                        intersection->normal *
+                        intersection->normal +
                             Vector3{
                                 random::rand_real(-.5f, .5f),
                                 random::rand_real(-.5f, .5f),
                                 random::rand_real(-.5f, .5f)} *
-                            2.f);
+                                2.f);
                 }
             }
         }

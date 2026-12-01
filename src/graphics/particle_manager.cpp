@@ -18,7 +18,7 @@ namespace ufps
     {
         *_next = {
             .position = position,
-            .life = 1.f,
+            .life = 6.f,
             .velocity = velocity,
             .pad = 1.f};
 

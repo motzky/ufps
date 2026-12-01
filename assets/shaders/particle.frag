@@ -36,10 +36,11 @@ layout(binding = 2, std430) readonly buffer particle_buffer {
 };
 
 layout(location = 0) in flat uint instance_id;
+layout(location = 1) in vec4 in_color;
 
 layout(location = 0) out vec4 out_color;
 
 void main()
 {
-    out_color = mix(vec4(1.0), vec4(1.0, 1.0, 0.0, 1.0), 1.0 - abs(particles[instance_id].life / 1.0));
+    out_color = in_color;
 }
