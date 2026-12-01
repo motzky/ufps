@@ -28,14 +28,6 @@
 
 namespace ufps
 {
-    struct IntersectionResult
-    {
-        EntityHandle entity;
-        Vector3 position;
-        Vector3 normal;
-        float distance;
-    };
-
     struct ToneMapOptions
     {
         BoundedFloat<0.f, 100.f> max_brightness = 1.f;
@@ -115,8 +107,6 @@ namespace ufps
 
         constexpr Scene(const Description &description);
 
-        constexpr auto intersect_ray(const Ray &ray) const -> std::optional<IntersectionResult>;
-
         constexpr auto add(EntityHandle handle) -> void;
 
         constexpr auto entities() const -> std::span<const EntityHandle>;
@@ -159,79 +149,79 @@ namespace ufps
         bool _decals_full;
     };
 
-    constexpr auto Scene::intersect_ray(const Ray &ray) const -> std::optional<IntersectionResult>
-    {
-        auto &&[mesh_manager, rem, em] = ufps::services<MeshManager, RenderEntityManager, EntityManager>();
+    // constexpr auto Scene::intersect_ray(const Ray &ray) const -> std::optional<IntersectionResult>
+    // {
+    //     auto &&[mesh_manager, rem, em] = ufps::services<MeshManager, RenderEntityManager, EntityManager>();
 
-        auto result = std::optional<IntersectionResult>{};
-        auto min_distance = std::numeric_limits<float>::max();
+    //     auto result = std::optional<IntersectionResult>{};
+    //     auto min_distance = std::numeric_limits<float>::max();
 
-        for (auto handle : _entities)
-        {
-            auto entity = em[handle];
-            if (!entity)
-            {
-                continue;
-            }
+    //     for (auto handle : _entities)
+    //     {
+    //         auto entity = em[handle];
+    //         if (!entity)
+    //         {
+    //             continue;
+    //         }
 
-            const auto inv_transform = Matrix4::invert(entity->transform());
-            const auto transformed_ray =
-                Ray{inv_transform * Vector4{ray.origin, 1.0f}, inv_transform * Vector4{ray.direction, 0.0f}};
+    //         const auto inv_transform = Matrix4::invert(entity->transform());
+    //         const auto transformed_ray =
+    //             Ray{inv_transform * Vector4{ray.origin, 1.0f}, inv_transform * Vector4{ray.direction, 0.0f}};
 
-            if (!!intersect(transformed_ray, entity->aabb()))
-            {
-                for (auto render_entity_handle : entity->render_entities())
-                {
-                    if (auto render_entity = rem[render_entity_handle]; render_entity)
-                    {
-                        if (!intersect(transformed_ray, render_entity->aabb()))
-                        {
-                            continue;
-                        }
+    //         if (!!intersect(transformed_ray, entity->aabb()))
+    //         {
+    //             for (auto render_entity_handle : entity->render_entities())
+    //             {
+    //                 if (auto render_entity = rem[render_entity_handle]; render_entity)
+    //                 {
+    //                     if (!intersect(transformed_ray, render_entity->aabb()))
+    //                     {
+    //                         continue;
+    //                     }
 
-                        const auto mesh_view = render_entity->mesh_view();
-                        const auto index_data = mesh_manager.index_data(mesh_view);
-                        const auto vertex_data = mesh_manager.vertex_data(mesh_view);
+    //                     const auto mesh_view = render_entity->mesh_view();
+    //                     const auto index_data = mesh_manager.index_data(mesh_view);
+    //                     const auto vertex_data = mesh_manager.vertex_data(mesh_view);
 
-                        for (const auto &indices : std::views::chunk(index_data, 3))
-                        {
-                            const auto v0 = vertex_data[indices[0]].position;
-                            const auto v1 = vertex_data[indices[1]].position;
-                            const auto v2 = vertex_data[indices[2]].position;
+    //                     for (const auto &indices : std::views::chunk(index_data, 3))
+    //                     {
+    //                         const auto v0 = vertex_data[indices[0]].position;
+    //                         const auto v1 = vertex_data[indices[1]].position;
+    //                         const auto v2 = vertex_data[indices[2]].position;
 
-                            if (const auto distance = intersect(transformed_ray, v0, v1, v2); distance)
-                            {
-                                const auto intersection_point = transformed_ray.origin + transformed_ray.direction * (*distance);
+    //                         if (const auto distance = intersect(transformed_ray, v0, v1, v2); distance)
+    //                         {
+    //                             const auto intersection_point = transformed_ray.origin + transformed_ray.direction * (*distance);
 
-                                if (*distance < min_distance)
-                                {
-                                    const auto normal = -Vector3::normalize(Vector3::cross(v2 - v0, v1 - v0));
-                                    const auto transform = Matrix4{entity->transform()};
-                                    const auto transformed_normal = transform * Vector4{normal, 0.f};
+    //                             if (*distance < min_distance)
+    //                             {
+    //                                 const auto normal = -Vector3::normalize(Vector3::cross(v2 - v0, v1 - v0));
+    //                                 const auto transform = Matrix4{entity->transform()};
+    //                                 const auto transformed_normal = transform * Vector4{normal, 0.f};
 
-                                    const auto distance_vec = Vector4{*distance, 0.f};
-                                    const auto transformed_distance = transform * distance_vec;
+    //                                 const auto distance_vec = Vector4{*distance, 0.f};
+    //                                 const auto transformed_distance = transform * distance_vec;
 
-                                    const auto transformed_intersection = transform * Vector4{intersection_point, 1.f};
+    //                                 const auto transformed_intersection = transform * Vector4{intersection_point, 1.f};
 
-                                    result = IntersectionResult{
-                                        .entity = handle,
-                                        .position = {
-                                            transformed_intersection.x,
-                                            transformed_intersection.y,
-                                            transformed_intersection.z},
-                                        .normal = {transformed_normal.x, transformed_normal.y, transformed_normal.z},
-                                        .distance = transformed_distance.x};
-                                    min_distance = *distance;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return result;
-    }
+    //                                 result = IntersectionResult{
+    //                                     .entity = handle,
+    //                                     .position = {
+    //                                         transformed_intersection.x,
+    //                                         transformed_intersection.y,
+    //                                         transformed_intersection.z},
+    //                                     .normal = {transformed_normal.x, transformed_normal.y, transformed_normal.z},
+    //                                     .distance = transformed_distance.x};
+    //                                 min_distance = *distance;
+    //                             }
+    //                         }
+    //                     }
+    //                 }
+    //             }
+    //         }
+    //     }
+    //     return result;
+    // }
 
     constexpr Scene::Scene(const Description &description)
         : _entities{},

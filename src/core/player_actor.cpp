@@ -138,36 +138,36 @@ namespace ufps
 
         player->set_transform(new_transform);
 
-        static const auto textures = std::array<std::string_view, 4zu>{{
-            "textures/bullet_hole1.dds",
-            "textures/bullet_hole2.dds",
-            "textures/bullet_hole3.dds",
-            "textures/bullet_hole4.dds",
-        }};
+        // static const auto textures = std::array<std::string_view, 4zu>{{
+        //     "textures/bullet_hole1.dds",
+        //     "textures/bullet_hole2.dds",
+        //     "textures/bullet_hole3.dds",
+        //     "textures/bullet_hole4.dds",
+        // }};
 
-        for (const auto &bullet_ray : bullets_fired)
-        {
-            if (const auto intersection = _scene.intersect_ray(bullet_ray); intersection)
-            {
-                _scene.add_decal(
-                    {intersection->position,
-                     {.05f, .01f, .05f},
-                     Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
-                    random::rand_element(textures));
+        // for (const auto &bullet_ray : bullets_fired)
+        // {
+        //     if (const auto intersection = _scene.intersect_ray(bullet_ray); intersection)
+        //     {
+        //         _scene.add_decal(
+        //             {intersection->position,
+        //              {.05f, .01f, .05f},
+        //              Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
+        //             random::rand_element(textures));
 
-                pm.spawn_sparks(intersection->position, intersection->normal * 2.f);
-                for (auto i = 0; i < 10; ++i)
-                {
-                    pm.spawn_sparks(
-                        intersection->position,
-                        intersection->normal +
-                            Vector3{
-                                random::rand_real(-.5f, .5f),
-                                random::rand_real(-.5f, .5f),
-                                random::rand_real(-.5f, .5f)} *
-                                2.f);
-                }
-            }
-        }
+        //         pm.spawn_sparks(intersection->position, intersection->normal * 2.f);
+        //         for (auto i = 0; i < 10; ++i)
+        //         {
+        //             pm.spawn_sparks(
+        //                 intersection->position,
+        //                 intersection->normal +
+        //                     Vector3{
+        //                         random::rand_real(-.5f, .5f),
+        //                         random::rand_real(-.5f, .5f),
+        //                         random::rand_real(-.5f, .5f)} *
+        //                         2.f);
+        //         }
+        //     }
+        // }
     }
 }

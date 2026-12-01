@@ -50,7 +50,7 @@ namespace
 {
     static constexpr auto debug_light_scale = 0.25f;
 
-    auto screen_ray(const ufps::MouseButtonEvent &evt, const ufps::Window &window, const ufps::Camera &camera) -> ufps::Ray
+    [[maybe_unused]] auto screen_ray(const ufps::MouseButtonEvent &evt, const ufps::Window &window, const ufps::Camera &camera) -> ufps::Ray
     {
         const auto x = 2.0f * evt.x() / window.width() - 1.f;
         const auto y = 1.f - 2.f * evt.y() / window.height();
@@ -260,80 +260,80 @@ namespace ufps
 
         if (_click)
         {
-            const auto pick_ray = screen_ray(_click.value(), _window, camera);
-            auto intersection = scene.intersect_ray(pick_ray);
-            if (intersection)
-            {
-                _selected = intersection->entity;
-            }
-            else
-            {
-                _selected = std::monostate{};
-            }
-            for (auto light_handle : lm.handles())
-            {
-                const auto light = lm[light_handle];
-                if (!light)
-                {
-                    continue;
-                }
-                const auto light_transform = Transform{light->position, {debug_light_scale}, {}};
-                const auto light_model = Matrix4{light_transform};
+            // const auto pick_ray = screen_ray(_click.value(), _window, camera);
+            // auto intersection = scene.intersect_ray(pick_ray);
+            // if (intersection)
+            // {
+            //     _selected = intersection->entity;
+            // }
+            // else
+            // {
+            //     _selected = std::monostate{};
+            // }
+            // for (auto light_handle : lm.handles())
+            // {
+            //     const auto light = lm[light_handle];
+            //     if (!light)
+            //     {
+            //         continue;
+            //     }
+            //     const auto light_transform = Transform{light->position, {debug_light_scale}, {}};
+            //     const auto light_model = Matrix4{light_transform};
 
-                const auto debug_light_aabb = ufps::AABB{
-                    .min = light_model * Vector4{-1.f, -1.f, -1.f, 1.f},
-                    .max = light_model * Vector4{1.f}};
+            //     const auto debug_light_aabb = ufps::AABB{
+            //         .min = light_model * Vector4{-1.f, -1.f, -1.f, 1.f},
+            //         .max = light_model * Vector4{1.f}};
 
-                if (const auto light_intersection = intersect(pick_ray, debug_light_aabb); light_intersection)
-                {
-                    if (!intersection || light_intersection < intersection->distance)
-                    {
-                        _selected = light_handle;
-                    }
-                }
-            }
+            //     if (const auto light_intersection = intersect(pick_ray, debug_light_aabb); light_intersection)
+            //     {
+            //         if (!intersection || light_intersection < intersection->distance)
+            //         {
+            //             _selected = light_handle;
+            //         }
+            //     }
+            // }
 
-            for (const auto entity_handle : scene.entities())
-            {
-                const auto entity = em[entity_handle];
-                if (!entity || entity->name() == "flycam")
-                {
-                    continue;
-                }
+            // for (const auto entity_handle : scene.entities())
+            // {
+            //     const auto entity = em[entity_handle];
+            //     if (!entity || entity->name() == "flycam")
+            //     {
+            //         continue;
+            //     }
 
-                const auto entity_transform = Transform{entity->transform().position, {debug_light_scale / 4.f}, {}};
-                const auto entity_model = Matrix4{entity_transform};
+            //     const auto entity_transform = Transform{entity->transform().position, {debug_light_scale / 4.f}, {}};
+            //     const auto entity_model = Matrix4{entity_transform};
 
-                const auto debug_entity_aabb = ufps::AABB{
-                    .min = entity_model * Vector4{-1.f, -1.f, -1.f, 1.f},
-                    .max = entity_model * Vector4{1.f}};
+            //     const auto debug_entity_aabb = ufps::AABB{
+            //         .min = entity_model * Vector4{-1.f, -1.f, -1.f, 1.f},
+            //         .max = entity_model * Vector4{1.f}};
 
-                if (const auto light_intersection = intersect(pick_ray, debug_entity_aabb); light_intersection)
-                {
-                    if (!intersection || light_intersection < intersection->distance)
-                    {
-                        _selected = entity_handle;
-                    }
-                }
+            //     if (const auto light_intersection = intersect(pick_ray, debug_entity_aabb); light_intersection)
+            //     {
+            //         if (!intersection || light_intersection < intersection->distance)
+            //         {
+            //             _selected = entity_handle;
+            //         }
+            //     }
 
-                const auto camera = cm[entity->camera()];
-                if (camera)
-                {
-                    const auto camera_transform = Transform{camera->transform().position, {debug_light_scale / 4.f}, camera->transform().rotation};
-                    const auto camera_model = Matrix4{camera_transform};
-                    const auto debug_entity_aabb = ufps::AABB{
-                        .min = camera_model * Vector4{-1.f, -1.f, -1.f, 1.f},
-                        .max = camera_model * Vector4{1.f}};
+            //     const auto camera = cm[entity->camera()];
+            //     if (camera)
+            //     {
+            //         const auto camera_transform = Transform{camera->transform().position, {debug_light_scale / 4.f}, camera->transform().rotation};
+            //         const auto camera_model = Matrix4{camera_transform};
+            //         const auto debug_entity_aabb = ufps::AABB{
+            //             .min = camera_model * Vector4{-1.f, -1.f, -1.f, 1.f},
+            //             .max = camera_model * Vector4{1.f}};
 
-                    if (const auto camera_intersection = intersect(pick_ray, debug_entity_aabb); camera_intersection)
-                    {
-                        if (!intersection || camera_intersection < intersection->distance)
-                        {
-                            _selected = entity_handle;
-                        }
-                    }
-                }
-            }
+            //         if (const auto camera_intersection = intersect(pick_ray, debug_entity_aabb); camera_intersection)
+            //         {
+            //             if (!intersection || camera_intersection < intersection->distance)
+            //             {
+            //                 _selected = entity_handle;
+            //             }
+            //         }
+            //     }
+            // }
 
             _click.reset();
         }

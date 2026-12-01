@@ -2,8 +2,10 @@
 
 #include <optional>
 
+#include "core/entity.h"
 #include "core/sparse_set.h"
 #include "math/aabb.h"
+#include "math/ray.h"
 #include "math/vector3.h"
 #include "physics/jolt.h"
 #include "physics/physics_debug_renderer.h"
@@ -14,6 +16,14 @@
 
 namespace ufps
 {
+    struct IntersectionResult
+    {
+        EntityHandle entity;
+        Vector3 position;
+        Vector3 normal;
+        float distance;
+    };
+
     enum class DebugRenderMode
     {
         ON,
