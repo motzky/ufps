@@ -1,5 +1,7 @@
 #pragma once
 
+#include <limits>
+
 #if !defined(JPH_DEBUG_RENDERER)
 #define JPH_DEBUG_RENDERER
 #endif
@@ -23,8 +25,10 @@
 #include <Jolt/Physics/Character/CharacterVirtual.h>
 #include <Jolt/Physics/Collision/BroadPhase/BroadPhaseLayer.h>
 #include <Jolt/Physics/Collision/BroadPhase/ObjectVsBroadPhaseLayerFilterMask.h>
+#include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/ObjectLayer.h>
 #include <Jolt/Physics/Collision/ObjectLayerPairFilterMask.h>
+#include <Jolt/Physics/Collision/RayCast.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/RotatedTranslatedShape.h>
@@ -39,6 +43,7 @@
 #include "graphics/color.h"
 #include "math/matrix4.h"
 #include "math/quaternion.h"
+#include "math/ray.h"
 #include "math/vector3.h"
 
 namespace ufps
@@ -78,4 +83,8 @@ namespace ufps
         return std::bit_cast<::JPH::Quat>(q);
     }
 
+    constexpr auto to_jolt(const Ray &ray, float distance = 300.f) -> ::JPH::RRayCast
+    {
+        return {to_jolt(ray.origin), to_jolt(ray.direction * distance)};
+    }
 }
