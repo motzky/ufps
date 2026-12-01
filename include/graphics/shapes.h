@@ -1,0 +1,155 @@
+#pragma once
+
+#include <ranges>
+
+#include "graphics/mesh_data.h"
+#include "math/vector3.h"
+
+namespace ufps::shapes
+{
+    auto cube() -> ufps::MeshData
+    {
+        const ufps::Vector3 positions[] = {
+            {-1.f, -1.f, 1.f},
+            {1.f, -1.f, 1.f},
+            {1.f, 1.f, 1.f},
+            {-1.f, 1.f, 1.f},
+            {1.f, -1.f, 1.f},
+            {1.f, -1.f, -1.f},
+            {1.f, 1.f, -1.f},
+            {1.f, 1.f, 1.f},
+            {1.f, -1.f, -1.f},
+            {-1.f, -1.f, -1.f},
+            {-1.f, 1.f, -1.f},
+            {1.f, 1.f, -1.f},
+            {-1.f, -1.f, -1.f},
+            {-1.f, -1.f, 1.f},
+            {-1.f, 1.f, 1.f},
+            {-1.f, 1.f, -1.f},
+            {-1.f, 1.f, 1.f},
+            {1.f, 1.f, 1.f},
+            {1.f, 1.f, -1.f},
+            {-1.f, 1.f, -1.f},
+            {-1.f, -1.f, -1.f},
+            {1.f, -1.f, -1.f},
+            {1.f, -1.f, 1.f},
+            {-1.f, -1.f, 1.f}};
+
+        const ufps::Vector3 normals[] = {
+            {0.f, 0.f, 1.f},
+            {0.f, 0.f, 1.f},
+            {0.f, 0.f, 1.f},
+            {0.f, 0.f, 1.f},
+            {1.f, 0.f, 0.f},
+            {1.f, 0.f, 0.f},
+            {1.f, 0.f, 0.f},
+            {1.f, 0.f, 0.f},
+            {0.f, 0.f, -1.f},
+            {0.f, 0.f, -1.f},
+            {0.f, 0.f, -1.f},
+            {0.f, 0.f, -1.f},
+            {-1.f, 0.f, 0.f},
+            {-1.f, 0.f, 0.f},
+            {-1.f, 0.f, 0.f},
+            {-1.f, 0.f, 0.f},
+            {0.f, 1.f, 0.f},
+            {0.f, 1.f, 0.f},
+            {0.f, 1.f, 0.f},
+            {0.f, 1.f, 0.f},
+            {0.f, -1.f, 0.f},
+            {0.f, -1.f, 0.f},
+            {0.f, -1.f, 0.f},
+            {0.f, -1.f, 0.f},
+        };
+
+        const ufps::UV uvs[] = {
+            {0.0f, 0.0f},
+            {1.0f, 0.0f},
+            {1.0f, 1.0f},
+            {0.0f, 1.0f},
+            {0.0f, 0.0f},
+            {1.0f, 0.0f},
+            {1.0f, 1.0f},
+            {0.0f, 1.0f},
+            {0.0f, 0.0f},
+            {1.0f, 0.0f},
+            {1.0f, 1.0f},
+            {0.0f, 1.0f},
+            {0.0f, 0.0f},
+            {1.0f, 0.0f},
+            {1.0f, 1.0f},
+            {0.0f, 1.0f},
+            {0.0f, 0.0f},
+            {1.0f, 0.0f},
+            {1.0f, 1.0f},
+            {0.0f, 1.0f},
+            {0.0f, 0.0f},
+            {1.0f, 0.0f},
+            {1.0f, 1.0f},
+            {0.0f, 1.0f},
+        };
+
+        auto indices = std::vector<std::uint32_t>{
+            // Each face: 2 triangles (6 indices)
+            // Front face
+            0, 1, 2, 2, 3, 0,
+            // Right face
+            4, 5, 6, 6, 7, 4,
+            // Back face
+            8, 9, 10, 10, 11, 8,
+            // Left face
+            12, 13, 14, 14, 15, 12,
+            // Top face
+            16, 17, 18, 18, 19, 16,
+            // Bottom face
+            20, 21, 22, 22, 23, 20};
+
+        auto vs = ufps::MeshData{.vertices = vertices(positions, normals, normals, normals, uvs),
+                                 .indices = std::move(indices)};
+
+        for (const auto &indices : std::views::chunk(vs.indices, 3))
+        {
+            auto &v0 = vs.vertices[indices[0]];
+            auto &v1 = vs.vertices[indices[1]];
+            auto &v2 = vs.vertices[indices[2]];
+
+            const auto edge1 = v1.position - v0.position;
+            const auto edge2 = v2.position - v0.position;
+
+            const auto deltaUV1 = ufps::UV{.s = v1.uv.s - v0.uv.s, .t = v1.uv.t - v0.uv.t};
+            const auto deltaUV2 = ufps::UV{.s = v2.uv.s - v0.uv.s, .t = v2.uv.t - v0.uv.t};
+
+            const auto f = 1.0f / (deltaUV1.s * deltaUV2.t - deltaUV2.s * deltaUV1.t);
+
+            const auto tangent = ufps::Vector3{
+                f * (deltaUV2.t * edge1.x - deltaUV1.t * edge2.x),
+                f * (deltaUV2.t * edge1.y - deltaUV1.t * edge2.y),
+                f * (deltaUV2.t * edge1.z - deltaUV1.t * edge2.z),
+            };
+
+            v0.tangent += tangent;
+            v1.tangent += tangent;
+            v2.tangent += tangent;
+        }
+
+        for (auto &v : vs.vertices)
+        {
+            v.tangent = ufps::Vector3::normalize(v.tangent - v.normal * ufps::Vector3::dot(v.normal, v.tangent));
+            v.bitangent = ufps::Vector3::normalize(ufps::Vector3::cross(v.normal, v.tangent));
+        }
+
+        return vs;
+    }
+
+    auto sprite() -> ufps::MeshData
+    {
+        const ufps::Vector3 positions[] = {
+            {-1.0f, 1.0f, 0.0f}, {-1.0f, -1.0f, 0.0f}, {1.0f, -1.0f, 0.0f}, {1.0f, 1.0f, 0.0f}};
+
+        const ufps::UV uvs[] = {{0.0f, 1.0f}, {0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}};
+
+        auto indices = std::vector<std::uint32_t>{0, 1, 2, 0, 2, 3};
+        return {.vertices = vertices(positions, positions, positions, positions, uvs),
+                .indices = std::move(indices)};
+    }
+}
