@@ -122,18 +122,29 @@ void main()
     Yxz.x /= (9.6 * average + 0.0001);
     float occlusion = texture(ssao_texture, uv).r;
 
-    float ssao_scale = texture(normal_texture, uv).w;
+    vec4 normal_data = texture(normal_texture, uv);
+    float ssao_scale = normal_data.w;
 
-    vec3 in_color = convertYxy2RGB(Yxz);
+    float has_geometry = step(0.001, dot(normal_data.xyz, normal_data.xyz));
 
-    in_color *= max(occlusion, (1.0 - ssao_scale));
-    in_color = fog(depth, in_color);
+    if(has_geometry > 0.0)
+    {
+        vec3 in_color = convertYxy2RGB(Yxz);
 
-    vec3 tone_mapped_color = uchimura(in_color, in_P, in_a, in_m, in_l, in_c, in_b);
-    
-    vec3 nan_insurance = max(tone_mapped_color, 0.0);
+        in_color *= max(occlusion, (1.0 - ssao_scale));
+        in_color = fog(depth, in_color);
 
-    vec3 gamma_corrected = pow(nan_insurance, vec3(1.0 / in_gamma));
+        vec3 tone_mapped_color = uchimura(in_color, in_P, in_a, in_m, in_l, in_c, in_b);
+        
+        vec3 nan_insurance = max(tone_mapped_color, 0.0);
 
-    out_color = vec4(gamma_corrected, input_color.a);
+        vec3 gamma_corrected = pow(nan_insurance, vec3(1.0 / in_gamma));
+
+        out_color = vec4(gamma_corrected, input_color.a);
+    }
+    else
+    {
+        out_color = vec4(0.18, 0.35, 0.65, 1.0);
+    }
+
 }
