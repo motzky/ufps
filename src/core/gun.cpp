@@ -44,7 +44,7 @@ namespace ufps
     {
     }
 
-    auto Gun::update(Duration delta, Entity &entity, const InputMap &input_map, const Camera &camera) -> UpdateResult
+    auto Gun::update_movement(Duration delta, Entity &entity, const InputMap &input_map) -> UpdateResult
     {
         if (!_rest_transform_set)
         {
@@ -53,31 +53,6 @@ namespace ufps
         }
 
         auto result = UpdateResult{};
-
-        _shoot_timer += delta;
-
-        static auto half_angle = .0001f;
-
-        if (const auto mouse_event = input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
-        {
-            if (_shoot_timer >= _fire_rate)
-            {
-                _kick_spring.add_impulse(1.f);
-
-                _shoot_timer = {};
-                _recoil_target += _description.shot_recoil;
-
-                const auto bullet_direction = random::rand_vector3(Vector3::normalize(camera.direction()), half_angle);
-
-                result.bullets_fired.push_back({camera.transform().position, bullet_direction * 100.f});
-                half_angle += .001f;
-            }
-        }
-        else
-        {
-            _recoil_target = {};
-            half_angle = .0001f;
-        }
 
         auto bob = float{};
         _bob_elapsed_time += std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
@@ -125,12 +100,44 @@ namespace ufps
 
         entity.set_transform(gun_transform);
 
+        return result;
+    }
+
+    auto Gun::update_bullets(Duration delta, const InputMap &input_map, const Camera &camera) -> std::vector<Ray>
+    {
+        static auto half_angle = .0001f;
+
+        auto bullets_fired = std::vector<Ray>{};
+
+        _shoot_timer += delta;
+
+        if (const auto mouse_event = input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
+        {
+            if (_shoot_timer >= _fire_rate)
+            {
+                _kick_spring.add_impulse(1.f);
+
+                _shoot_timer = {};
+                _recoil_target += _description.shot_recoil;
+
+                const auto bullet_direction = random::rand_vector3(Vector3::normalize(camera.direction()), half_angle);
+
+                bullets_fired.push_back({camera.transform().position, bullet_direction * 100.f});
+                half_angle += .001f;
+            }
+        }
+        else
+        {
+            _recoil_target = {};
+            half_angle = .0001f;
+        }
+
         _fire_cone = {
             .origin = camera.position(),
             .extent = Vector3::normalize(camera.direction()) * 5.f,
             .theta = half_angle};
 
-        return result;
+        return bullets_fired;
     }
 
     auto Gun::description() const -> Description

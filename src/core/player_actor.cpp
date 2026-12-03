@@ -118,7 +118,7 @@ namespace ufps
         auto gun_entity = em[_gun_handle];
         contract_assert(gun_entity);
 
-        const auto &[mouse_delta, final_recoil, bullets_fired] = _gun.update(delta, *gun_entity, _input_map, *camera);
+        const auto &[mouse_delta, final_recoil] = _gun.update_movement(delta, *gun_entity, _input_map);
 
         _pitch -= mouse_delta;
         _yaw += _input_map.delta_x;
@@ -138,7 +138,7 @@ namespace ufps
 
         player->set_transform(new_transform);
 
-        _bullets_fired = std::move(bullets_fired);
+        _bullets_fired = _gun.update_bullets(delta, _input_map, *camera);
     }
 
     auto PlayerActor::yield_bullets_fired() -> std::vector<Ray>
