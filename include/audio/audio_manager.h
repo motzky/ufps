@@ -49,9 +49,9 @@ namespace ufps
             std::unique_ptr<::FAudioSourceVoice, decltype(destroy_voice)> voice;
         };
 
-        StringUnorderedMap<LoadedTrack> _tracks;
         std::unique_ptr<::FAudio, decltype(destroy_faudio)> _xaudio;
         std::unique_ptr<::FAudioMasteringVoice, decltype(destroy_voice)> _mastering_voice;
+        StringUnorderedMap<LoadedTrack> _tracks;
     };
 
 }

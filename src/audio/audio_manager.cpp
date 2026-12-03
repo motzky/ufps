@@ -49,9 +49,9 @@ namespace
 namespace ufps
 {
     AudioManager::AudioManager(ResourceLoader &resource_loader)
-        : _tracks{},
-          _xaudio{},
-          _mastering_voice{}
+        : _xaudio{},
+          _mastering_voice{},
+          _tracks{}
     {
         ensure(::FAudioCreate(std::out_ptr(_xaudio), 0, FAUDIO_DEFAULT_PROCESSOR) == FAUDIO_OK, "failed to create FAudio");
 
