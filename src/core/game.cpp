@@ -1,6 +1,7 @@
 #include "core/game.h"
 
 #include <memory>
+#include <numbers>
 #include <ranges>
 #include <sstream>
 #include <variant>
@@ -32,6 +33,7 @@
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "events/input_map.h"
+#include "game/enemy.h"
 #include "game/enemy_manager.h"
 #include "graphics/color.h"
 #include "graphics/command_buffer.h"
@@ -53,6 +55,7 @@
 #include "math/cone.h"
 #include "math/random.h"
 #include "math/ray.h"
+#include "math/transform.h"
 #include "math/vector3.h"
 #include "physics/physics_system.h"
 #include "physics/rigid_body.h"
@@ -230,7 +233,26 @@ namespace
             rem.register_group(name, std::move(render_entities));
         }
 
-        mesh_manager.load("cube", std::vector{ufps::shapes::cube()});
+        const auto cube_mesh_views = mesh_manager.load("cube", std::vector{ufps::shapes::cube()});
+        rem.register_group(
+            "cube",
+            {{"cube",
+              cube_mesh_views.front(),
+              0u,
+              0u,
+              0u,
+              0u,
+              0u,
+              0u,
+              // texture_manager.texture_index("textures/default_BaseColor.dds"),
+              // texture_manager.texture_index("textures/default_Normal.dds"),
+              // texture_manager.texture_index("textures/default_Metallic.dds"),
+              // texture_manager.texture_index("textures/default_Roughness.dds"),
+              // texture_manager.texture_index("textures/default_AO.dds"),
+              // texture_manager.texture_index("textures/default_Emissive.dds"),
+              false,
+              1.f,
+              0.f}});
 
         const auto mesh_data = std::vector{ufps::shapes::sprite()};
         const auto mesh_views = mesh_manager.load("sprite", mesh_data);
@@ -433,9 +455,31 @@ namespace ufps
 
     auto Game::load_scene() -> void
     {
-        const auto &[rl, am, lm, em, ps] = services<ResourceLoader, AudioManager, LightManager, EntityManager, PhysicsSystem>();
+        const auto &[rl, am, lm, em, ps, enm, rem, cm] = services<
+            ResourceLoader,
+            AudioManager,
+            LightManager,
+            EntityManager,
+            PhysicsSystem,
+            EnemyManager,
+            RenderEntityManager,
+            CameraManager>();
 
         _scene = std::make_unique<Scene>(load_scene_description());
+
+        const auto enemy_transform = Transform{{0.f, 2.f, -10.f}, {1.f}, {}};
+        const auto enemy_camera_handle = cm.insert(
+            {enemy_transform,
+             std::numbers::pi_v<float> / 4.f,
+             static_cast<float>(_window.width()),
+             static_cast<float>(_window.height()),
+             .1f,
+             100.f});
+        const auto enemy_entity = em.insert({"enemy", rem["cube"], enemy_transform});
+        em[enemy_entity]->set_camera(enemy_camera_handle);
+        _scene->add(enemy_entity);
+
+        enm.spawn(enemy_entity, 100.f);
 
         const auto point_light_handles = lm.handles();
 
