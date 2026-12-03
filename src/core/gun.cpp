@@ -41,6 +41,7 @@ namespace ufps
           _bob_reset{0.f, 0.f, 0.f, duration_to_angular_frequency(description.bob_settle_time) * .1f},
           _bob_elapsed_time{},
           _min_cone_theta{.001f},
+          _max_bullet_distance{30.f},
           _fire_cone{.origin = {}, .extent = {}, .theta = _min_cone_theta},
           _max_fire_cone{.origin = {}, .extent = {}, .theta = _min_cone_theta * 15.f}
     {
@@ -133,7 +134,7 @@ namespace ufps
         }
 
         _fire_cone.origin = camera.position();
-        _fire_cone.extent = Vector3::normalize(camera.direction()) * 5.f;
+        _fire_cone.extent = Vector3::normalize(camera.direction()) * _max_bullet_distance;
 
         _max_fire_cone.origin = _fire_cone.origin;
         _max_fire_cone.extent = _fire_cone.extent;

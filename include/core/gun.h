@@ -67,6 +67,7 @@ namespace ufps
         Spring _bob_reset;
         float _bob_elapsed_time;
         float _min_cone_theta;
+        float _max_bullet_distance;
         Cone _fire_cone;
         Cone _max_fire_cone;
     };
