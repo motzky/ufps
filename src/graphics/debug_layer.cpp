@@ -1,8 +1,13 @@
 #include "graphics/debug_layer.h"
 
+#include <cmath>
+#include <inplace_vector>
+#include <ranges>
+
 #include "concurrency/concurrent_queue.h"
 #include "graphics/color.h"
 #include "graphics/line_data.h"
+#include "math/matrix3.h"
 #include "math/vector3.h"
 #include "utils/exception.h"
 #include "utils/formatter.h"
@@ -92,6 +97,46 @@ namespace ufps
         for (auto i = 0zu; i < 4zu; ++i)
         {
             push_line(far_corners[i], far_corners[(i + 1) % 4], color, type);
+        }
+    }
+
+    auto DebugLayer::push_cone(const Cone &cone, const Color &color, bool cap_only, DebugLayerType type) -> void
+    {
+        static constexpr auto segments = 20zu;
+
+        const auto distance = cone.extent.length();
+        const auto radius = distance * std::tan(cone.theta);
+        const auto step = 2.f * std::numbers::pi_v<float> / segments;
+        const auto normal = Vector3::normalize(cone.extent);
+
+        const auto reference = std::abs(normal.y) < .999f ? Vector3{0.f, 1.f, 0.f} : Vector3{1.f, 0.f, 0.f};
+
+        const auto tangent = Vector3::normalize(Vector3::cross(normal, reference));
+        const auto bitangent = Vector3::cross(normal, tangent);
+
+        const auto rotate_mat = Matrix3{tangent, normal, bitangent};
+
+        const auto circle_point = [&](std::size_t index)
+        {
+            const auto angle = index * step;
+            return cone.origin + rotate_mat * Vector3{radius * std::cos(angle), distance, radius * std::sin(angle)};
+        };
+
+        const auto points = std::views::iota(0zu, segments) |
+                            std::views::transform(circle_point) |
+                            std::ranges::to<std::inplace_vector<Vector3, segments>>();
+
+        for (auto i = 0zu; i < segments; ++i)
+        {
+            const auto start = points[i];
+            const auto end = points[(i + 1zu) % segments];
+
+            push_line(start, end, color, type);
+
+            if (!cap_only)
+            {
+                push_line(start, cone.origin, color, type);
+            }
         }
     }
 

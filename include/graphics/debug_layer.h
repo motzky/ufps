@@ -5,6 +5,7 @@
 #include "graphics/color.h"
 #include "graphics/line_data.h"
 #include "math/aabb.h"
+#include "math/cone.h"
 #include "math/matrix4.h"
 #include "math/transform.h"
 #include "math/vector3.h"
@@ -36,6 +37,8 @@ namespace ufps
 
         auto push_aabb(const AABB &aabb, const Matrix4 &transform, const Color &color, DebugLayerType type = DebugLayerType::DEBUG) -> void;
         auto push_frustrum(const Camera &camera, const Color &color, DebugLayerType type = DebugLayerType::DEBUG) -> void;
+
+        auto push_cone(const Cone &cone, const Color &color, bool cap_only = false, DebugLayerType type = DebugLayerType::DEBUG) -> void;
 
         auto yield_lines(DebugLayerType type) -> std::queue<LineData>;
 
