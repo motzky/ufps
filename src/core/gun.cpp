@@ -130,7 +130,7 @@ namespace ufps
         else
         {
             _recoil_target = {};
-            _fire_cone.theta = std::min(_max_fire_cone.theta, _fire_cone.theta + .001f);
+            _fire_cone.theta = std::max(_min_cone_theta, _fire_cone.theta - .001f);
         }
 
         _fire_cone.origin = camera.position();

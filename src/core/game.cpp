@@ -580,6 +580,8 @@ namespace ufps
         _current_actor->update(_delta);
         ps.update();
 
+        const auto bullets_fired = _player_actor->yield_bullets_fired();
+
         static const auto textures = std::array<std::string_view, 4zu>{{
             "textures/bullet_hole1.dds",
             "textures/bullet_hole2.dds",
@@ -591,8 +593,6 @@ namespace ufps
         auto fire_cone_color = Color::white();
         auto max_fire_cone = _player_actor->gun().max_fire_cone();
         const auto max_distance = fire_cone.extent.length();
-
-        const auto bullets_fired = _player_actor->yield_bullets_fired();
 
         for (const auto &bullet_ray : bullets_fired)
         {
@@ -629,7 +629,7 @@ namespace ufps
             if (gun_ray_intersection->distance <= max_distance)
             {
                 fire_cone_color = Color::yellow();
-                fire_cone.extent = Vector3::normalize(fire_cone.extent) * gun_ray_intersection->distance * .99f;
+                fire_cone.extent = Vector3::normalize(fire_cone.extent) * (gun_ray_intersection->distance * .99f);
                 max_fire_cone.extent = fire_cone.extent;
             }
         }
