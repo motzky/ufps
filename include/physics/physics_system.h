@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <unordered_map>
 
 #include "core/entity.h"
 #include "core/sparse_set.h"
@@ -72,6 +73,7 @@ namespace ufps
         SparseSet<RigidBody> _rigid_bodies;
         std::optional<PhysicsDebugRenderer> _debug_renderer;
         std::unique_ptr<VirtualCharacterController> _player_controller;
+        std::unordered_map<MeshView, ::JPH::Ref<::JPH::Shape>> _mesh_shape_cache;
     };
 
     constexpr auto PhysicsSystem::rigid_body(this auto &&self, RigidBodyHandle handle)
