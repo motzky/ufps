@@ -594,9 +594,12 @@ namespace ufps
         }
 
         const auto fire_cone = _player_actor->gun().fire_cone();
+        const auto max_fire_cone = _player_actor->gun().max_fire_cone();
 
         dl.push_cone(fire_cone, Color::white(), true, DebugLayerType::DEFAULT);
         dl.push_cone(fire_cone, Color::white(), false, DebugLayerType::DEBUG);
+        dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
+        dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
 
         return true;
     }
