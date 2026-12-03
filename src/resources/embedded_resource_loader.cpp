@@ -9,148 +9,148 @@
 
 namespace
 {
-    constexpr const std::uint8_t simple_vertex_shader[] = {
-#embed "../../assets/shaders/simple.vert"
+    constexpr const std::uint8_t vertex_data_bin[] = {
+#embed "../../build/build_assets/blobs/vertex_data.bin"
     };
 
-    constexpr const std::uint8_t simple_fragment_shader[] = {
-#embed "../../assets/shaders/simple.frag"
+    constexpr const std::uint8_t index_data_bin[] = {
+#embed "../../build/build_assets/blobs/index_data.bin"
     };
 
-    constexpr const std::uint8_t gbuffer_vertex_shader[] = {
+    constexpr const std::uint8_t model_manifest_yaml[] = {
+#embed "../../build/build_assets/configs/model_manifest.yaml"
+    };
+
+    constexpr const std::uint8_t texture_data_bin[] = {
+#embed "../../build/build_assets/blobs/texture_data.bin"
+    };
+
+    constexpr const std::uint8_t texture_manifest_yaml[] = {
+#embed "../../build/build_assets/configs/texture_manifest.yaml"
+    };
+
+    constexpr const std::uint8_t average_luminance_comp[] = {
+#embed "../../assets/shaders/average_luminance.comp"
+    };
+
+    constexpr const std::uint8_t debug_light_vert[] = {
+#embed "../../assets/shaders/debug_light.vert"
+    };
+
+    constexpr const std::uint8_t decal_vert[] = {
+#embed "../../assets/shaders/decal.vert"
+    };
+
+    constexpr const std::uint8_t decal_frag[] = {
+#embed "../../assets/shaders/decal.frag"
+    };
+
+    constexpr const std::uint8_t gbuffer_vert[] = {
 #embed "../../assets/shaders/gbuffer.vert"
     };
 
-    constexpr const std::uint8_t gbuffer_fragment_shader[] = {
+    constexpr const std::uint8_t gbuffer_frag[] = {
 #embed "../../assets/shaders/gbuffer.frag"
     };
 
-    constexpr const std::uint8_t light_pass_vertex_shader[] = {
+    constexpr const std::uint8_t light_pass_vert[] = {
 #embed "../../assets/shaders/light_pass.vert"
     };
 
-    constexpr const std::uint8_t light_pass_fragment_shader[] = {
+    constexpr const std::uint8_t light_pass_frag[] = {
 #embed "../../assets/shaders/light_pass.frag"
     };
 
-    constexpr const std::uint8_t diamond_floor_albedo[] = {
-#embed "../../assets/textures/diamond_floor_albedo.png"
+    constexpr const std::uint8_t line_vert[] = {
+#embed "../../assets/shaders/line.vert"
     };
 
-    constexpr const std::uint8_t diamond_floor_normal[] = {
-#embed "../../assets/textures/diamond_floor_normal.png"
+    constexpr const std::uint8_t line_frag[] = {
+#embed "../../assets/shaders/line.frag"
     };
 
-    constexpr const std::uint8_t diamond_floor_specular[] = {
-#embed "../../assets/textures/diamond_floor_specular.png"
+    constexpr const std::uint8_t luminance_histogram_comp[] = {
+#embed "../../assets/shaders/luminance_historgram.comp"
     };
 
-    constexpr const std::uint8_t sm_corner_01_8_8_X_fbx[] = {
-#embed "../../assets/models/SM_Corner01_8_8_X.fbx"
+    constexpr const std::uint8_t particle_comp[] = {
+#embed "../../assets/shaders/particle.comp"
     };
 
-    constexpr const std::uint8_t metal_plate_01_base_color[] = {
-#embed "../../assets/textures/MetalPlate01_BaseColor.png"
+    constexpr const std::uint8_t particle_frag[] = {
+#embed "../../assets/shaders/particle.frag"
     };
 
-    constexpr const std::uint8_t metal_plate_01_normal[] = {
-#embed "../../assets/textures/MetalPlate01_Normal.png"
+    constexpr const std::uint8_t particle_vert[] = {
+#embed "../../assets/shaders/particle.vert"
     };
 
-    constexpr const std::uint8_t metal_plate_01_metallic[] = {
-#embed "../../assets/textures/MetalPlate01_Metallic.png"
+    constexpr const std::uint8_t simple_frag[] = {
+#embed "../../assets/shaders/simple.frag"
     };
 
-    constexpr const std::uint8_t metal_plate_02_base_color[] = {
-#embed "../../assets/textures/MetalPlate02_BaseColor.png"
+    constexpr const std::uint8_t simple_vert[] = {
+#embed "../../assets/shaders/simple.vert"
     };
 
-    constexpr const std::uint8_t metal_plate_02_normal[] = {
-#embed "../../assets/textures/MetalPlate02_Normal.png"
+    constexpr const std::uint8_t ssao_frag[] = {
+#embed "../../assets/shaders/ssao.frag"
     };
 
-    constexpr const std::uint8_t metal_plate_02_metallic[] = {
-#embed "../../assets/textures/MetalPlate02_Metallic.png"
+    constexpr const std::uint8_t ssao_vert[] = {
+#embed "../../assets/shaders/ssao.vert"
     };
 
-    constexpr const std::uint8_t metal_plate_03_base_color[] = {
-#embed "../../assets/textures/MetalPlate03_BaseColor.png"
+    constexpr const std::uint8_t tone_map_frag[] = {
+#embed "../../assets/shaders/tone_map.frag"
     };
 
-    constexpr const std::uint8_t metal_plate_03_normal[] = {
-#embed "../../assets/textures/MetalPlate03_Normal.png"
+    constexpr const std::uint8_t tone_map_vert[] = {
+#embed "../../assets/shaders/tone_map.vert"
     };
 
-    constexpr const std::uint8_t metal_plate_03_metallic[] = {
-#embed "../../assets/textures/MetalPlate03_Metallic.png"
+    constexpr const std::uint8_t bloom_downsample_frag[] = {
+#embed "../../assets/shaders/bloom_downsample.frag"
     };
 
-    constexpr const std::uint8_t details_01_base_color[] = {
-#embed "../../assets/textures/Details01_BaseColor.png"
+    constexpr const std::uint8_t bloom_downsample_vert[] = {
+#embed "../../assets/shaders/bloom_downsample.vert"
     };
 
-    constexpr const std::uint8_t details_01_normal[] = {
-#embed "../../assets/textures/Details01_Normal.png"
+    constexpr const std::uint8_t bloom_mix_frag[] = {
+#embed "../../assets/shaders/bloom_mix.frag"
     };
 
-    constexpr const std::uint8_t details_01_metallic[] = {
-#embed "../../assets/textures/Details01_Metallic.png"
+    constexpr const std::uint8_t bloom_mix_vert[] = {
+#embed "../../assets/shaders/bloom_mix.vert"
     };
 
-    constexpr const std::uint8_t detail_02_base_color[] = {
-#embed "../../assets/textures/Detail02_BaseColor.png"
+    constexpr const std::uint8_t bloom_upsample_frag[] = {
+#embed "../../assets/shaders/bloom_upsample.frag"
     };
 
-    constexpr const std::uint8_t detail_02_normal[] = {
-#embed "../../assets/textures/Detail02_Normal.png"
+    constexpr const std::uint8_t bloom_upsample_vert[] = {
+#embed "../../assets/shaders/bloom_upsample.vert"
     };
 
-    constexpr const std::uint8_t detail_02_metallic[] = {
-#embed "../../assets/textures/Detail02_Metallic.png"
+    constexpr const std::uint8_t chromatic_aberration_frag[] = {
+#embed "../../assets/shaders/chromatic_aberration.frag"
     };
 
-    constexpr const std::uint8_t details_03_base_color[] = {
-#embed "../../assets/textures/Details03_BaseColor.png"
+    constexpr const std::uint8_t chromatic_aberration_vert[] = {
+#embed "../../assets/shaders/chromatic_aberration.vert"
     };
 
-    constexpr const std::uint8_t details_03_normal[] = {
-#embed "../../assets/textures/Details03_Normal.png"
+    constexpr const std::uint8_t bgm_wav[] = {
+#embed "../../assets/sounds/bgm.wav"
     };
 
-    constexpr const std::uint8_t details_03_metallic[] = {
-#embed "../../assets/textures/Details03_Metallic.png"
+    constexpr const std::uint8_t single_laser_shot[] = {
+#embed "../../secret-assets/sounds/single-laser-shot.wav"
     };
 
-    constexpr const std::uint8_t details_bg_base_color[] = {
-#embed "../../assets/textures/DeatilsBG_BaseColor.png"
-    };
-
-    constexpr const std::uint8_t details_bg_normal[] = {
-#embed "../../assets/textures/DeatilsBG_Normal.png"
-    };
-
-    constexpr const std::uint8_t details_bg_metallic[] = {
-#embed "../../assets/textures/DeatilsBG_Metallic.png"
-    };
-
-    constexpr const std::uint8_t T_Light_BC[] = {
-#embed "../../assets/textures/T_Light_BC.png"
-    };
-
-    constexpr const std::uint8_t T_Light_N[] = {
-#embed "../../assets/textures/T_Light_N.png"
-    };
-
-    constexpr const std::uint8_t Pipes01_BaseColor[] = {
-#embed "../../assets/textures/Pipes01_BaseColor.png"
-    };
-
-    constexpr const std::uint8_t Pipes01_Normal[] = {
-#embed "../../assets/textures/Pipes01_Normal.png"
-    };
-
-    constexpr const std::uint8_t Pipes01_Metallic[] = {
-#embed "../../assets/textures/Pipes01_Metallic.png"
+    constexpr const std::uint8_t scene_config[] = {
+#embed "../../scene.yaml"
     };
 
     constexpr const std::uint8_t gun_gonfig[] = {
@@ -172,46 +172,46 @@ namespace ufps
     EmbeddedResourceLoader::EmbeddedResourceLoader()
     {
         _lookup = {
-            {"models/SM_Corner01_8_8_X.fbx", sm_corner_01_8_8_X_fbx},
 
+            {"blobs/index_data.bin", std::span{index_data_bin, sizeof(index_data_bin)}},
+            {"blobs/texture_data.bin", std::span{texture_data_bin, sizeof(texture_data_bin)}},
+            {"blobs/vertex_data.bin", std::span{vertex_data_bin, sizeof(vertex_data_bin)}},
+            {"configs/model_manifest.yaml", std::span{model_manifest_yaml, sizeof(model_manifest_yaml)}},
+            {"configs/scene.yaml", std::span{scene_config, sizeof(scene_config)}},
             {"configs/gun.yaml", std::span{gun_config, sizeof(gun_config)}},
-
-            {"shaders/simple.vert", simple_vertex_shader},
-            {"shaders/simple.frag", simple_fragment_shader},
-            {"shaders/gbuffer.vert", gbuffer_vertex_shader},
-            {"shaders/gbuffer.frag", gbuffer_fragment_shader},
-            {"shaders/light_pass.vert", light_pass_vertex_shader},
-            {"shaders/light_pass.frag", light_pass_fragment_shader},
-
-            {"textures/diamond_floor_albedo.png", diamond_floor_albedo},
-            {"textures/diamond_floor_normal.png", diamond_floor_normal},
-            {"textures/diamond_floor_specular.png", diamond_floor_specular},
-            {"textures/MetalPlate01_BaseColor.png", metal_plate_01_base_color},
-            {"textures/MetalPlate02_BaseColor.png", metal_plate_02_base_color},
-            {"textures/MetalPlate03_BaseColor.png", metal_plate_03_base_color},
-            {"textures/MetalPlate01_Normal.png", metal_plate_01_normal},
-            {"textures/MetalPlate02_Normal.png", metal_plate_02_normal},
-            {"textures/MetalPlate03_Normal.png", metal_plate_03_normal},
-            {"textures/MetalPlate01_Metallic.png", metal_plate_01_metallic},
-            {"textures/MetalPlate02_Metallic.png", metal_plate_02_metallic},
-            {"textures/MetalPlate03_Metallic.png", metal_plate_03_metallic},
-            {"textures/Details01_BaseColor.png", details_01_base_color},
-            {"textures/Detail02_BaseColor.png", detail_02_base_color},
-            {"textures/Details03_BaseColor.png", details_03_base_color},
-            {"textures/DeatilsBG_BaseColor.png", details_bg_base_color},
-            {"textures/Details01_Normal.png", details_01_normal},
-            {"textures/Detail02_Normal.png", detail_02_normal},
-            {"textures/Details03_Normal.png", details_03_normal},
-            {"textures/DeatilsBG_Normal.png", details_bg_normal},
-            {"textures/Details01_Metallic.png", details_01_metallic},
-            {"textures/Detail02_Metallic.png", detail_02_metallic},
-            {"textures/Details03_Metallic.png", details_03_metallic},
-            {"textures/DeatilsBG_Metallic.png", details_bg_metallic},
-            {"textures/T_Light_BC.png", T_Light_BC},
-            {"textures/Pipes01_BaseColor.png", Pipes01_BaseColor},
-            {"textures/Pipes01_Normal.png", Pipes01_Normal},
-            {"textures/Pipes01_Metallic.png", Pipes01_Metallic},
-
+            {"configs/texture_manifest.yaml", std::span{texture_manifest_yaml, sizeof(texture_manifest_yaml)}},
+            {"shaders/average_luminance.comp", std::span{average_luminance_comp, sizeof(average_luminance_comp)}},
+            {"shaders/debug_light.frag", std::span{debug_light_frag, sizeof(debug_light_frag)}},
+            {"shaders/debug_light.vert", std::span{debug_light_vert, sizeof(debug_light_vert)}},
+            {"shaders/decal.frag", std::span{decal_frag, sizeof(decal_frag)}},
+            {"shaders/decal.vert", std::span{decal_vert, sizeof(decal_vert)}},
+            {"shaders/gbuffer.frag", std::span{gbuffer_frag, sizeof(gbuffer_frag)}},
+            {"shaders/gbuffer.vert", std::span{gbuffer_vert, sizeof(gbuffer_vert)}},
+            {"shaders/light_pass.frag", std::span{light_pass_frag, sizeof(light_pass_frag)}},
+            {"shaders/light_pass.vert", std::span{light_pass_vert, sizeof(light_pass_vert)}},
+            {"shaders/line.frag", std::span{line_frag, sizeof(line_frag)}},
+            {"shaders/line.vert", std::span{line_vert, sizeof(line_vert)}},
+            {"shaders/luminance_histogram.comp", std::span{luminance_histogram_comp, sizeof(luminance_histogram_comp)}},
+            {"shaders/particle.comp", std::span{particle_comp, sizeof(particle_comp)}},
+            {"shaders/particle.frag", std::span{particle_frag, sizeof(particle_frag)}},
+            {"shaders/particle.vert", std::span{particle_vert, sizeof(particle_vert)}},
+            {"shaders/simple.frag", std::span{simple_frag, sizeof(simple_frag)}},
+            {"shaders/simple.vert", std::span{simple_vert, sizeof(simple_vert)}},
+            {"shaders/ssao.frag", std::span{ssao_frag, sizeof(ssao_frag)}},
+            {"shaders/ssao.vert", std::span{ssao_vert, sizeof(ssao_vert)}},
+            {"shaders/ssao_blur.frag", std::span{ssao_blur_frag, sizeof(ssao_blur_frag)}},
+            {"shaders/tone_map.frag", std::span{tone_map_frag, sizeof(tone_map_frag)}},
+            {"shaders/tone_map.vert", std::span{tone_map_vert, sizeof(tone_map_vert)}},
+            {"shaders/bloom_downsample.frag", std::span{bloom_downsample_frag, sizeof(bloom_downsample_frag)}},
+            {"shaders/bloom_downsample.vert", std::span{bloom_downsample_vert, sizeof(bloom_downsample_vert)}},
+            {"shaders/bloom_mix.frag", std::span{bloom_mix_frag, sizeof(bloom_mix_frag)}},
+            {"shaders/bloom_mix.vert", std::span{bloom_mix_vert, sizeof(bloom_mix_vert)}},
+            {"shaders/bloom_upsample.frag", std::span{bloom_upsample_frag, sizeof(bloom_upsample_frag)}},
+            {"shaders/bloom_upsample.vert", std::span{bloom_upsample_vert, sizeof(bloom_upsample_vert)}},
+            {"shaders/chromatic_aberration.frag", std::span{chromatic_aberration_frag, sizeof(chromatic_aberration_frag)}},
+            {"shaders/chromatic_aberration.vert", std::span{chromatic_aberration_vert, sizeof(chromatic_aberration_vert)}},
+            {"sounds/bgm.wav", std::span{bgm, sizeof(bgm)}},
+            {"sounds/single-laser-shot.wav", std::span{single_laser_shot, sizeof(single_laser_shot)}},
         };
     }
 
@@ -238,4 +238,20 @@ namespace ufps
         return to_container<DataBuffer>(res->second);
     }
 
+    auto EmbeddedResourceLoader::resources(std::string_view type) -> std::vector<std::string>
+    {
+        auto prefix = std::string{type};
+        prefix += '\\';
+
+        auto result = std::vector<std::string>{};
+        for (const auto &entry : lookup_)
+        {
+            if (entry.first.starts_with(prefix))
+            {
+                result.push_back(entry.first);
+            }
+        }
+
+        return result;
+    }
 }
