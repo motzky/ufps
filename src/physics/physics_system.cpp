@@ -112,7 +112,7 @@ namespace ufps
           _debug_renderer{debug_render_mode == DebugRenderMode::ON ? std::make_optional<PhysicsDebugRenderer>() : std::nullopt},
           _player_controller{}
     {
-        constexpr auto max_bodies = 1024u;
+        constexpr auto max_bodies = 2048u;
         constexpr auto max_body_mutexes = 0u;
         constexpr auto max_body_pairs = 1024u;
         constexpr auto max_contact_constraints = 1024u;
