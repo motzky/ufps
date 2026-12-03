@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.30)
 
 project(
     ufps
-    VERSION 2026.12.1.0
+    VERSION 2026.12.3.0
     DESCRIPTION "A simple C++/OpenGL FPS following Nathan's stream"
     LANGUAGES C CXX
 )
