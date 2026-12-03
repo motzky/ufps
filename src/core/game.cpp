@@ -414,7 +414,7 @@ namespace ufps
 
         const auto point_light_handles = lm.handles();
 
-        auto alert_light = ufps::EntityHandle{};
+        auto alert_light = EntityHandle{};
         for (const auto handle : em.handles())
         {
             const auto entity = em[handle];
@@ -432,19 +432,19 @@ namespace ufps
 
         pulse_light(alert_light);
 
-        auto gun = ufps::Gun{load_gun_description()};
+        auto gun = Gun{load_gun_description()};
 
         const auto entity_handles = em.handles();
         auto player_entity_handle = std::ranges::find_if(entity_handles, [&](auto e)
                                                          { return em[e]->name() == "player"; });
-        ufps::ensure(player_entity_handle != std::ranges::cend(entity_handles), "no player in scene");
+        ensure(player_entity_handle != std::ranges::cend(entity_handles), "no player in scene");
 
         _player_actor = std::make_unique<PlayerActor>(
             *player_entity_handle, _scene->gun(), std::move(gun), _input_map, ps.player_controller(), *_scene);
 
         auto flycam_entity_handle = std::ranges::find_if(entity_handles, [&](auto e)
                                                          { return em[e]->name() == "flycam"; });
-        ufps::ensure(flycam_entity_handle != std::ranges::cend(entity_handles), "no flycam in scene");
+        ensure(flycam_entity_handle != std::ranges::cend(entity_handles), "no flycam in scene");
 
         _flycam_actor = std::make_unique<FlyCamActor>(*flycam_entity_handle, _input_map);
 
@@ -570,36 +570,51 @@ namespace ufps
         {
             am.play(_player_actor->gun().fire_sound_name(), PlayMode::SINGLE, random::rand_real(1.f, 1.4f));
 
+            auto fire_cone = _player_actor->gun().fire_cone();
+            auto fire_cone_color = Color::white();
+            auto max_fire_cone = _player_actor->gun().max_fire_cone();
+            const auto max_distance = fire_cone.extent.length();
+
             if (const auto intersection = ps.cast_ray(bullet_ray); intersection)
             {
-                _scene->add_decal(
-                    {intersection->position,
-                     {.05f, .01f, .05f},
-                     Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
-                    random::rand_element(textures));
-
-                pm.spawn_sparks(intersection->position, intersection->normal * 2.f);
-                for (auto i = 0; i < 10; ++i)
+                if (intersection->distance < max_distance)
                 {
-                    pm.spawn_sparks(
-                        intersection->position,
-                        intersection->normal +
-                            Vector3{
-                                random::rand_real(-.5f, .5f),
-                                random::rand_real(-.5f, .5f),
-                                random::rand_real(-.5f, .5f)} *
-                                2.f);
+                    _scene->add_decal(
+                        {intersection->position,
+                         {.05f, .01f, .05f},
+                         Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
+                        random::rand_element(textures));
+
+                    pm.spawn_sparks(intersection->position, intersection->normal * 2.f);
+                    for (auto i = 0; i < 10; ++i)
+                    {
+                        pm.spawn_sparks(
+                            intersection->position,
+                            intersection->normal +
+                                Vector3{
+                                    random::rand_real(-.5f, .5f),
+                                    random::rand_real(-.5f, .5f),
+                                    random::rand_real(-.5f, .5f)} *
+                                    2.f);
+                    }
                 }
             }
+
+            if (const auto gun_ray_intersection = ps.cast_ray({fire_cone.origin, fire_cone.extent}); gun_ray_intersection)
+            {
+                if (gun_ray_intersection->distance <= max_distance)
+                {
+                    fire_cone_color = Color::yellow();
+                    fire_cone.extent = Vector3::normalize(fire_cone.extent) * gun_ray_intersection->distance * .99f;
+                    max_fire_cone.extent = fire_cone.extent;
+                }
+            }
+
+            dl.push_cone(fire_cone, fire_cone_color, true, DebugLayerType::DEFAULT);
+            dl.push_cone(fire_cone, fire_cone_color, false, DebugLayerType::DEBUG);
+            dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
+            dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
         }
-
-        const auto fire_cone = _player_actor->gun().fire_cone();
-        const auto max_fire_cone = _player_actor->gun().max_fire_cone();
-
-        dl.push_cone(fire_cone, Color::white(), true, DebugLayerType::DEFAULT);
-        dl.push_cone(fire_cone, Color::white(), false, DebugLayerType::DEBUG);
-        dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
-        dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
 
         return true;
     }
