@@ -42,6 +42,7 @@ namespace ufps
         Gun(Description description);
 
         auto update_movement(Duration delta, Entity &entity, const InputMap &input_map) -> UpdateResult;
+
         auto update_bullets(Duration delta, const InputMap &input_map, const Camera &camera) -> std::vector<Ray>;
 
         auto description() const -> Description;
@@ -49,6 +50,8 @@ namespace ufps
         auto fire_sound_name() const -> std::string_view;
 
         auto fire_cone() const -> Cone;
+
+        auto max_fire_cone() const -> Cone;
 
     private:
         Transform _rest_transform;
@@ -63,6 +66,8 @@ namespace ufps
         Spring _kick_spring;
         Spring _bob_reset;
         float _bob_elapsed_time;
+        float _min_cone_theta;
         Cone _fire_cone;
+        Cone _max_fire_cone;
     };
 }

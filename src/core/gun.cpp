@@ -40,7 +40,9 @@ namespace ufps
           _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time) * .5f},
           _bob_reset{0.f, 0.f, 0.f, duration_to_angular_frequency(description.bob_settle_time) * .1f},
           _bob_elapsed_time{},
-          _fire_cone{}
+          _min_cone_theta{.001f},
+          _fire_cone{.origin = {}, .extent = {}, .theta = _min_cone_theta},
+          _max_fire_cone{.origin = {}, .extent = {}, .theta = _min_cone_theta * 15.f}
     {
     }
 
@@ -105,8 +107,6 @@ namespace ufps
 
     auto Gun::update_bullets(Duration delta, const InputMap &input_map, const Camera &camera) -> std::vector<Ray>
     {
-        static auto half_angle = .0001f;
-
         auto bullets_fired = std::vector<Ray>{};
 
         _shoot_timer += delta;
@@ -120,22 +120,23 @@ namespace ufps
                 _shoot_timer = {};
                 _recoil_target += _description.shot_recoil;
 
-                const auto bullet_direction = random::rand_vector3(Vector3::normalize(camera.direction()), half_angle);
+                const auto bullet_direction = random::rand_vector3(Vector3::normalize(camera.direction()), _fire_cone.theta);
 
                 bullets_fired.push_back({camera.transform().position, bullet_direction * 100.f});
-                half_angle += .001f;
+                _fire_cone.theta = std::min(_max_fire_cone.theta, _fire_cone.theta + .001f);
             }
         }
         else
         {
             _recoil_target = {};
-            half_angle = .0001f;
+            _fire_cone.theta = std::min(_max_fire_cone.theta, _fire_cone.theta + .001f);
         }
 
-        _fire_cone = {
-            .origin = camera.position(),
-            .extent = Vector3::normalize(camera.direction()) * 5.f,
-            .theta = half_angle};
+        _fire_cone.origin = camera.position();
+        _fire_cone.extent = Vector3::normalize(camera.direction()) * 5.f;
+
+        _max_fire_cone.origin = _fire_cone.origin;
+        _max_fire_cone.extent = _fire_cone.extent;
 
         return bullets_fired;
     }
@@ -153,5 +154,10 @@ namespace ufps
     auto Gun::fire_cone() const -> Cone
     {
         return _fire_cone;
+    }
+
+    auto Gun::max_fire_cone() const -> Cone
+    {
+        return _max_fire_cone;
     }
 }
