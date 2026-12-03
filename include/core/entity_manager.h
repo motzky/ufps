@@ -10,6 +10,4 @@ namespace ufps
     public:
         using handle_type = StorageManager<Entity>::handle_type;
     };
-
-    using EntityHandle = EntityManager::handle_type;
 }
