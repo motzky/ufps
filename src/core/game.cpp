@@ -32,6 +32,7 @@
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "events/input_map.h"
+#include "graphics/color.h"
 #include "graphics/command_buffer.h"
 #include "graphics/debug_layer.h"
 #include "graphics/debug_renderer.h"
@@ -48,6 +49,7 @@
 #include "graphics/utils.h"
 #include "graphics/vertex_data.h"
 #include "log.h"
+#include "math/cone.h"
 #include "math/random.h"
 #include "math/ray.h"
 #include "math/vector3.h"
@@ -550,7 +552,7 @@ namespace ufps
 
     auto Game::update() -> bool
     {
-        const auto &[ps, pm, am] = services<PhysicsSystem, ParticleManager, AudioManager>();
+        const auto &[ps, pm, am, dl] = services<PhysicsSystem, ParticleManager, AudioManager, DebugLayer>();
 
         _current_actor->update(_delta);
         ps.update();
@@ -590,6 +592,11 @@ namespace ufps
                 }
             }
         }
+
+        const auto fire_cone = _player_actor->gun().fire_cone();
+
+        dl.push_cone(fire_cone, Color::white(), true, DebugLayerType::DEFAULT);
+        dl.push_cone(fire_cone, Color::white(), false, DebugLayerType::DEBUG);
 
         return true;
     }
