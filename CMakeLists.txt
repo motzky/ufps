@@ -92,6 +92,10 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(zstd)
 
+if(NOT MSVC)
+    target_compile_options(libzstd_static PRIVATE -O3)
+endif()
+
 if(UNIX)
 find_package(glfw3 REQUIRED)
 find_package(Backtrace REQUIRED)
