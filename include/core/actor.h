@@ -43,9 +43,6 @@ namespace ufps
         ensure(cam, "camera missing");
 
         _camera = camera_handle;
-
-        // always reset entity to origin, ignore anything saved in the scene file
-        e->set_transform({{0.f, 2.f, 0.f}, {1.f}, {}});
     }
 
     constexpr auto &Actor::camera(this auto &&self)
