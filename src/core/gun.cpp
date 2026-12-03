@@ -92,7 +92,10 @@ namespace ufps
         _pitch_spring.add_impulse(input_map.delta_y * _description.pitch_gain);
         const auto _pitch_offset = _pitch_spring.update(delta);
 
-        const auto kick_recoil = -_kick_spring.update(delta);
+        // Different from nbaggs !
+        // He has to invert the direction, while we have a gun transform that corrects it, so
+        // we can use the spring as is
+        const auto kick_recoil = _kick_spring.update(delta);
 
         auto gun_transform =
             Transform{
