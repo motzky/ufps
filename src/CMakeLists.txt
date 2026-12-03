@@ -44,6 +44,7 @@ install(FILES ${PROJECT_BINARY_DIR}/resources DESTINATION bin COMPONENT applicat
 add_subdirectory(audio)
 add_subdirectory(concurrency)
 add_subdirectory(core)
+add_subdirectory(game)
 add_subdirectory(graphics)
 add_subdirectory(math)
 add_subdirectory(physics)
