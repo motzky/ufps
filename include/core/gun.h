@@ -45,6 +45,8 @@ namespace ufps
 
         auto description() const -> Description;
 
+        auto fire_sound_name() const -> std::string_view;
+
     private:
         Transform _rest_transform;
         bool _rest_transform_set;

@@ -27,6 +27,8 @@ namespace ufps
 
         auto update(Duration delta) -> void override;
 
+        auto yield_bullets_fired() -> std::vector<Ray>;
+
     private:
         EntityHandle _gun_handle;
         Gun _gun;
@@ -36,6 +38,7 @@ namespace ufps
         Duration _walk_sound_timer;
         float _yaw;
         float _pitch;
+        std::vector<Ray> _bullets_fired;
     };
 
 }

@@ -3,7 +3,6 @@
 #include <chrono>
 #include <vector>
 
-#include "audio/audio_manager.h"
 #include "core/camera.h"
 #include "core/clock.h"
 #include "core/entity.h"
@@ -12,6 +11,8 @@
 #include "math/ray.h"
 #include "math/spring.h"
 #include "math/vector3.h"
+
+using namespace std::literals;
 
 namespace
 {
@@ -51,8 +52,6 @@ namespace ufps
 
         auto result = UpdateResult{};
 
-        const auto &[am] = services<AudioManager>();
-
         _shoot_timer += delta;
 
         static auto half_angle = .0001f;
@@ -65,8 +64,6 @@ namespace ufps
 
                 _shoot_timer = {};
                 _recoil_target += _description.shot_recoil;
-
-                am.play("single-laser-shot.wav", PlayMode::SINGLE, random::rand_real(1.f, 1.4f));
 
                 const auto bullet_direction = random::rand_vector3(Vector3::normalize(camera.direction()), half_angle);
 
@@ -134,4 +131,8 @@ namespace ufps
         return _description;
     }
 
+    auto Gun::fire_sound_name() const -> std::string_view
+    {
+        return "single-laser-shot.wav"sv;
+    }
 }
