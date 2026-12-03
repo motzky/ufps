@@ -32,6 +32,7 @@
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "events/input_map.h"
+#include "game/enemy_manager.h"
 #include "graphics/color.h"
 #include "graphics/command_buffer.h"
 #include "graphics/debug_layer.h"
@@ -133,7 +134,8 @@ namespace
             std::make_unique<ufps::DebugLayer>(),
             std::make_unique<ufps::AudioManager>(*resource_loader),
             std::make_unique<ufps::ParticleManager>(),
-            std::move(resource_loader));
+            std::move(resource_loader),
+            std::make_unique<ufps::EnemyManager>());
 
         ufps::set_services(services.get());
 
