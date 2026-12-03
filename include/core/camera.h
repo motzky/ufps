@@ -59,6 +59,9 @@ namespace ufps
 
         constexpr Camera(float width, float height, float depth);
 
+        constexpr auto position() const -> Vector3;
+        constexpr auto set_position(const Vector3 &position) -> void;
+
         constexpr auto direction() const -> Vector3;
         constexpr auto up() const -> Vector3;
         constexpr auto right() const -> Vector3;
@@ -146,6 +149,17 @@ namespace ufps
                 .projection = Matrix4::orthographic(width, height, depth),
                 .position = Vector3{0.f, 0.f, 1.f}}
     {
+    }
+
+    constexpr auto Camera::position() const -> Vector3
+    {
+        return _data.position;
+    }
+
+    constexpr auto Camera::set_position(const Vector3 &position) -> void
+    {
+        _data.position = position;
+        _data.view = Matrix4::look_at(_data.position, _data.position + _direction, _up);
     }
 
     constexpr auto Camera::direction() const -> Vector3

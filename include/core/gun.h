@@ -7,6 +7,7 @@
 #include "core/entity.h"
 #include "events/input_map.h"
 #include "math/bounded_number.h"
+#include "math/cone.h"
 #include "math/ray.h"
 #include "math/spring.h"
 #include "math/transform.h"
@@ -47,6 +48,8 @@ namespace ufps
 
         auto fire_sound_name() const -> std::string_view;
 
+        auto fire_cone() const -> Cone;
+
     private:
         Transform _rest_transform;
         bool _rest_transform_set;
@@ -60,5 +63,6 @@ namespace ufps
         Spring _kick_spring;
         Spring _bob_reset;
         float _bob_elapsed_time;
+        Cone _fire_cone;
     };
 }

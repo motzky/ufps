@@ -7,6 +7,7 @@
 #include "core/clock.h"
 #include "core/entity.h"
 #include "events/input_map.h"
+#include "math/cone.h"
 #include "math/random.h"
 #include "math/ray.h"
 #include "math/spring.h"
@@ -38,7 +39,8 @@ namespace ufps
           _pitch_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.pitch_settle_time)},
           _kick_spring{0.f, 0.f, 0.f, duration_to_angular_frequency(description.kick_settle_time) * .5f},
           _bob_reset{0.f, 0.f, 0.f, duration_to_angular_frequency(description.bob_settle_time) * .1f},
-          _bob_elapsed_time{}
+          _bob_elapsed_time{},
+          _fire_cone{}
     {
     }
 
@@ -123,6 +125,11 @@ namespace ufps
 
         entity.set_transform(gun_transform);
 
+        _fire_cone = {
+            .origin = camera.position(),
+            .extent = Vector3::normalize(camera.direction()) * 5.f,
+            .theta = half_angle};
+
         return result;
     }
 
@@ -134,5 +141,10 @@ namespace ufps
     auto Gun::fire_sound_name() const -> std::string_view
     {
         return "single-laser-shot.wav"sv;
+    }
+
+    auto Gun::fire_cone() const -> Cone
+    {
+        return _fire_cone;
     }
 }
