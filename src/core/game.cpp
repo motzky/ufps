@@ -63,12 +63,15 @@
 #include "utils/decompress.h"
 #include "utils/ensure.h"
 #include "utils/exception.h"
+#include "utils/time_logger.h"
 #include "window.h"
 
 namespace
 {
     auto build_mesh_lookup(ufps::ResourceLoader &resource_loader) -> ufps::StringUnorderedMap<std::vector<ufps::MeshView>>
     {
+        const auto time_logger = ufps::TimeLogger{};
+
         auto mesh_lookup = ufps::StringUnorderedMap<std::vector<ufps::MeshView>>{};
 
         const auto manifest_str = resource_loader.load_string("configs/model_manifest.yaml");
@@ -90,6 +93,8 @@ namespace
 
     auto create_services() -> std::unique_ptr<ufps::Services>
     {
+        const auto time_logger = ufps::TimeLogger{};
+
         auto resource_loader = std::unique_ptr<ufps::ResourceLoader>();
         if constexpr (ufps::config::use_embedded_resource_loader)
         {
@@ -137,6 +142,8 @@ namespace
 
     auto load_all_textures(const ufps::Sampler &sampler) -> void
     {
+        const auto time_logger = ufps::TimeLogger{};
+
         ufps::log::debug("services: {}", static_cast<void *>(ufps::impl::g_services));
         const auto &[rl, tm] = ufps::services<ufps::ResourceLoader, ufps::TextureManager>();
 
@@ -144,19 +151,31 @@ namespace
         const auto texture_manifest = ufps::yaml::deserialize<ufps::TextureManifestDescription>(texture_manifest_str);
         ensure(texture_manifest);
 
-        const auto texture_blob = ufps::decompress(rl.load_data_buffer("blobs/texture_data.bin"));
+        auto texture_blob = ufps::DataBuffer{};
+
+        {
+            const auto decompress_time_logger = ufps::TimeLogger{};
+            texture_blob = ufps::decompress(rl.load_data_buffer("blobs/texture_data.bin"));
+        }
+
+        auto textures = std::vector<ufps::Texture>{};
+        textures.reserve(std::ranges::size(texture_manifest->textures));
 
         for (const auto &[name, manifest] : texture_manifest->textures)
         {
             const auto raw_texture_data = std::span{texture_blob.data() + manifest.offset, manifest.size};
             const auto texture_data = ufps::load_texture(raw_texture_data, manifest.is_srgb);
 
-            tm.add({texture_data, name, sampler});
+            textures.push_back({texture_data, name, sampler});
         }
+
+        tm.add(std::move(textures));
     }
 
     auto load_render_entity_manager() -> void
     {
+        const auto time_logger = ufps::TimeLogger{};
+
         auto &&[rem, mesh_manager, texture_manager, resource_loader] = ufps::services<ufps::RenderEntityManager, ufps::MeshManager, ufps::TextureManager, ufps::ResourceLoader>();
 
         const auto model_manifest_str = resource_loader.load_string("configs/model_manifest.yaml");
@@ -239,6 +258,8 @@ namespace
 
     auto load_scene_description() -> ufps::Scene::Description
     {
+        const auto time_logger = ufps::TimeLogger{};
+
         const auto &[rl] = ufps::services<ufps::ResourceLoader>();
 
         auto ss = std::stringstream{};
@@ -265,6 +286,8 @@ namespace
 
     auto load_gun_description() -> ufps::Gun::Description
     {
+        const auto time_logger = ufps::TimeLogger{};
+
         const auto &[rl] = ufps::services<ufps::ResourceLoader>();
 
         auto ss = std::stringstream{};
@@ -564,16 +587,16 @@ namespace ufps
             "textures/bullet_hole4.dds",
         }};
 
+        auto fire_cone = _player_actor->gun().fire_cone();
+        auto fire_cone_color = Color::white();
+        auto max_fire_cone = _player_actor->gun().max_fire_cone();
+        const auto max_distance = fire_cone.extent.length();
+
         const auto bullets_fired = _player_actor->yield_bullets_fired();
 
         for (const auto &bullet_ray : bullets_fired)
         {
             am.play(_player_actor->gun().fire_sound_name(), PlayMode::SINGLE, random::rand_real(1.f, 1.4f));
-
-            auto fire_cone = _player_actor->gun().fire_cone();
-            auto fire_cone_color = Color::white();
-            auto max_fire_cone = _player_actor->gun().max_fire_cone();
-            const auto max_distance = fire_cone.extent.length();
 
             if (const auto intersection = ps.cast_ray(bullet_ray); intersection)
             {
@@ -599,22 +622,22 @@ namespace ufps
                     }
                 }
             }
-
-            if (const auto gun_ray_intersection = ps.cast_ray({fire_cone.origin, fire_cone.extent}); gun_ray_intersection)
-            {
-                if (gun_ray_intersection->distance <= max_distance)
-                {
-                    fire_cone_color = Color::yellow();
-                    fire_cone.extent = Vector3::normalize(fire_cone.extent) * gun_ray_intersection->distance * .99f;
-                    max_fire_cone.extent = fire_cone.extent;
-                }
-            }
-
-            dl.push_cone(fire_cone, fire_cone_color, true, DebugLayerType::DEFAULT);
-            dl.push_cone(fire_cone, fire_cone_color, false, DebugLayerType::DEBUG);
-            dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
-            dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
         }
+
+        if (const auto gun_ray_intersection = ps.cast_ray({fire_cone.origin, fire_cone.extent}); gun_ray_intersection)
+        {
+            if (gun_ray_intersection->distance <= max_distance)
+            {
+                fire_cone_color = Color::yellow();
+                fire_cone.extent = Vector3::normalize(fire_cone.extent) * gun_ray_intersection->distance * .99f;
+                max_fire_cone.extent = fire_cone.extent;
+            }
+        }
+
+        dl.push_cone(fire_cone, fire_cone_color, true, DebugLayerType::DEFAULT);
+        dl.push_cone(fire_cone, fire_cone_color, false, DebugLayerType::DEBUG);
+        dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
+        dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
 
         return true;
     }
