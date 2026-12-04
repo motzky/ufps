@@ -171,3 +171,33 @@ TEST(vector3, format)
 
     ASSERT_EQ(str, "x=1 y=2 z=3");
 }
+
+TEST(Vector3, lerp)
+{
+    const auto v = ufps::Vector3{};
+    const auto target = ufps::Vector3{2.f};
+
+    auto v1 = v;
+    v1.lerp(0.f, target);
+    ASSERT_EQ(v1, ufps::Vector3{0.f});
+
+    auto v2 = v;
+    v2.lerp(0.25f, target);
+    ASSERT_EQ(v1, ufps::Vector3{0.5f});
+
+    auto v3 = v;
+    v3.lerp(0.5f, target);
+    ASSERT_EQ(v1, ufps::Vector3{1.f});
+
+    auto v4 = v;
+    v4.lerp(0.75f, target);
+    ASSERT_EQ(v1, ufps::Vector3{1.5f});
+
+    auto v5 = v;
+    v5.lerp(1.f, target);
+    ASSERT_EQ(v1, target);
+
+    auto v6 = v;
+    v6.lerp(10.f, target);
+    ASSERT_EQ(v1, target);
+}
