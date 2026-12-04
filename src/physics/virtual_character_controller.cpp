@@ -98,7 +98,5 @@ namespace ufps
     {
         // const auto position = inContact.mPosition;
         // const auto normal = -inContact.mContactNormal;
-
-        log::debug("here");
     }
 }
