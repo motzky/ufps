@@ -31,8 +31,10 @@ namespace ufps
             Vector3 position;
         };
 
+        float _max_health;
         float _health;
         std::optional<LerpPosition> _target_position;
+        std::optional<LerpPosition> _target_size;
     };
 
     using EnemyHandle = SparseSet<Enemy>::handle_type;
