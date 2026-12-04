@@ -3,6 +3,7 @@
 #include "core/camera_manager.h"
 #include "core/clock.h"
 #include "core/entity_manager.h"
+#include "math/transform.h"
 #include "math/vector3.h"
 
 namespace ufps
@@ -22,6 +23,8 @@ namespace ufps
 
         auto &camera(this auto &&self);
 
+        auto transform() const -> Transform;
+        auto set_transform(const Transform &transform) -> void;
         auto translate(const Vector3 &delta) -> void;
 
         auto entity() const -> EntityHandle;

@@ -77,8 +77,8 @@ namespace ufps
         {
             t = std::clamp(t, 0.f, 1.f);
             x = std::lerp(x, target.x, t);
-            x = std::lerp(y, target.y, t);
-            x = std::lerp(z, target.z, t);
+            y = std::lerp(y, target.y, t);
+            z = std::lerp(z, target.z, t);
         }
 
         constexpr auto operator==(const Vector3 &) const -> bool = default;
