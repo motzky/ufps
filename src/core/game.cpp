@@ -244,7 +244,7 @@ namespace
               texture_manager.bindless_handle("textures/default_Roughness.dds"),
               texture_manager.bindless_handle("textures/default_AO.dds"),
               texture_manager.bindless_handle("textures/default_Emissive.dds"),
-              false,
+              true,
               1.f,
               0.f}});
 
@@ -262,7 +262,7 @@ namespace
                 texture_manager.bindless_handle("textures/default_Roughness.dds"),
                 texture_manager.bindless_handle("textures/default_AO.dds"),
                 texture_manager.bindless_handle("textures/default_Emissive.dds"),
-                false,
+                true,
                 1.f,
                 0.f,
             }});
@@ -465,6 +465,9 @@ namespace ufps
              100.f});
         const auto enemy_entity = em.insert({"enemy", rem["cube"], enemy_transform});
         em[enemy_entity]->set_camera(enemy_camera_handle);
+
+        em[enemy_entity]->set_ray_intersect_rigid_bodies(ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::LEVEL_GEOMETRY, enemy_entity));
+
         _scene->add(enemy_entity);
 
         enm.spawn(enemy_entity, 100.f);

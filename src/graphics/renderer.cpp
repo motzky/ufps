@@ -496,7 +496,7 @@ namespace ufps
         const auto cube_indices_offset_bytes = cube_parts.front().index_offset * sizeof(std::uint32_t);
         const auto cube_vertex_offset = cube_parts.front().vertex_offset;
 
-        _decal_program.set_uniforms(_gbuffer_rt.color_texture_bindless_handle_2);
+        _decal_program.set_uniforms(_gbuffer_rt.color_texture_bindless_handle_2, _gbuffer_rt.color_texture_bindless_handle_1);
 
         ::glDrawElementsInstancedBaseVertex(
             GL_TRIANGLES,

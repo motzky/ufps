@@ -35,6 +35,7 @@ layout(binding = 2, std430) readonly buffer decals_buffer
 };
 
 layout(bindless_sampler, location = 0) uniform sampler2D position_texture;
+layout(bindless_sampler, location = 1) uniform sampler2D normal_texture;
 
 layout(location = 0) in flat uint instance_id;
 
@@ -68,9 +69,12 @@ void main()
         discard;
     }
 
+    vec4 n = texelFetch(normal_texture, ivec2(gl_FragCoord.xy), 0);
+
     out_color = decal_color;
-    out_normal = vec4(0.0f);
     out_pos = vec4(0.0f);
+    out_normal = n;
     out_specular = vec4(0.0f);
     out_emissive = vec4(0.0f);
+
 }
