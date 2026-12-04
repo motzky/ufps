@@ -639,11 +639,17 @@ namespace ufps
             {
                 if (intersection->distance < max_distance)
                 {
-                    _scene->add_decal(
-                        {intersection->position,
-                         {.05f, .01f, .05f},
-                         Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
-                        random::rand_element(textures));
+                    const auto rb = ps.rigid_body(intersection->body);
+                    const auto hit_enemy = rb && rb->object_layer() == ObjectLayer::ENEMIES;
+
+                    if (!hit_enemy)
+                    {
+                        _scene->add_decal(
+                            {intersection->position,
+                             {.05f, .01f, .05f},
+                             Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
+                            random::rand_element(textures));
+                    }
 
                     pm.spawn_sparks(intersection->position, intersection->normal * 2.f);
                     for (auto i = 0; i < 10; ++i)
@@ -666,6 +672,13 @@ namespace ufps
             if (gun_ray_intersection->distance <= max_distance)
             {
                 fire_cone_color = Color::yellow();
+
+                const auto rb = ps.rigid_body(gun_ray_intersection->body);
+                if (rb && rb->object_layer() == ObjectLayer::ENEMIES)
+                {
+                    fire_cone_color = Color::red();
+                }
+
                 fire_cone.extent = Vector3::normalize(fire_cone.extent) * (gun_ray_intersection->distance * .99f);
                 max_fire_cone.extent = fire_cone.extent;
             }
