@@ -30,10 +30,12 @@ namespace ufps
             {
                 using enum ObjectLayer;
             case WORLD_COLLIDERS:
-                return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(BroadPhaseLayer::STATIC)};
+                [[fallthrough]];
             case LEVEL_GEOMETRY:
                 return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(BroadPhaseLayer::STATIC)};
             case PLAYER:
+                [[fallthrough]];
+            case ENEMIES:
                 return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(BroadPhaseLayer::DYNAMIC)};
             }
 
@@ -81,6 +83,8 @@ namespace ufps
                 return false;
             case PLAYER:
                 return true;
+            case ENEMIES:
+                return false;
             }
 
             throw Exception("unknown object layer: {}", layer1);
@@ -111,7 +115,7 @@ namespace ufps
         {
             const auto object_layer = ObjectLayer{layer};
 
-            return object_layer == ObjectLayer::LEVEL_GEOMETRY;
+            return object_layer == ObjectLayer::LEVEL_GEOMETRY || object_layer == ObjectLayer::ENEMIES;
         }
     };
 
