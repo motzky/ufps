@@ -27,7 +27,7 @@ namespace ufps
     }
     auto PersistentBuffer::write(DataBufferView data, std::size_t offset) const -> void
     {
-        expect(_size >= data.size_bytes() + offset, "buffer to small");
+        expect(_size >= data.size_bytes() + offset, "buffer too small {} < {} + {}", _size, data.size_bytes(), offset);
         std::memcpy(reinterpret_cast<std::byte *>(_map) + offset, data.data(), data.size_bytes());
     }
 
