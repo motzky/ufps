@@ -6,6 +6,7 @@
 #include "core/entity.h"
 #include "core/entity_manager.h"
 #include "log.h"
+#include "math/vector3.h"
 
 using namespace std::literals;
 
@@ -13,6 +14,7 @@ namespace ufps
 {
     Enemy::Enemy(EntityHandle entity, float initial_health)
         : Actor{entity},
+          _max_health{initial_health},
           _health{initial_health}
     {
     }
@@ -36,7 +38,9 @@ namespace ufps
 
             const auto time_elapsed_s = std::chrono::duration_cast<std::chrono::duration<float>>(time_elapsed).count();
             const auto target_duration_s = std::chrono::duration_cast<std::chrono::duration<float>>(_target_position->duration).count();
-            const auto lerp_amount = time_elapsed_s / target_duration_s;
+
+            auto lerp_amount = time_elapsed_s / target_duration_s;
+            lerp_amount = 1.f - (1.f - lerp_amount) * (1.f - lerp_amount);
 
             auto transform = this->transform();
 
@@ -48,6 +52,31 @@ namespace ufps
             {
                 transform.position = _target_position->position;
                 _target_position.reset();
+            }
+
+            set_transform(transform);
+        }
+
+        if (_target_size)
+        {
+            const auto time_elapsed = Clock::now() - _target_size->start;
+
+            const auto time_elapsed_s = std::chrono::duration_cast<std::chrono::duration<float>>(time_elapsed).count();
+            const auto target_duration_s = std::chrono::duration_cast<std::chrono::duration<float>>(_target_size->duration).count();
+
+            auto lerp_amount = time_elapsed_s / target_duration_s;
+            lerp_amount = 1.f - (1.f - lerp_amount) * (1.f - lerp_amount);
+
+            auto transform = this->transform();
+
+            if (lerp_amount >= 0.f)
+            {
+                transform.scale.lerp(lerp_amount, _target_size->position);
+            }
+            else
+            {
+                transform.scale = std::min(_target_size->position.x, .1f);
+                _target_size.reset();
             }
 
             set_transform(transform);
@@ -65,6 +94,19 @@ namespace ufps
             .duration = 500ms,
             .position = new_pos,
         };
+
+        _health -= 10.f;
+
+        _target_size = {
+            .start = Clock::now(),
+            .duration = 500ms,
+            .position = transform.scale * (_health / _max_health),
+        };
+
+        if (_target_size->position.x < .2f)
+        {
+            _target_size->position = {.2f};
+        }
     }
 
     Enemy::operator bool() const
