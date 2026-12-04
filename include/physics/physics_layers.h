@@ -12,6 +12,7 @@ namespace ufps
     {
         WORLD_COLLIDERS,
         LEVEL_GEOMETRY,
-        PLAYER
+        PLAYER,
+        ENEMIES,
     };
 }
