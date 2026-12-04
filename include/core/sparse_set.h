@@ -115,7 +115,8 @@ namespace ufps
 
         constexpr auto handles() const -> std::vector<handle_type>;
 
-        constexpr auto data() const -> std::span<const T>;
+        template <class Self>
+        constexpr auto data(this Self &&self);
 
     private:
         template <class U>
@@ -203,8 +204,11 @@ namespace ufps
     }
 
     template <class T, class Allocator>
-    constexpr auto SparseSet<T, Allocator>::data() const -> std::span<const T>
+    template <class Self>
+    constexpr auto SparseSet<T, Allocator>::data(this Self &&self)
     {
-        return _data;
+        using SpanType = std::conditional_t<std::is_const_v<std::remove_reference_t<Self>>, std::span<const T>, std::span<T>>;
+
+        return SpanType(std::ranges::data(self._data), std::ranges::size(self._data));
     }
 }
