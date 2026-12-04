@@ -114,9 +114,12 @@ auto main(int argc, char **argv) -> int
         auto index_data = std::vector<std::uint32_t>{};
 
         auto texture_names = std::unordered_set<std::string>{
-            // "textures/default_BaseColor.dds",
-            // "textures/default_Normal.dds",
-            // "textures/default_Metallic.dds",
+            "textures/default_BaseColor.dds",
+            "textures/default_Normal.dds",
+            "textures/default_Metallic.dds",
+            "textures/default_Roughness.dds",
+            "textures/default_AO.dds",
+            "textures/default_Emissive.dds",
             "textures/bullet_hole1.dds",
             "textures/bullet_hole2.dds",
             "textures/bullet_hole3.dds",
