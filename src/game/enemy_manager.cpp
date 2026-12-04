@@ -14,4 +14,16 @@ namespace ufps
     {
     }
 
+    auto EnemyManager::operator[](EnemyHandle handle) -> std::optional<Enemy &>
+    {
+        return _enemies[handle];
+    }
+
+    auto EnemyManager::operator[](EntityHandle handle) -> std::optional<Enemy &>
+    {
+        auto enemy = std::ranges::find_if(_enemies.data(), [handle](auto &e)
+                                          { return e.entity() == handle; });
+        return enemy == std::ranges::cend(_enemies.data()) ? std::nullopt : std::optional<Enemy &>(*enemy);
+    }
+
 }
