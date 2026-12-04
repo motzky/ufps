@@ -696,6 +696,8 @@ namespace ufps
         dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
         dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
 
+        enm.update(_delta);
+
         return true;
     }
 
