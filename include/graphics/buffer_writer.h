@@ -32,6 +32,12 @@ namespace ufps
             _offset += data.size_bytes();
         }
 
+        template <class T>
+        auto write(std::span<T> data) -> void
+        {
+            write(std::span<const T>{data});
+        }
+
     private:
         Buffer &_buffer;
         std::size_t _offset;

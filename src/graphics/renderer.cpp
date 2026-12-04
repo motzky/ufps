@@ -601,10 +601,7 @@ namespace ufps
             auto writer = BufferWriter{_light_buffer};
             writer.write(ambient);
             writer.write(static_cast<std::uint32_t>(std::ranges::size(lights)));
-            if (!std::ranges::empty(lights))
-            {
-                writer.write(lights);
-            }
+            writer.write(lights);
         }
 
         _light_pass_program.set_uniforms(_gbuffer_rt.color_texture_bindless_handle_0,
