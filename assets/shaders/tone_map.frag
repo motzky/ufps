@@ -117,9 +117,6 @@ void main()
     vec3 frag_pos = texture(depth_texture, uv).xyz;
     float depth = length(frag_pos - eye);
 
-    vec3 Yxz = convertRGB2Yxy(col);
-
-    Yxz.x /= (9.6 * average + 0.0001);
     float occlusion = texture(ssao_texture, uv).r;
 
     vec4 normal_data = texture(normal_texture, uv);
@@ -129,6 +126,9 @@ void main()
 
     if(has_geometry > 0.0)
     {
+        vec3 Yxz = convertRGB2Yxy(col);
+
+        Yxz.x /= (9.6 * average + 0.0001);
         vec3 in_color = convertYxy2RGB(Yxz);
 
         in_color *= max(occlusion, (1.0 - ssao_scale));
