@@ -10,8 +10,12 @@ namespace ufps
         _enemies.remove(handle);
     }
 
-    auto EnemyManager::update(Duration /*delta*/) -> void
+    auto EnemyManager::update(Duration delta) -> void
     {
+        for (auto &enemy : _enemies.data())
+        {
+            enemy.update(delta);
+        }
     }
 
     auto EnemyManager::operator[](EnemyHandle handle) -> std::optional<Enemy &>
