@@ -28,6 +28,11 @@ namespace ufps
         return _body_interface->GetUserData(_body_id);
     }
 
+    auto RigidBody::object_layer() const -> ObjectLayer
+    {
+        return _object_layer;
+    }
+
     auto RigidBody::position() const -> Vector3
     {
         return to_native(_body_interface->GetPosition(_body_id));
