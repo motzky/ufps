@@ -616,7 +616,7 @@ namespace ufps
 
     auto Game::update() -> bool
     {
-        const auto &[ps, pm, am, dl] = services<PhysicsSystem, ParticleManager, AudioManager, DebugLayer>();
+        const auto &[ps, pm, am, dl, enm] = services<PhysicsSystem, ParticleManager, AudioManager, DebugLayer, EnemyManager>();
 
         _current_actor->update(_delta);
         ps.update();
@@ -653,6 +653,13 @@ namespace ufps
                              {.05f, .01f, .05f},
                              Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
                             random::rand_element(textures));
+                    }
+                    else
+                    {
+                        if (const auto enemy = enm[intersection->entity]; enemy)
+                        {
+                            enemy->translate(bullet_ray.direction);
+                        }
                     }
 
                     pm.spawn_sparks(intersection->position, intersection->normal * 2.f);
