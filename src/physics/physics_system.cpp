@@ -247,6 +247,8 @@ namespace ufps
             handles.push_back(rb);
         }
 
+        _physics_system.OptimizeBroadPhase();
+
         return handles;
     }
 
