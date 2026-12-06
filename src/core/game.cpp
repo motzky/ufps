@@ -619,7 +619,10 @@ namespace ufps
         const auto &[ps, pm, am, dl, enm] = services<PhysicsSystem, ParticleManager, AudioManager, DebugLayer, EnemyManager>();
 
         _current_actor->update(_delta);
-        ps.update();
+        if (!_show_debug_ui)
+        {
+            ps.update();
+        }
 
         const auto bullets_fired = _player_actor->yield_bullets_fired();
 
@@ -733,7 +736,11 @@ namespace ufps
 
     auto Game::render() -> bool
     {
+        const auto &[ps] = services<PhysicsSystem>();
+
         _renderer->render(*_scene, _delta);
+
+        ps.draw_debug();
 
         _window.swap();
 
