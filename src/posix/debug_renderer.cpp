@@ -27,7 +27,7 @@ namespace ufps
         ::ImGui_ImplGlfw_NewFrame();
 
         // ImGui has no cursor callbacks installed, so the position is polled manually;
-        // while locked glfwGetCursorPos returns relative motion instead of a screen position
+        // while locked glfwGetCursorPos returns an accumulated virtual position instead of a screen position
         if (_window.cursor_mode() == CursorMode::NORMAL)
         {
             double x, y;

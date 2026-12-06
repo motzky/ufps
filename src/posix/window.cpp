@@ -31,17 +31,18 @@ namespace
     auto g_cursor_mode = ufps::CursorMode::NORMAL;
     // raw motion delivers device units that are much larger than pixels, so it must be off in LOCKED mode to keep the deltas pixel-based
     auto g_raw_mouse_supported = false;
-    // -1 marks "uninitialized", so the first event in free mode is ignored instead of producing a bogus delta
-    auto g_last_x = float{-1.f};
-    auto g_last_y = float{-1.f};
+    // while invalid, the next event is ignored instead of producing a bogus delta
+    auto g_last_mouse_valid = false;
+    auto g_last_x = float{0.f};
+    auto g_last_y = float{0.f};
 
-    auto sync_last_mouse_position(GLFWwindow *window) -> bool
+    // in free mode the baseline must match the real cursor position; while the cursor is outside, GLFW keeps reporting
+    // the last in-window position, so the next event is ignored instead of producing a bogus delta on re-entry
+    auto sync_free_mode_mouse_position(GLFWwindow *window) -> bool
     {
         double x, y;
         ::glfwGetCursorPos(window, &x, &y);
 
-        // GLFW keeps reporting the last in-window position while the cursor is outside, which would produce a bogus delta on re-entry;
-        // mark as uninitialized so the first event after re-entering free mode is ignored
         int fb_width, fb_height;
         ::glfwGetFramebufferSize(window, &fb_width, &fb_height);
         const auto inside = x >= 0. && y >= 0. && x < static_cast<double>(fb_width) && y < static_cast<double>(fb_height);
@@ -50,14 +51,34 @@ namespace
         {
             g_last_x = static_cast<float>(x);
             g_last_y = static_cast<float>(y);
+            g_last_mouse_valid = true;
         }
         else
         {
-            g_last_x = -1.f;
-            g_last_y = -1.f;
+            g_last_mouse_valid = false;
         }
 
         return inside;
+    }
+
+    // mouse events queued while the baseline was stale must not be applied, so drop the ones queued by the
+    // glfwPollEvents() already run this frame after switching modes; other event types are unaffected
+    auto discard_queued_mouse_events() -> void
+    {
+        auto remaining = std::queue<ufps::Event>{};
+
+        while (!std::ranges::empty(g_event_queue))
+        {
+            const auto event = g_event_queue.front();
+            g_event_queue.pop();
+
+            if (!std::holds_alternative<ufps::MouseEvent>(event))
+            {
+                remaining.emplace(event);
+            }
+        }
+
+        g_event_queue = std::move(remaining);
     }
 
     auto gl_source_to_string(GLenum source) -> std::string_view
@@ -204,18 +225,14 @@ namespace
         auto xf = static_cast<float>(xpos);
         auto yf = static_cast<float>(ypos);
 
-        // in LOCKED mode GLFW already delivers relative deltas, keep the sign convention of free movement
-        if (g_cursor_mode == ufps::CursorMode::LOCKED)
+        // in LOCKED mode GLFW 3.5 delivers the accumulated virtual position instead of per-event deltas (and it is not reset
+        // when re-locking), so the delta has to be computed against the last seen position just like in free mode
+        if (!g_last_mouse_valid)
         {
-            g_event_queue.emplace(ufps::MouseEvent{-xf, -yf});
-            return;
-        }
-
-        if (g_last_x < 0.f || g_last_y < 0.f)
-        {
-            // first event in free mode, nothing to compare against
+            // first event after (re-)entering a mode, nothing to compare against
             g_last_x = xf;
             g_last_y = yf;
+            g_last_mouse_valid = true;
             return;
         }
 
@@ -374,6 +391,12 @@ namespace ufps
 
             // in LOCKED mode the cursor is hidden and confined to the window, so mouse events are always relevant
             g_process_mouse_events = true;
+
+            // glfwGetCursorPos reports a virtual position that is not necessarily what our callback last saw (it keeps
+            // accumulating while we ignore events, e.g. behind the debug UI), so syncing against it would produce a bogus
+            // delta on the first movement after (re-)locking; drop the next event instead to re-establish the baseline
+            g_last_mouse_valid = false;
+            discard_queued_mouse_events();
             break;
 
         case CursorMode::NORMAL:
@@ -386,7 +409,8 @@ namespace ufps
 
             // no enter/leave event fires if the cursor is already where it is, so determine the initial state manually;
             // with the cursor outside the window we must not process mouse events or deltas would be bogus
-            g_process_mouse_events = ::sync_last_mouse_position(_windowHandle);
+            g_process_mouse_events = ::sync_free_mode_mouse_position(_windowHandle);
+            discard_queued_mouse_events();
             break;
         }
     }
