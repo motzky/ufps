@@ -1,5 +1,7 @@
 #include "physics/virtual_character_controller.h"
 
+#include <ranges>
+
 #include "log.h"
 #include "math/vector3.h"
 #include "physics/jolt.h"
@@ -7,7 +9,7 @@
 
 namespace ufps
 {
-    VirtualCharacterController::VirtualCharacterController(::JPH::PhysicsSystem &ps)
+    VirtualCharacterController::VirtualCharacterController(::JPH::PhysicsSystem *ps)
         : _ps{ps},
           _shape{},
           _inner_shape{},
@@ -34,7 +36,7 @@ namespace ufps
         settings->mInnerBodyShape = _inner_shape;
         settings->mInnerBodyLayer = static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER);
 
-        _character = new ::JPH::CharacterVirtual(settings, ::JPH::Vec3::sZero(), ::JPH::Quat::sIdentity(), 0, std::addressof(ps));
+        _character = new ::JPH::CharacterVirtual(settings, ::JPH::Vec3::sZero(), ::JPH::Quat::sIdentity(), 0, _ps);
 
         _character->SetListener(this);
     }
@@ -59,14 +61,14 @@ namespace ufps
         constexpr auto speed = 1.2f;
         auto new_velocity = _walk_direction * speed;
 
-        new_velocity += to_native(_ps.GetGravity()) * jolt_delta;
+        new_velocity += to_native(_ps->GetGravity()) * jolt_delta;
 
         _character->SetLinearVelocity(to_jolt(new_velocity));
 
         _character->Update(
             jolt_delta,
-            -_character->GetUp() * _ps.GetGravity().Length(),
-            _ps.GetDefaultBroadPhaseLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER)),
+            -_character->GetUp() * _ps->GetGravity().Length(),
+            _ps->GetDefaultBroadPhaseLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER)),
             _object_layer_filter,
             {},
             {},
@@ -102,6 +104,15 @@ namespace ufps
     auto VirtualCharacterController::rotation() const -> Quaternion
     {
         return to_native(_character->GetRotation());
+    }
+
+    auto VirtualCharacterController::swap(VirtualCharacterController &other) noexcept -> void
+    {
+        std::ranges::swap(_ps, other._ps);
+        std::ranges::swap(_shape, other._shape);
+        std::ranges::swap(_inner_shape, other._inner_shape);
+        std::ranges::swap(_character, other._character);
+        std::ranges::swap(_walk_direction, other._walk_direction);
     }
 
     auto VirtualCharacterController::OnContactAdded(

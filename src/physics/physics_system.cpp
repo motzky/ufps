@@ -282,7 +282,7 @@ namespace ufps
 
     auto PhysicsSystem::create_virtual_character_controller() -> VirtualCharacterControllerHandle
     {
-        return _character_controllers.emplace(_physics_system);
+        return _character_controllers.emplace(std::addressof(_physics_system));
     }
 
     auto PhysicsSystem::update() -> void

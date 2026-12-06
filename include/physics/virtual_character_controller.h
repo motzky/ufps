@@ -14,7 +14,7 @@ namespace ufps
     class VirtualCharacterController : public ::JPH::CharacterContactListener
     {
     public:
-        VirtualCharacterController(::JPH::PhysicsSystem &ps);
+        VirtualCharacterController(::JPH::PhysicsSystem *ps);
 
         VirtualCharacterController(const VirtualCharacterController &) = delete;
         auto operator=(const VirtualCharacterController &) -> VirtualCharacterController & = delete;
@@ -32,6 +32,8 @@ namespace ufps
 
         auto rotation() const -> Quaternion;
 
+        auto swap(VirtualCharacterController &other) noexcept -> void;
+
     protected:
         auto OnContactAdded(
             const ::JPH::CharacterVirtual *inCharacter,
@@ -39,13 +41,18 @@ namespace ufps
             ::JPH::CharacterContactSettings &ioSettings) -> void override;
 
     private:
-        ::JPH::PhysicsSystem &_ps;
+        ::JPH::PhysicsSystem *_ps;
         ::JPH::RefConst<::JPH::Shape> _shape;
         ::JPH::RefConst<::JPH::Shape> _inner_shape;
         ::JPH::Ref<::JPH::CharacterVirtual> _character;
         CharacterControllerCollisionObjectLayerFilter _object_layer_filter;
         Vector3 _walk_direction;
     };
+
+    inline auto swap(VirtualCharacterController &a, VirtualCharacterController &b) noexcept -> void
+    {
+        a.swap(b);
+    }
 
     using VirtualCharacterControllerHandle = SparseSet<VirtualCharacterController>::handle_type;
 }
