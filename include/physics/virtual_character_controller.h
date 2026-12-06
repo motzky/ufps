@@ -41,4 +41,6 @@ namespace ufps
         ::JPH::Ref<::JPH::CharacterVirtual> _character;
         Vector3 _walk_direction;
     };
+
+    using VirtualCharacterControllerHandle = SparseSet<VirtualCharacterController>::handle_type;
 }
