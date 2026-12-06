@@ -14,6 +14,12 @@
 
 namespace ufps
 {
+    enum class CursorMode : std::uint8_t
+    {
+        NORMAL, // visible cursor, free movement, absolute positions
+        LOCKED  // hidden cursor confined to the window, relative deltas
+    };
+
     class Window
     {
     public:
@@ -41,7 +47,8 @@ namespace ufps
 
         auto set_title(const std::string &title) const -> void;
 
-        auto show_cursor(bool show) const -> void;
+        auto set_cursor_mode(CursorMode mode) const -> void;
+        auto cursor_mode() const -> CursorMode;
 
     private:
         AutoRelease<HandleType, nullptr> _windowHandle;

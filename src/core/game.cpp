@@ -517,6 +517,7 @@ namespace ufps
                                 ufps::log::info("hiding Debug UI");
                                 _show_debug_ui = false;
                                 _renderer->set_enabled(_show_debug_ui);
+                                _window.set_cursor_mode(ufps::CursorMode::LOCKED);
                             }
                             else
                             {
@@ -537,6 +538,8 @@ namespace ufps
                             }
                             _show_debug_ui = !_show_debug_ui;
                             _renderer->set_enabled(_show_debug_ui);
+                            // the debug UI needs a visible, free cursor; first-person view uses the locked one
+                            _window.set_cursor_mode(_show_debug_ui ? ufps::CursorMode::NORMAL : ufps::CursorMode::LOCKED);
                             _current_actor = _show_debug_ui ? static_cast<ufps::Actor *>(_flycam_actor.get()) : _player_actor.get();
                             ufps::service<ufps::CameraHandle>() = _current_actor->camera();
                         }
@@ -548,6 +551,7 @@ namespace ufps
                     {
                         if (!_show_debug_ui || _input_map[ufps::Key::LSHIFT])
                         {
+                            // both cursor modes deliver pixel-based deltas, so one sensitivity works for both
                             static constexpr auto sensitivity = float{0.002f};
                             _input_map.delta_x += arg.delta_x() * sensitivity;
                             _input_map.delta_y += arg.delta_y() * sensitivity;

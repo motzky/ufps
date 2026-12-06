@@ -25,6 +25,16 @@ namespace ufps
     auto DebugRenderer::new_frame() const -> void
     {
         ::ImGui_ImplGlfw_NewFrame();
+
+        // ImGui has no cursor callbacks installed, so the position is polled manually;
+        // while locked glfwGetCursorPos returns relative motion instead of a screen position
+        if (_window.cursor_mode() == CursorMode::NORMAL)
+        {
+            double x, y;
+            ::glfwGetCursorPos(_window.native_handle(), &x, &y);
+            auto &io = ::ImGui::GetIO();
+            io.MousePos = {static_cast<float>(x), static_cast<float>(y)};
+        }
     }
 
 }

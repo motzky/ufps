@@ -357,9 +357,14 @@ namespace ufps
         ::SetWindowTextA(_windowHandle, title.c_str());
     }
 
-    auto Window::show_cursor(bool /*show*/) const -> void
+    auto Window::set_cursor_mode(CursorMode /*mode*/) const -> void
     {
-        log::warn("show_cursor() not supported on Windows yet!");
+        log::warn("set_cursor_mode() not supported on Windows yet!");
+    }
+
+    auto Window::cursor_mode() const -> CursorMode
+    {
+        return CursorMode::NORMAL;
     }
 
 }

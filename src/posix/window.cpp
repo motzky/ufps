@@ -28,6 +28,37 @@ namespace
 {
     auto g_event_queue = std::queue<ufps::Event>{};
     auto g_process_mouse_events = false;
+    auto g_cursor_mode = ufps::CursorMode::NORMAL;
+    // raw motion delivers device units that are much larger than pixels, so it must be off in LOCKED mode to keep the deltas pixel-based
+    auto g_raw_mouse_supported = false;
+    // -1 marks "uninitialized", so the first event in free mode is ignored instead of producing a bogus delta
+    auto g_last_x = float{-1.f};
+    auto g_last_y = float{-1.f};
+
+    auto sync_last_mouse_position(GLFWwindow *window) -> bool
+    {
+        double x, y;
+        ::glfwGetCursorPos(window, &x, &y);
+
+        // GLFW keeps reporting the last in-window position while the cursor is outside, which would produce a bogus delta on re-entry;
+        // mark as uninitialized so the first event after re-entering free mode is ignored
+        int fb_width, fb_height;
+        ::glfwGetFramebufferSize(window, &fb_width, &fb_height);
+        const auto inside = x >= 0. && y >= 0. && x < static_cast<double>(fb_width) && y < static_cast<double>(fb_height);
+
+        if (inside)
+        {
+            g_last_x = static_cast<float>(x);
+            g_last_y = static_cast<float>(y);
+        }
+        else
+        {
+            g_last_x = -1.f;
+            g_last_y = -1.f;
+        }
+
+        return inside;
+    }
 
     auto gl_source_to_string(GLenum source) -> std::string_view
     {
@@ -153,14 +184,14 @@ namespace
 
     auto mouse_cursor_entered_left_callback(GLFWwindow *, int entered) -> void
     {
-        if (entered)
+        // while locked the cursor is confined to the window so events are always relevant;
+        // GLFW may briefly report a leave as it warps the pointer back, which would freeze input otherwise
+        if (g_cursor_mode == ufps::CursorMode::LOCKED)
         {
-            g_process_mouse_events = true;
+            return;
         }
-        else
-        {
-            g_process_mouse_events = false;
-        }
+
+        g_process_mouse_events = entered != 0;
     }
 
     auto mouse_callback(GLFWwindow * /*window*/, double xpos, double ypos) -> void
@@ -169,19 +200,32 @@ namespace
         {
             return;
         }
-        static auto last_x = float{static_cast<float>(xpos)};
-        static auto last_y = float{static_cast<float>(ypos)};
 
         auto xf = static_cast<float>(xpos);
         auto yf = static_cast<float>(ypos);
 
-        auto dx = last_x - xf;
-        auto dy = last_y - yf;
+        // in LOCKED mode GLFW already delivers relative deltas, keep the sign convention of free movement
+        if (g_cursor_mode == ufps::CursorMode::LOCKED)
+        {
+            g_event_queue.emplace(ufps::MouseEvent{-xf, -yf});
+            return;
+        }
+
+        if (g_last_x < 0.f || g_last_y < 0.f)
+        {
+            // first event in free mode, nothing to compare against
+            g_last_x = xf;
+            g_last_y = yf;
+            return;
+        }
+
+        auto dx = g_last_x - xf;
+        auto dy = g_last_y - yf;
 
         g_event_queue.emplace(ufps::MouseEvent{dx, dy});
 
-        last_x = xf;
-        last_y = yf;
+        g_last_x = xf;
+        g_last_y = yf;
     }
 
     template <class T>
@@ -239,20 +283,14 @@ namespace ufps
         log::debug("registering input callbacks...");
 
         ::glfwSetKeyCallback(_windowHandle, key_callback);
-        if (::glfwRawMouseMotionSupported())
-        {
-            // ::glfwSetInputMode(_windowHandle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-            ::glfwSetInputMode(_windowHandle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-            ::glfwSetInputMode(_windowHandle, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
-        }
-        else
-        {
-            ::glfwSetInputMode(_windowHandle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-        }
+        g_raw_mouse_supported = ::glfwRawMouseMotionSupported();
 
         ::glfwSetCursorEnterCallback(_windowHandle, mouse_cursor_entered_left_callback);
         ::glfwSetCursorPosCallback(_windowHandle, mouse_callback);
         ::glfwSetMouseButtonCallback(_windowHandle, mouse_button_callback);
+
+        // the game is a first-person view, so the cursor starts hidden and confined to the window
+        set_cursor_mode(CursorMode::LOCKED);
         // TODO
         // ::glfwSetScrollCallback(_windowHandle, scroll_callback);
 
@@ -314,8 +352,47 @@ namespace ufps
         ::glfwSetWindowTitle(_windowHandle, title.c_str());
     }
 
-    auto Window::show_cursor(bool show) const -> void
+    auto Window::set_cursor_mode(CursorMode mode) const -> void
     {
-        ::glfwSetInputMode(_windowHandle, GLFW_CURSOR, show ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
+        if (g_cursor_mode == mode)
+        {
+            return;
+        }
+
+        g_cursor_mode = mode;
+
+        switch (mode)
+        {
+        case CursorMode::LOCKED:
+            ::glfwSetInputMode(_windowHandle, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+            // raw motion would deliver device units instead of pixels, making the view rotate far too fast
+            if (g_raw_mouse_supported)
+            {
+                ::glfwSetInputMode(_windowHandle, GLFW_RAW_MOUSE_MOTION, GLFW_FALSE);
+            }
+
+            // in LOCKED mode the cursor is hidden and confined to the window, so mouse events are always relevant
+            g_process_mouse_events = true;
+            break;
+
+        case CursorMode::NORMAL:
+            ::glfwSetInputMode(_windowHandle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+
+            if (g_raw_mouse_supported)
+            {
+                ::glfwSetInputMode(_windowHandle, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+            }
+
+            // no enter/leave event fires if the cursor is already where it is, so determine the initial state manually;
+            // with the cursor outside the window we must not process mouse events or deltas would be bogus
+            g_process_mouse_events = ::sync_last_mouse_position(_windowHandle);
+            break;
+        }
+    }
+
+    auto Window::cursor_mode() const -> CursorMode
+    {
+        return g_cursor_mode;
     }
 }
