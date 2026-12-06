@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <vector>
 
 #include "core/clock.h"
 #include "core/entity.h"
@@ -20,6 +21,8 @@ namespace ufps
 
         auto despawn(EnemyHandle handle) -> void;
 
+        auto yield_dead_enemies() -> std::vector<EnemyHandle>;
+
         auto update(Duration delta) -> void;
 
         auto operator[](EnemyHandle handle) -> std::optional<Enemy &>;
@@ -27,5 +30,6 @@ namespace ufps
 
     private:
         SparseSet<Enemy> _enemies;
+        std::vector<EnemyHandle> _dead_enemies;
     };
 }
