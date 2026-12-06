@@ -1044,7 +1044,7 @@ namespace ufps
 
                         if (to_delete)
                         {
-                            ps.remove_rigid_body(to_delete);
+                            ps.remove(to_delete);
                         }
 
                         if (to_duplicate)

@@ -47,11 +47,15 @@ namespace ufps
         auto create_meshes(BroadPhaseLayer borad_phase_layer, ObjectLayer object_layer, EntityHandle entity_hanlde) -> std::vector<RigidBodyHandle>;
 
         auto create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle;
-        auto remove_rigid_body(RigidBodyHandle handle) -> void;
+        auto remove(RigidBodyHandle handle) -> void;
+
+        auto remove_rigid_bodies(std::span<RigidBodyHandle> handles) -> void;
 
         auto duplicate_rigid_body(RigidBodyHandle handle) -> RigidBodyHandle;
 
         auto create_virtual_character_controller() -> VirtualCharacterControllerHandle;
+
+        auto remove(VirtualCharacterControllerHandle handle) -> void;
 
         constexpr auto rigid_body(this auto &&self, RigidBodyHandle handle);
 

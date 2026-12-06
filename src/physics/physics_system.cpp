@@ -6,13 +6,6 @@
 #include <ranges>
 #include <string_view>
 
-#include "Jolt/Math/Float3.h"
-#include "Jolt/Math/Vec3.h"
-#include "Jolt/Physics/Body/BodyLock.h"
-#include "Jolt/Physics/Collision/Shape/BoxShape.h"
-#include "Jolt/Physics/Collision/Shape/MeshShape.h"
-#include "Jolt/Physics/Collision/Shape/Shape.h"
-
 #include "core/entity.h"
 #include "core/entity_manager.h"
 #include "core/service_locator.h"
@@ -270,7 +263,7 @@ namespace ufps
         return create_rigid_body(rb->description(), handle_pair.entity);
     }
 
-    auto PhysicsSystem::remove_rigid_body(RigidBodyHandle handle) -> void
+    auto PhysicsSystem::remove(RigidBodyHandle handle) -> void
     {
         const auto &rb = rigid_body(handle);
         contract_assert(rb);
@@ -280,9 +273,22 @@ namespace ufps
         _rigid_bodies.remove(handle);
     }
 
+    auto PhysicsSystem::remove_rigid_bodies(std::span<RigidBodyHandle> handles) -> void
+    {
+        for (const auto handle : handles)
+        {
+            remove(handle);
+        }
+    }
+
     auto PhysicsSystem::create_virtual_character_controller() -> VirtualCharacterControllerHandle
     {
         return _character_controllers.emplace(std::addressof(_physics_system));
+    }
+
+    auto PhysicsSystem::remove(VirtualCharacterControllerHandle handle) -> void
+    {
+        _character_controllers.remove(handle);
     }
 
     auto PhysicsSystem::update() -> void
