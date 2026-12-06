@@ -58,31 +58,6 @@ namespace ufps
 
             set_transform(transform);
         }
-
-        if (_target_size)
-        {
-            const auto time_elapsed = Clock::now() - _target_size->start;
-
-            const auto time_elapsed_s = std::chrono::duration_cast<std::chrono::duration<float>>(time_elapsed).count();
-            const auto target_duration_s = std::chrono::duration_cast<std::chrono::duration<float>>(_target_size->duration).count();
-
-            auto lerp_amount = time_elapsed_s / target_duration_s;
-            lerp_amount = 1.f - (1.f - lerp_amount) * (1.f - lerp_amount);
-
-            auto transform = this->transform();
-
-            if (lerp_amount >= 0.f)
-            {
-                transform.scale.lerp(lerp_amount, _target_size->position);
-            }
-            else
-            {
-                transform.scale = std::min(_target_size->position.x, .1f);
-                _target_size.reset();
-            }
-
-            set_transform(transform);
-        }
     }
 
     auto Enemy::hit(const Ray &bullet, const IntersectionResult &) -> void
@@ -98,17 +73,6 @@ namespace ufps
         };
 
         _health -= 10.f;
-
-        _target_size = {
-            .start = Clock::now(),
-            .duration = 500ms,
-            .position = transform.scale * (_health / _max_health),
-        };
-
-        if (_target_size->position.x < .2f)
-        {
-            _target_size->position = {.2f};
-        }
     }
 
     Enemy::operator bool() const
