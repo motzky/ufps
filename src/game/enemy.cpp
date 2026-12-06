@@ -77,4 +77,8 @@ namespace ufps
         return _health != 0.f;
     }
 
+    auto Enemy::character_controller() -> VirtualCharacterControllerHandle
+    {
+        return _character_controller_handle;
+    }
 }

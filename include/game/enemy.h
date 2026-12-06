@@ -25,6 +25,7 @@ namespace ufps
         auto update(Duration delta) -> void;
         auto hit(const Ray &bullet, const IntersectionResult &intersection) -> void;
         explicit operator bool() const;
+        auto character_controller() -> VirtualCharacterControllerHandle;
 
     private:
         float _max_health;
