@@ -7,15 +7,17 @@
 #include "core/entity_manager.h"
 #include "log.h"
 #include "math/vector3.h"
+#include "physics/virtual_character_controller.h"
 
 using namespace std::literals;
 
 namespace ufps
 {
-    Enemy::Enemy(EntityHandle entity, float initial_health)
+    Enemy::Enemy(EntityHandle entity, float initial_health, VirtualCharacterControllerHandle character_controller_handle)
         : Actor{entity},
           _max_health{initial_health},
-          _health{initial_health}
+          _health{initial_health},
+          _character_controller_handle{character_controller_handle}
     {
     }
 
