@@ -470,7 +470,7 @@ namespace ufps
 
         _scene->add(enemy_entity);
 
-        enm.spawn(enemy_entity, 100.f);
+        enm.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller());
 
         const auto point_light_handles = lm.handles();
 
