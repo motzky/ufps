@@ -293,7 +293,10 @@ namespace ufps
         }
 
         _physics_system.Update(1.f / 30.f, 1, &_temp_allocator, &_job_system);
+    }
 
+    auto PhysicsSystem::draw_debug() -> void
+    {
         if (_debug_renderer)
         {
             static const auto settings = ::JPH::BodyManager::DrawSettings{};
