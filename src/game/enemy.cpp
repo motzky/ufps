@@ -8,6 +8,7 @@
 #include "log.h"
 #include "math/vector3.h"
 #include "physics/virtual_character_controller.h"
+#include "utils/ensure.h"
 
 using namespace std::literals;
 
@@ -19,6 +20,11 @@ namespace ufps
           _health{initial_health},
           _character_controller_handle{character_controller_handle}
     {
+        const auto &[ps] = services<PhysicsSystem>();
+        const auto controller = ps.virtual_character_controller(_character_controller_handle);
+        ensure(controller, "missing character controller");
+
+        controller->set_position(transform().position);
     }
 
     auto Enemy::health() const -> float
@@ -34,6 +40,12 @@ namespace ufps
 
     auto Enemy::update(Duration /*delta*/) -> void
     {
+        const auto &[ps] = services<PhysicsSystem>();
+        const auto controller = ps.virtual_character_controller(_character_controller_handle);
+        contract_assert(controller);
+
+        auto transform = this->transform();
+
         if (_target_position)
         {
             const auto time_elapsed = Clock::now() - _target_position->start;
@@ -44,20 +56,21 @@ namespace ufps
             auto lerp_amount = time_elapsed_s / target_duration_s;
             lerp_amount = 1.f - (1.f - lerp_amount) * (1.f - lerp_amount);
 
-            auto transform = this->transform();
-
             if (lerp_amount >= 0.f)
             {
-                transform.position.lerp(lerp_amount, _target_position->position);
+                controller->set_walk_direction(Vector3::normalize(_target_position->position - transform.position));
             }
             else
             {
-                transform.position = _target_position->position;
                 _target_position.reset();
+                controller->set_walk_direction({});
             }
 
             set_transform(transform);
         }
+
+        transform.position = controller->position();
+        set_transform(transform);
     }
 
     auto Enemy::hit(const Ray &bullet, const IntersectionResult &) -> void
