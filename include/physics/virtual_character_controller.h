@@ -7,6 +7,7 @@
 #include "math/vector3.h"
 #include "physics/jolt.h"
 #include "physics/physics_debug_renderer.h"
+#include "physics/utils.h"
 
 namespace ufps
 {
@@ -17,7 +18,7 @@ namespace ufps
 
         VirtualCharacterController(const VirtualCharacterController &) = delete;
         auto operator=(const VirtualCharacterController &) -> VirtualCharacterController & = delete;
-        VirtualCharacterController(VirtualCharacterController &&) noexcept = default;
+        VirtualCharacterController(VirtualCharacterController &&) noexcept;
         auto operator=(VirtualCharacterController &&) -> VirtualCharacterController & = delete;
 
         auto update(std::chrono::milliseconds delta) -> void;
@@ -40,6 +41,7 @@ namespace ufps
         ::JPH::RefConst<::JPH::Shape> _shape;
         ::JPH::RefConst<::JPH::Shape> _inner_shape;
         ::JPH::Ref<::JPH::CharacterVirtual> _character;
+        CharacterControllerCollisionObjectLayerFilter _object_layer_filter;
         Vector3 _walk_direction;
     };
 

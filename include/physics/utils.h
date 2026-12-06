@@ -135,4 +135,15 @@ namespace ufps
     private:
         ::JPH::ObjectLayer _object_layer;
     };
+
+    class CharacterControllerCollisionObjectLayerFilter : public ::JPH::ObjectLayerFilter
+    {
+    public:
+        auto ShouldCollide(::JPH::ObjectLayer layer) const -> bool override
+        {
+            const auto object_layer = ObjectLayer{layer};
+
+            return object_layer != ObjectLayer::LEVEL_GEOMETRY && object_layer != ObjectLayer::ENEMIES;
+        }
+    };
 }

@@ -12,6 +12,7 @@ namespace ufps
           _shape{},
           _inner_shape{},
           _character{},
+          _object_layer_filter{},
           _walk_direction{}
     {
         _shape = ::JPH::RotatedTranslatedShapeSettings(
@@ -38,9 +39,20 @@ namespace ufps
         _character->SetListener(this);
     }
 
+    VirtualCharacterController::VirtualCharacterController(VirtualCharacterController &&other) noexcept
+        : _ps{other._ps},
+          _shape{std::move(other._shape)},
+          _inner_shape{std::move(other._inner_shape)},
+          _character{std::move(other._character)},
+          _object_layer_filter{},
+          _walk_direction{std::move(other._walk_direction)}
+    {
+        _character->SetListener(this);
+    }
+
     auto VirtualCharacterController::update(std::chrono::milliseconds delta) -> void
     {
-        static auto temp_allocator = ::JPH::TempAllocatorImpl{10zu * 1024zu * 1024zu};
+        thread_local auto temp_allocator = ::JPH::TempAllocatorImpl{10zu * 1024zu * 1024zu};
 
         const auto jolt_delta = 1.f / delta.count();
 
@@ -55,7 +67,7 @@ namespace ufps
             jolt_delta,
             -_character->GetUp() * _ps.GetGravity().Length(),
             _ps.GetDefaultBroadPhaseLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER)),
-            _ps.GetDefaultLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER)),
+            _object_layer_filter,
             {},
             {},
             temp_allocator);
