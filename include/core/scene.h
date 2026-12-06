@@ -330,7 +330,20 @@ namespace ufps
     constexpr auto Scene::remove(EntityHandle handle) -> void
     {
         const auto iter = std::ranges::find(_entities, handle);
-        expect(iter != std::ranges::cend(_entities), "Entity not found");
+        contract_assert(iter != std::ranges::cend(_entities));
+
+        const auto &[ps, cm, em] = services<PhysicsSystem, CameraManager, EntityManager>();
+
+        const auto entity = em[handle];
+        contract_assert(entity);
+
+        ps.remove_rigid_bodies(entity->rigid_bodies());
+        ps.remove_rigid_bodies(entity->ray_intersect_rigid_bodies());
+
+        if (entity->camera())
+        {
+            cm.remove(entity->camera());
+        }
 
         _entities.erase(iter);
     }

@@ -703,6 +703,19 @@ namespace ufps
         if (!_show_debug_ui)
         {
             enm.update(_delta);
+
+            const auto dead_enemies = enm.yield_dead_enemies();
+
+            for (const auto enemy_handle : dead_enemies)
+            {
+                const auto enemy = enm[enemy_handle];
+                contract_assert(enemy);
+
+                enm.despawn(enemy_handle);
+
+                const auto entity_handle = enemy->entity();
+                _scene->remove(entity_handle);
+            }
         }
 
         return true;

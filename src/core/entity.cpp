@@ -96,9 +96,14 @@ namespace ufps
         _ray_intersect_rigid_bodies = std::move(handles);
     }
 
-    auto Entity::rigid_bodies() const -> std::span<const RigidBodyHandle>
+    auto Entity::rigid_bodies() -> std::span<RigidBodyHandle>
     {
         return _rigid_bodies;
+    }
+
+    auto Entity::ray_intersect_rigid_bodies() -> std::span<RigidBodyHandle>
+    {
+        return _ray_intersect_rigid_bodies;
     }
 
     auto Entity::light() const -> LightHandle
