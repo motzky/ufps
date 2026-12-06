@@ -8,13 +8,14 @@
 #include "core/sparse_set.h"
 #include "math/vector3.h"
 #include "physics/physics_system.h"
+#include "physics/virtual_character_controller.h"
 
 namespace ufps
 {
     class Enemy : public Actor
     {
     public:
-        Enemy(EntityHandle entity, float initial_health) //
+        Enemy(EntityHandle entity, float initial_health, VirtualCharacterControllerHandle character_controller_handle) //
             pre(initial_health > 0.f);
 
         auto health() const -> float;
@@ -35,6 +36,7 @@ namespace ufps
         float _health;
         std::optional<LerpPosition> _target_position;
         std::optional<LerpPosition> _target_size;
+        VirtualCharacterControllerHandle _character_controller_handle;
     };
 
     using EnemyHandle = SparseSet<Enemy>::handle_type;
