@@ -5,6 +5,7 @@
 #include "core/clock.h"
 #include "core/entity.h"
 #include "core/entity_manager.h"
+#include "core/player_actor.h"
 #include "log.h"
 #include "math/vector3.h"
 #include "physics/virtual_character_controller.h"
@@ -14,11 +15,13 @@ using namespace std::literals;
 
 namespace ufps
 {
-    Enemy::Enemy(EntityHandle entity, float initial_health, VirtualCharacterControllerHandle character_controller_handle)
+    Enemy::Enemy(EntityHandle entity, float initial_health, VirtualCharacterControllerHandle character_controller_handle, PlayerActor *player)
         : Actor{entity},
           _max_health{initial_health},
           _health{initial_health},
-          _character_controller_handle{character_controller_handle}
+          _character_controller_handle{character_controller_handle},
+          _player{player},
+          _hit_cooldown{}
     {
         const auto &[ps] = services<PhysicsSystem>();
         const auto controller = ps.virtual_character_controller(_character_controller_handle);
@@ -38,53 +41,34 @@ namespace ufps
         return _health;
     }
 
-    auto Enemy::update(Duration /*delta*/) -> void
+    auto Enemy::update(Duration delta) -> void
     {
         const auto &[ps] = services<PhysicsSystem>();
-        const auto controller = ps.virtual_character_controller(_character_controller_handle);
+        auto controller = ps.virtual_character_controller(_character_controller_handle);
         contract_assert(controller);
 
         auto transform = this->transform();
 
-        if (_target_position)
-        {
-            const auto time_elapsed = Clock::now() - _target_position->start;
-
-            const auto time_elapsed_s = std::chrono::duration_cast<std::chrono::duration<float>>(time_elapsed).count();
-            const auto target_duration_s = std::chrono::duration_cast<std::chrono::duration<float>>(_target_position->duration).count();
-
-            auto lerp_amount = time_elapsed_s / target_duration_s;
-            lerp_amount = 1.f - (1.f - lerp_amount) * (1.f - lerp_amount);
-
-            if (lerp_amount >= 0.f)
-            {
-                controller->set_walk_direction(Vector3::normalize(_target_position->position - transform.position));
-            }
-            else
-            {
-                _target_position.reset();
-                controller->set_walk_direction({});
-            }
-
-            set_transform(transform);
-        }
+        auto walk_direction = Vector3{};
 
         transform.position = controller->position();
         set_transform(transform);
+
+        if (_hit_cooldown <= 0ms)
+        {
+            walk_direction += Vector3::normalize(_player->transform().position - transform.position);
+        }
+        else
+        {
+            _hit_cooldown -= delta;
+        }
+
+        controller->set_walk_direction(walk_direction);
     }
 
-    auto Enemy::hit(const Ray &bullet, const IntersectionResult &) -> void
+    auto Enemy::hit(const Ray &, const IntersectionResult &) -> void
     {
-        auto transform = this->transform();
-        auto new_pos = transform.position + bullet.direction * 2.f;
-        new_pos.y = transform.position.y;
-
-        _target_position = {
-            .start = Clock::now(),
-            .duration = 500ms,
-            .position = new_pos,
-        };
-
+        _hit_cooldown = 500ms;
         _health -= 10.f;
     }
 

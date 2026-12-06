@@ -455,23 +455,6 @@ namespace ufps
 
         _scene = std::make_unique<Scene>(load_scene_description());
 
-        const auto enemy_transform = Transform{{0.f, 2.f, -10.f}, {1.f}, {}};
-        const auto enemy_camera_handle = cm.insert(
-            {enemy_transform,
-             std::numbers::pi_v<float> / 4.f,
-             static_cast<float>(_window.width()),
-             static_cast<float>(_window.height()),
-             .1f,
-             100.f});
-        const auto enemy_entity = em.insert({"enemy", rem["cube"], enemy_transform});
-        em[enemy_entity]->set_camera(enemy_camera_handle);
-
-        em[enemy_entity]->set_ray_intersect_rigid_bodies(ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::ENEMIES, enemy_entity));
-
-        _scene->add(enemy_entity);
-
-        enm.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller());
-
         const auto point_light_handles = lm.handles();
 
         auto alert_light = EntityHandle{};
@@ -509,6 +492,23 @@ namespace ufps
         _flycam_actor = std::make_unique<FlyCamActor>(*flycam_entity_handle, _input_map);
 
         _current_actor = _player_actor.get();
+
+        const auto enemy_transform = Transform{{0.f, 2.f, -10.f}, {1.f}, {}};
+        const auto enemy_camera_handle = cm.insert(
+            {enemy_transform,
+             std::numbers::pi_v<float> / 4.f,
+             static_cast<float>(_window.width()),
+             static_cast<float>(_window.height()),
+             .1f,
+             100.f});
+        const auto enemy_entity = em.insert({"enemy", rem["cube"], enemy_transform});
+        em[enemy_entity]->set_camera(enemy_camera_handle);
+
+        em[enemy_entity]->set_ray_intersect_rigid_bodies(ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::ENEMIES, enemy_entity));
+
+        _scene->add(enemy_entity);
+
+        enm.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller(), _player_actor.get());
 
         _renderer = std::make_unique<DebugRenderer>(_window, *_player_actor);
 
@@ -700,7 +700,10 @@ namespace ufps
         dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
         dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
 
-        enm.update(_delta);
+        if (!_show_debug_ui)
+        {
+            enm.update(_delta);
+        }
 
         return true;
     }

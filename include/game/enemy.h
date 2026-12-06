@@ -12,11 +12,13 @@
 
 namespace ufps
 {
+    class PlayerActor;
+
     class Enemy : public Actor
     {
     public:
-        Enemy(EntityHandle entity, float initial_health, VirtualCharacterControllerHandle character_controller_handle) //
-            pre(initial_health > 0.f);
+        Enemy(EntityHandle entity, float initial_health, VirtualCharacterControllerHandle character_controller_handle, PlayerActor *player) //
+            pre(initial_health > 0.f && player != nullptr);
 
         auto health() const -> float;
         auto change_health(float delta) -> float;
@@ -25,18 +27,11 @@ namespace ufps
         explicit operator bool() const;
 
     private:
-        struct LerpPosition
-        {
-            TimePoint start;
-            Duration duration;
-            Vector3 position;
-        };
-
         float _max_health;
         float _health;
-        std::optional<LerpPosition> _target_position;
-        std::optional<LerpPosition> _target_size;
         VirtualCharacterControllerHandle _character_controller_handle;
+        PlayerActor *_player;
+        Duration _hit_cooldown;
     };
 
     using EnemyHandle = SparseSet<Enemy>::handle_type;
