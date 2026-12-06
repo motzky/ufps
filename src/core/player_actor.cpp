@@ -72,13 +72,13 @@ namespace ufps
         EntityHandle gun_handle,
         Gun gun,
         const InputMap &input_map,
-        VirtualCharacterController &character_controller,
+        VirtualCharacterControllerHandle character_controller_handle,
         Scene &scene)
         : Actor{entity},
           _gun_handle{gun_handle},
           _gun{std::move(gun)},
           _input_map{input_map},
-          _character_controller{character_controller},
+          _character_controller_handle{character_controller_handle},
           _scene{scene},
           _walk_sound_timer{},
           _yaw{std::numbers::pi_v<float>},
@@ -126,14 +126,16 @@ namespace ufps
         constexpr auto pitch_eps = 0.0001f;
         _pitch = std::clamp(_pitch, (-std::numbers::pi_v<float> / 2.f) + pitch_eps, (std::numbers::pi_v<float> / 2.f) - pitch_eps);
 
-        _character_controller.set_walk_direction(walk_direction(_input_map, *camera));
+        auto character_controller = ps.virtual_character_controller(_character_controller_handle);
+        contract_assert(character_controller);
+        character_controller->set_walk_direction(walk_direction(_input_map, *camera));
 
         auto player = em[_entity];
         contract_assert(player);
 
         const auto &transform = player->transform();
 
-        auto new_transform = Transform{_character_controller.position(), {1.f}, Quaternion{_yaw, _pitch - final_recoil, 0.f}};
+        auto new_transform = Transform{character_controller->position(), {1.f}, Quaternion{_yaw, _pitch - final_recoil, 0.f}};
         new_transform.position.y = transform.position.y;
 
         player->set_transform(new_transform);

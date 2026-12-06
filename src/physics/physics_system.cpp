@@ -110,8 +110,8 @@ namespace ufps
           _job_system{::JPH::cMaxPhysicsJobs, ::JPH::cMaxPhysicsBarriers, static_cast<int>(std::thread::hardware_concurrency() - 1zu)},
           _physics_system{},
           _rigid_bodies{},
+          _character_controllers{},
           _debug_renderer{debug_render_mode == DebugRenderMode::ON ? std::make_optional<PhysicsDebugRenderer>() : std::nullopt},
-          _player_controller{},
           _mesh_shape_cache{}
     {
         constexpr auto max_bodies = 2048u;
@@ -130,8 +130,6 @@ namespace ufps
 
         _physics_system.SetGravity({0.f, -9.81f, 0.f});
         _physics_system.SetContactListener(this);
-
-        _player_controller = std::make_unique<VirtualCharacterController>(_physics_system);
     }
 
     auto PhysicsSystem::create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, EntityHandle entity) -> RigidBodyHandle
@@ -282,14 +280,18 @@ namespace ufps
         _rigid_bodies.remove(handle);
     }
 
-    auto PhysicsSystem::player_controller() -> VirtualCharacterController &
+    auto PhysicsSystem::create_virtual_character_controller() -> VirtualCharacterControllerHandle
     {
-        return *_player_controller;
+        return _character_controllers.emplace(_physics_system);
     }
 
     auto PhysicsSystem::update() -> void
     {
-        _player_controller->update(33ms);
+        for (auto &controller : _character_controllers.data())
+        {
+            controller.update(33ms);
+        }
+
         _physics_system.Update(1.f / 30.f, 1, &_temp_allocator, &_job_system);
 
         if (_debug_renderer)
@@ -299,7 +301,11 @@ namespace ufps
                 settings,
                 std::addressof(*_debug_renderer),
                 std::addressof(_ignore_layer_draw_filter));
-            _player_controller->debug_draw(*_debug_renderer);
+
+            for (auto &controller : _character_controllers.data())
+            {
+                controller.debug_draw(*_debug_renderer);
+            }
         }
     }
 

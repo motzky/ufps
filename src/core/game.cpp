@@ -500,7 +500,7 @@ namespace ufps
         ensure(player_entity_handle != std::ranges::cend(entity_handles), "no player in scene");
 
         _player_actor = std::make_unique<PlayerActor>(
-            *player_entity_handle, _scene->gun(), std::move(gun), _input_map, ps.player_controller(), *_scene);
+            *player_entity_handle, _scene->gun(), std::move(gun), _input_map, ps.create_virtual_character_controller(), *_scene);
 
         auto flycam_entity_handle = std::ranges::find_if(entity_handles, [&](auto e)
                                                          { return em[e]->name() == "flycam"; });

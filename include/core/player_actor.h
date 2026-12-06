@@ -18,7 +18,7 @@ namespace ufps
             EntityHandle gun_entity,
             Gun gun,
             const InputMap &input_map,
-            VirtualCharacterController &character_controller,
+            VirtualCharacterControllerHandle character_controller_handle,
             Scene &scene);
         ~PlayerActor() override = default;
 
@@ -33,7 +33,7 @@ namespace ufps
         EntityHandle _gun_handle;
         Gun _gun;
         const InputMap &_input_map;
-        VirtualCharacterController &_character_controller;
+        VirtualCharacterControllerHandle _character_controller_handle;
         Scene &_scene;
         Duration _walk_sound_timer;
         float _yaw;

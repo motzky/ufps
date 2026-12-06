@@ -51,9 +51,11 @@ namespace ufps
 
         auto duplicate_rigid_body(RigidBodyHandle handle) -> RigidBodyHandle;
 
-        auto player_controller() -> VirtualCharacterController &;
+        auto create_virtual_character_controller() -> VirtualCharacterControllerHandle;
 
         constexpr auto rigid_body(this auto &&self, RigidBodyHandle handle);
+
+        constexpr auto virtual_character_controller(this auto &&self, VirtualCharacterControllerHandle handle);
 
         auto update() -> void;
 
@@ -71,13 +73,17 @@ namespace ufps
         ::JPH::JobSystemThreadPool _job_system;
         ::JPH::PhysicsSystem _physics_system;
         SparseSet<RigidBody> _rigid_bodies;
+        SparseSet<VirtualCharacterController> _character_controllers;
         std::optional<PhysicsDebugRenderer> _debug_renderer;
-        std::unique_ptr<VirtualCharacterController> _player_controller;
         std::unordered_map<MeshView, ::JPH::Ref<::JPH::Shape>> _mesh_shape_cache;
     };
 
     constexpr auto PhysicsSystem::rigid_body(this auto &&self, RigidBodyHandle handle)
     {
         return self._rigid_bodies[handle];
+    }
+    constexpr auto PhysicsSystem::virtual_character_controller(this auto &&self, VirtualCharacterControllerHandle handle)
+    {
+        return self._character_controllers[handle];
     }
 }

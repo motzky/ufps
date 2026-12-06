@@ -2,6 +2,7 @@
 
 #include <chrono>
 
+#include "core/sparse_set.h"
 #include "math/quaternion.h"
 #include "math/vector3.h"
 #include "physics/jolt.h"
@@ -16,7 +17,7 @@ namespace ufps
 
         VirtualCharacterController(const VirtualCharacterController &) = delete;
         auto operator=(const VirtualCharacterController &) -> VirtualCharacterController & = delete;
-        VirtualCharacterController(VirtualCharacterController &&) = delete;
+        VirtualCharacterController(VirtualCharacterController &&) noexcept = default;
         auto operator=(VirtualCharacterController &&) -> VirtualCharacterController & = delete;
 
         auto update(std::chrono::milliseconds delta) -> void;
