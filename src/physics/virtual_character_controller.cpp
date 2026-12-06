@@ -94,6 +94,11 @@ namespace ufps
         return to_native(_character->GetPosition());
     }
 
+    auto VirtualCharacterController::set_position(const Vector3 &position) -> void
+    {
+        _character->SetPosition(to_jolt(position));
+    }
+
     auto VirtualCharacterController::rotation() const -> Quaternion
     {
         return to_native(_character->GetRotation());

@@ -28,6 +28,8 @@ namespace ufps
         auto debug_draw(PhysicsDebugRenderer &renderer) -> void;
 
         auto position() const -> Vector3;
+        auto set_position(const Vector3 &position) -> void;
+
         auto rotation() const -> Quaternion;
 
     protected:
