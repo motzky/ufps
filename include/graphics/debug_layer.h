@@ -2,6 +2,7 @@
 
 #include "concurrency/concurrent_queue.h"
 #include "core/camera.h"
+#include "game/nav_mesh.h"
 #include "graphics/color.h"
 #include "graphics/line_data.h"
 #include "math/aabb.h"
@@ -35,10 +36,12 @@ namespace ufps
 
         auto push_cube(const Transform &tranform, const Color &color, DebugLayerType type = DebugLayerType::DEBUG) -> void;
 
-        auto push_aabb(const AABB &aabb, const Matrix4 &transform, const Color &color, DebugLayerType type = DebugLayerType::DEBUG) -> void;
+        auto push_aabb(const AABB &aabb, const Transform &transform, const Color &color, DebugLayerType type = DebugLayerType::DEBUG) -> void;
         auto push_frustrum(const Camera &camera, const Color &color, DebugLayerType type = DebugLayerType::DEBUG) -> void;
 
         auto push_cone(const Cone &cone, const Color &color, bool cap_only = false, DebugLayerType type = DebugLayerType::DEBUG) -> void;
+
+        auto push_nav_mesh(const NavMesh &nav_mesh, DebugLayerType type = DebugLayerType::DEBUG) -> void;
 
         auto yield_lines(DebugLayerType type) -> std::queue<LineData>;
 

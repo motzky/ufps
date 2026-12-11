@@ -7,6 +7,7 @@
 #include "concurrency/concurrent_queue.h"
 #include "graphics/color.h"
 #include "graphics/line_data.h"
+#include "math/aabb.h"
 #include "math/matrix3.h"
 #include "math/vector3.h"
 #include "utils/exception.h"
@@ -46,22 +47,24 @@ namespace ufps
         }
     }
 
-    auto DebugLayer::push_aabb(const AABB &aabb, const Matrix4 &transform, const Color &color, DebugLayerType type) -> void
+    auto DebugLayer::push_aabb(const AABB &aabb, const Transform &transform, const Color &color, DebugLayerType type) -> void
     {
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, transform * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, transform * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, transform * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, transform * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, color, type); //
+        const auto mat = Matrix4{transform};
 
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, transform * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, transform * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, transform * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, transform * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color, type); //
+        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, color, type); //
 
-        push_line(transform * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, transform * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, transform * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, transform * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, transform * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color, type); //
+
+        push_line(transform * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
+        push_line(transform * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
     }
 
     auto DebugLayer::push_frustrum(const Camera &camera, const Color &color, DebugLayerType type) -> void
@@ -136,6 +139,23 @@ namespace ufps
             if (!cap_only)
             {
                 push_line(start, cone.origin, color, type);
+            }
+        }
+    }
+
+    auto DebugLayer::push_nav_mesh(const NavMesh &nav_mesh, DebugLayerType type) -> void
+    {
+        constexpr static auto line_offset = Vector3{0.f, .5f, 0.f};
+
+        const auto nodes = nav_mesh.nodes();
+
+        for (const auto &[index, node] : std::views::enumerate(nodes))
+        {
+            push_aabb(node.box, {node.position, {1.f}, {}}, Color::blue(), type);
+
+            for (const auto edge : nav_mesh.edges(index))
+            {
+                push_line(node.position + line_offset, nodes[edge].position + line_offset, Color::dark_pink(), type);
             }
         }
     }
