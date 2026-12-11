@@ -121,7 +121,7 @@ namespace ufps
             _object_vs_broadphase_layer_filter,
             _object_layer_pair_filter);
 
-        _physics_system.SetGravity({0.f, -9.81f, 0.f});
+        _physics_system.SetGravity({0.f, -4.5f, 0.f});
         _physics_system.SetContactListener(this);
     }
 
