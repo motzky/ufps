@@ -172,6 +172,29 @@ namespace ufps
         }
     }
 
+    auto DebugLayer::push_route(std::span<const Node> nodes, DebugLayerType type) -> void
+    {
+        auto edge_lines = std::vector<LineData>{};
+        edge_lines.reserve(std::ranges::size(nodes) * 2zu);
+
+        static const auto offset = Vector3{0.f, 4.f, 0.f};
+
+        for (auto i = 0zu; i < std::ranges::size(nodes) - 1zu; ++i)
+        {
+            edge_lines.emplace_back(nodes[i].position + offset, Color::red());
+            edge_lines.emplace_back(nodes[i + 1zu].position + offset, Color::red());
+        }
+
+        if (type == DebugLayerType::DEBUG)
+        {
+            _debug_lines_queue.push_range(edge_lines);
+        }
+        else
+        {
+            _default_lines_queue.push_range(edge_lines);
+        }
+    }
+
     auto DebugLayer::yield_lines(DebugLayerType type) -> std::queue<LineData>
     {
         switch (type)
