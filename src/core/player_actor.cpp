@@ -155,4 +155,24 @@ namespace ufps
         std::ranges::swap(tmp, _bullets_fired);
         return tmp;
     }
+
+    auto PlayerActor::jump_strength() const -> float
+    {
+        const auto &[ps] = services<PhysicsSystem>();
+
+        auto character_controller = ps[_character_controller_handle];
+        contract_assert(character_controller);
+
+        return character_controller->jump_strength();
+    }
+    auto PlayerActor::set_jump_strength(float jump_strength) -> void
+    {
+        const auto &[ps] = services<PhysicsSystem>();
+
+        auto character_controller = ps[_character_controller_handle];
+        contract_assert(character_controller);
+
+        character_controller->set_jump_strength(jump_strength);
+    }
+
 }

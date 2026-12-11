@@ -29,6 +29,10 @@ namespace ufps
 
         auto yield_bullets_fired() -> std::vector<Ray>;
 
+        auto jump_strength() const -> float;
+
+        auto set_jump_strength(float jump_strength) -> void;
+
     private:
         EntityHandle _gun_handle;
         Gun _gun;
