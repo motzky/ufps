@@ -1,5 +1,6 @@
 #include "physics/virtual_character_controller.h"
 
+#include <chrono>
 #include <ranges>
 
 #include "log.h"
@@ -15,7 +16,8 @@ namespace ufps
           _inner_shape{},
           _character{},
           _object_layer_filter{},
-          _walk_direction{}
+          _walk_direction{},
+          _do_jump{}
     {
         _shape = ::JPH::RotatedTranslatedShapeSettings(
                      ::JPH::Vec3(0.f, .5f * 1.35f + 0.3f, 0.f),
@@ -52,16 +54,26 @@ namespace ufps
         _character->SetListener(this);
     }
 
-    auto VirtualCharacterController::update(std::chrono::milliseconds delta) -> void
+    auto VirtualCharacterController::update(std::chrono::milliseconds delta, const Vector3 &gravity) -> void
     {
         thread_local auto temp_allocator = ::JPH::TempAllocatorImpl{10zu * 1024zu * 1024zu};
 
         const auto jolt_delta = 1.f / delta.count();
 
         constexpr auto speed = 1.2f;
+
         auto new_velocity = _walk_direction * speed;
 
-        new_velocity += to_native(_ps->GetGravity()) * jolt_delta;
+        auto velocity_y_adj = 0.f;
+        if (std::exchange(_do_jump, false))
+        {
+            velocity_y_adj = 10.f;
+        }
+
+        const auto current_linear_velocity = _character->GetLinearVelocity();
+
+        new_velocity.y = current_linear_velocity.GetY() + velocity_y_adj;
+        new_velocity += gravity * jolt_delta;
 
         _character->SetLinearVelocity(to_jolt(new_velocity));
 
@@ -78,6 +90,11 @@ namespace ufps
     auto VirtualCharacterController::set_walk_direction(const Vector3 &walk_direction) -> void
     {
         _walk_direction = walk_direction;
+    }
+
+    auto VirtualCharacterController::jump() -> void
+    {
+        _do_jump = _character->GetGroundState() == ::JPH::CharacterVirtual::EGroundState::OnGround;
     }
 
     auto VirtualCharacterController::debug_draw(PhysicsDebugRenderer &renderer) -> void

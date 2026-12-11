@@ -2,8 +2,10 @@
 
 #include <chrono>
 
+#include "core/clock.h"
 #include "core/sparse_set.h"
 #include "math/quaternion.h"
+#include "math/spring.h"
 #include "math/vector3.h"
 #include "physics/jolt.h"
 #include "physics/physics_debug_renderer.h"
@@ -21,9 +23,11 @@ namespace ufps
         VirtualCharacterController(VirtualCharacterController &&) noexcept;
         auto operator=(VirtualCharacterController &&) -> VirtualCharacterController & = delete;
 
-        auto update(std::chrono::milliseconds delta) -> void;
+        auto update(std::chrono::milliseconds delta, const Vector3 &gravity) -> void;
 
         auto set_walk_direction(const Vector3 &walk_direction) -> void;
+
+        auto jump() -> void;
 
         auto debug_draw(PhysicsDebugRenderer &renderer) -> void;
 
@@ -47,6 +51,7 @@ namespace ufps
         ::JPH::Ref<::JPH::CharacterVirtual> _character;
         CharacterControllerCollisionObjectLayerFilter _object_layer_filter;
         Vector3 _walk_direction;
+        bool _do_jump;
     };
 
     inline auto swap(VirtualCharacterController &a, VirtualCharacterController &b) noexcept -> void

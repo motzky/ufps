@@ -128,15 +128,21 @@ namespace ufps
 
         auto character_controller = ps[_character_controller_handle];
         contract_assert(character_controller);
+
+        if (_input_map.is_set(Key::SPACE))
+        {
+            character_controller->jump();
+        }
+
         character_controller->set_walk_direction(walk_direction(_input_map, *camera));
 
         auto player = em[_entity];
         contract_assert(player);
 
-        const auto &transform = player->transform();
+        static constexpr auto capsule_offset = Vector3{0.f, 1.f, 0.f};
 
-        auto new_transform = Transform{character_controller->position(), {1.f}, Quaternion{_yaw, _pitch - final_recoil, 0.f}};
-        new_transform.position.y = transform.position.y;
+        auto new_transform = Transform{
+            character_controller->position() + capsule_offset, {1.f}, Quaternion{_yaw, _pitch - final_recoil, 0.f}};
 
         set_transform(new_transform);
 

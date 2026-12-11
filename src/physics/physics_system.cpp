@@ -295,7 +295,7 @@ namespace ufps
     {
         for (auto &controller : _character_controllers.data())
         {
-            controller.update(33ms);
+            controller.update(16ms, to_native(_physics_system.GetGravity()));
         }
 
         _physics_system.Update(1.f / 30.f, 1, &_temp_allocator, &_job_system);
