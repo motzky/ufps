@@ -60,15 +60,19 @@ namespace ufps
 
         const Window &_window;
         AutoRelease<::GLuint> _dummy_vao;
-        CommandBuffer _command_buffer;
-        CommandBuffer _forward_transparency_command_buffer;
+        CommandBuffer _static_command_buffer;
+        CommandBuffer _dynamic_command_buffer;
+        CommandBuffer _static_forward_transparency_command_buffer;
+        CommandBuffer _dynamic_forward_transparency_command_buffer;
         CommandBuffer _post_processing_command_buffer;
         CommandBuffer _gun_command_buffer;
         Entity _post_process_sprite;
         MultiBuffer<PersistentBuffer> _camera_buffer;
         MultiBuffer<PersistentBuffer> _light_buffer;
-        MultiBuffer<PersistentBuffer> _object_data_buffer;
-        MultiBuffer<PersistentBuffer> _transparent_object_data_buffer;
+        Buffer _static_object_data_buffer;
+        MultiBuffer<PersistentBuffer> _dynamic_object_data_buffer;
+        Buffer _static_transparent_object_data_buffer;
+        MultiBuffer<PersistentBuffer> _dynamic_transparent_object_data_buffer;
         MultiBuffer<PersistentBuffer> _gun_object_data_buffer;
         Buffer _luminance_histogram_buffer;
         Buffer _average_luminance_buffer;
@@ -109,14 +113,14 @@ namespace ufps
         Program _debug_light_program;
 
     private:
-        auto execute_gbuffer_pass(Scene &scene) -> void;
+        auto execute_gbuffer_pass(Scene &scene, EntityType type, bool clear) -> void;
         auto execute_decal_pass(Scene &scene) -> void;
         auto execute_gun_gbuffer_pass(Scene &scene) -> void;
         auto execute_lighting_pass(Scene &scene) -> void;
         auto execute_gun_lighting_pass(Scene &scene) -> void;
         auto execute_particle_pass(Duration delta) -> void;
         auto execute_bloom_pass(Scene &scene) -> void;
-        auto execute_forward_transparency_pass(Scene &scene) -> void;
+        auto execute_forward_transparency_pass(Scene &scene, EntityType type, bool clear) -> void;
         auto execute_luminance_histogram_pass(Scene &scene) -> void;
         auto execute_luminance_average_pass(Scene &scene, Duration delta) -> void;
         auto execute_ssao_pass(Scene &scene) -> void;

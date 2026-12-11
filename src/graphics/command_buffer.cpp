@@ -5,6 +5,9 @@
 #include <string>
 #include <string_view>
 
+#include <GL/gl.h>
+
+#include "core/entity.h"
 #include "core/entity_manager.h"
 #include "core/render_entity_manager.h"
 #include "core/scene.h"
@@ -36,11 +39,20 @@ namespace ufps
     {
     }
 
-    auto CommandBuffer::build(const Scene &scene, EntityFilterMode filter_mode) -> std::uint32_t
+    auto CommandBuffer::build(const Scene &scene, EntityType type, EntityFilterMode filter_mode) -> std::uint32_t
     {
         auto &&[em, rem] = services<EntityManager, RenderEntityManager>();
 
-        const auto command = scene.all_entities() |
+        const auto get_entities = [&]
+        {
+            if (type == EntityType::DYNAMIC)
+            {
+                return scene.dynamic_entities();
+            }
+            return scene.static_entities();
+        };
+
+        const auto command = get_entities() |
                              std::views::filter([&](auto e)
                                                 { return !!em[e]; }) |
                              std::views::transform(
@@ -78,6 +90,13 @@ namespace ufps
         const auto command_view = DataBufferView{reinterpret_cast<const std::byte *>(command.data()), command.size() * sizeof(IndirectCommand)};
 
         resize_gpu_buffer(command, _command_buffer);
+
+        // CommandBuffer uses a multi buffer internall, which we don't need nor advance for static objects
+        // updating a static command buffer is rare, so just force a sync and write to the first slot
+        if (type == EntityType::STATIC)
+        {
+            ::glFinish();
+        }
 
         _command_buffer.write(command_view, 0u);
 

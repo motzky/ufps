@@ -176,15 +176,19 @@ namespace ufps
         : _window{window},
           _dummy_vao{0u, [](auto e)
                      { ::glDeleteVertexArrays(1, &e); }},
-          _command_buffer{"gbuffer_command_buffer"},
-          _forward_transparency_command_buffer{"forward_transparency_command_buffer"},
+          _static_command_buffer{"gbuffer_static_command_buffer"},
+          _dynamic_command_buffer{"gbuffer_dynamic_command_buffer"},
+          _static_forward_transparency_command_buffer{"static_forward_transparency_command_buffer"},
+          _dynamic_forward_transparency_command_buffer{"dynamic_forward_transparency_command_buffer"},
           _post_processing_command_buffer{"post_processing_command_buffer"},
           _gun_command_buffer{"gun_command_buffer"},
           _post_process_sprite{create_sprite()},
-          _camera_buffer{sizeof(CameraData), "camera_buffer"},                                                                                                                                                     //
-          _light_buffer{1zu, "light_buffer"},                                                                                                                                                                      //
-          _object_data_buffer{sizeof(ObjectData), "object_data_buffer"},                                                                                                                                           //
-          _transparent_object_data_buffer{sizeof(ObjectData), "transparent_object_data_buffer"},                                                                                                                   //
+          _camera_buffer{sizeof(CameraData), "camera_buffer"},
+          _light_buffer{1zu, "light_buffer"},
+          _static_object_data_buffer{sizeof(ObjectData), "static_object_data_buffer"},
+          _dynamic_object_data_buffer{sizeof(ObjectData), "dynamic_object_data_buffer"}, //
+          _static_transparent_object_data_buffer{sizeof(ObjectData), "static_transparent_object_data_buffer"},
+          _dynamic_transparent_object_data_buffer{sizeof(ObjectData), "dynamic_transparent_object_data_buffer"},                                                                                                   //
           _gun_object_data_buffer{sizeof(ObjectData), "gun_object_data_buffer"},                                                                                                                                   //
           _luminance_histogram_buffer{sizeof(std::uint32_t) * 256, "luminance_histogram_buffer"},                                                                                                                  //
           _average_luminance_buffer{sizeof(float), "average_luminance_buffer"},                                                                                                                                    //
@@ -320,7 +324,8 @@ namespace ufps
 
         _camera_buffer.write(camera->data_view(), 0zu);
 
-        execute_gbuffer_pass(scene);
+        execute_gbuffer_pass(scene, EntityType::STATIC, true);
+        execute_gbuffer_pass(scene, EntityType::DYNAMIC, false);
         execute_decal_pass(scene);
 
         execute_lighting_pass(scene);
@@ -344,7 +349,8 @@ namespace ufps
         execute_gun_lighting_pass(scene);
         ::glEnable(GL_BLEND);
 
-        execute_forward_transparency_pass(scene);
+        execute_forward_transparency_pass(scene, EntityType::STATIC, true);
+        execute_forward_transparency_pass(scene, EntityType::DYNAMIC, false);
 
         execute_particle_pass(delta);
 
@@ -357,11 +363,11 @@ namespace ufps
 
         post_render(scene, *camera);
 
-        _command_buffer.advance();
+        _dynamic_command_buffer.advance();
         _gun_command_buffer.advance();
         _camera_buffer.advance();
         _light_buffer.advance();
-        _object_data_buffer.advance();
+        _dynamic_object_data_buffer.advance();
         _gun_object_data_buffer.advance();
     }
 
@@ -400,10 +406,13 @@ namespace ufps
         execute_debug_layer(DebugLayerType::DEFAULT);
     }
 
-    auto Renderer::execute_gbuffer_pass(Scene &scene) -> void
+    auto Renderer::execute_gbuffer_pass(Scene &scene, EntityType type, bool clear) -> void
     {
         _gbuffer_rt.fb.bind();
-        ::glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        if (clear)
+        {
+            ::glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        }
 
         ::glDepthRange(0.1f, 1.f);
 
@@ -414,60 +423,104 @@ namespace ufps
         ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 1, _camera_buffer.native_handle(), _camera_buffer.frame_offset_bytes(), sizeof(CameraData));
         ::glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer_handle);
 
-        const auto command_count = _command_buffer.build(scene, EntityFilterMode::OPAQUE);
-
-        ::glBindBuffer(GL_DRAW_INDIRECT_BUFFER, _command_buffer.native_handle());
+        // dirty hack to track the command cound if we're not rebuilding it this frame, both static storage for consistency
+        static auto dynamic_command_count = 0u;
+        static auto static_command_count = 0u;
 
         auto object_data = std::vector<ObjectData>{};
 
         auto &&[em, rem] = services<EntityManager, RenderEntityManager>();
 
-        for (auto entity_handle : scene.all_entities())
+        if (type == EntityType::DYNAMIC || scene.check_and_reset_static_dirty())
         {
-            const auto entity = em[entity_handle];
-            if (!entity)
+            const auto get_entities = [&]
+            { return type == EntityType::DYNAMIC ? scene.dynamic_entities() : scene.static_entities(); };
+
+            for (auto entity_handle : get_entities())
             {
-                continue;
+                const auto entity = em[entity_handle];
+                if (!entity)
+                {
+                    continue;
+                }
+
+                object_data.append_range(
+                    entity->render_entities() |
+                    std::views::filter([&rem](const auto &e)
+                                       { return rem[e]->opacity() > 0.9999f; }) |
+                    std::views::transform(
+                        [&entity, &rem](auto e)
+                        { 
+                        auto sub_entity = rem[e];
+                        contract_assert(sub_entity);
+    
+                            return ObjectData{
+                              .model = entity->transform(),
+                              .albedo_texture_bindless_handle = sub_entity->albedo_texture_bindless_handle(),
+                              .normal_texture_bindless_handle = sub_entity->normal_texture_bindless_handle(),
+                              .specular_texture_bindless_handle = sub_entity->specular_texture_bindless_handle(),
+                              .roughness_texture_bindless_handle = sub_entity->roughness_texture_bindless_handle(),
+                              .ao_texture_bindless_handle = sub_entity->ao_texture_bindless_handle(),
+                              .emissive_texture_bindless_handle = sub_entity->emissive_texture_bindless_handle(),
+                              .opacity = sub_entity->opacity(),
+                              .emissive_strength = sub_entity->emissive_intensity() * entity->emissive_strength(),
+                              .normal_compressed = sub_entity->normal_compressed() ? 1u : 0u,
+                              .pad{},
+                          }; }));
             }
+        }
 
-            object_data.append_range(
-                entity->render_entities() |
-                std::views::filter([&rem](const auto &e)
-                                   { return rem[e]->opacity() > 0.9999f; }) |
-                std::views::transform(
-                    [&entity, &rem](auto e)
-                    { 
-                    auto sub_entity = rem[e];
-                    contract_assert(sub_entity);
+        if (type == EntityType::DYNAMIC)
+        {
+            resize_gpu_buffer(object_data, _dynamic_object_data_buffer);
+            _dynamic_object_data_buffer.write(std::as_bytes(std::span{object_data.data(), object_data.size()}), 0zu);
 
-                        return ObjectData{
-                          .model = entity->transform(),
-                          .albedo_texture_bindless_handle = sub_entity->albedo_texture_bindless_handle(),
-                          .normal_texture_bindless_handle = sub_entity->normal_texture_bindless_handle(),
-                          .specular_texture_bindless_handle = sub_entity->specular_texture_bindless_handle(),
-                          .roughness_texture_bindless_handle = sub_entity->roughness_texture_bindless_handle(),
-                          .ao_texture_bindless_handle = sub_entity->ao_texture_bindless_handle(),
-                          .emissive_texture_bindless_handle = sub_entity->emissive_texture_bindless_handle(),
-                          .opacity = sub_entity->opacity(),
-                          .emissive_strength = sub_entity->emissive_intensity() * entity->emissive_strength(),
-                          .normal_compressed = sub_entity->normal_compressed() ? 1u : 0u,
-                          .pad{},
-                      }; }));
+            dynamic_command_count = _dynamic_command_buffer.build(scene, type);
+        }
+        else
+        {
+            resize_gpu_buffer(object_data, _static_object_data_buffer);
+            _static_object_data_buffer.write(std::as_bytes(std::span{object_data.data(), object_data.size()}), 0zu);
+
+            static_command_count = _static_command_buffer.build(scene, type);
         }
 
         _gbuffer_program.set_uniform(0zu, 1.f);
 
-        resize_gpu_buffer(object_data, _object_data_buffer);
+        if (type == EntityType::DYNAMIC)
+        {
+            ::glBindBuffer(GL_DRAW_INDIRECT_BUFFER, _dynamic_command_buffer.native_handle());
+            ::glBindBufferRange(
+                GL_SHADER_STORAGE_BUFFER,
+                2,
+                _dynamic_object_data_buffer.native_handle(),
+                _dynamic_object_data_buffer.frame_offset_bytes(),
+                _dynamic_object_data_buffer.size());
 
-        _object_data_buffer.write(std::as_bytes(std::span{object_data.data(), object_data.size()}), 0zu);
-        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 2, _object_data_buffer.native_handle(), _object_data_buffer.frame_offset_bytes(), _object_data_buffer.size());
+            ::glMultiDrawElementsIndirect(
+                GL_TRIANGLES,
+                GL_UNSIGNED_INT,
+                reinterpret_cast<const void *>(_dynamic_command_buffer.offset_bytes()),
+                dynamic_command_count,
+                0);
+        }
+        else
+        {
+            ::glBindBuffer(GL_DRAW_INDIRECT_BUFFER, _static_command_buffer.native_handle());
+            ::glBindBufferRange(
+                GL_SHADER_STORAGE_BUFFER,
+                2,
+                _static_object_data_buffer.native_handle(),
+                0,
+                _static_object_data_buffer.size());
 
-        ::glMultiDrawElementsIndirect(
-            GL_TRIANGLES,
-            GL_UNSIGNED_INT,
-            reinterpret_cast<const void *>(_command_buffer.offset_bytes()),
-            command_count,
-            0);
+            ::glMultiDrawElementsIndirect(
+                GL_TRIANGLES,
+                GL_UNSIGNED_INT,
+                reinterpret_cast<const void *>(_static_command_buffer.offset_bytes()),
+                static_command_count,
+                0);
+        }
     }
 
     auto Renderer::execute_decal_pass(Scene &scene) -> void
@@ -656,39 +709,42 @@ namespace ufps
         ::glDepthRange(0.1f, 1.0f);
     }
 
-    auto Renderer::execute_forward_transparency_pass(Scene &scene) -> void
+    auto Renderer::execute_forward_transparency_pass(Scene &scene, EntityType type, bool clear) -> void
     {
         _forward_transparency_rt.fb.bind();
 
-        ::glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        if (clear)
+        {
+            ::glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        ::glBlitNamedFramebuffer(
-            _gbuffer_rt.fb.native_handle(),
-            _forward_transparency_rt.fb.native_handle(),
-            0u,
-            0u,
-            _gbuffer_rt.fb.width(),
-            _gbuffer_rt.fb.height(),
-            0u,
-            0u,
-            _forward_transparency_rt.fb.width(),
-            _forward_transparency_rt.fb.height(),
-            GL_DEPTH_BUFFER_BIT,
-            GL_NEAREST);
+            ::glBlitNamedFramebuffer(
+                _gbuffer_rt.fb.native_handle(),
+                _forward_transparency_rt.fb.native_handle(),
+                0u,
+                0u,
+                _gbuffer_rt.fb.width(),
+                _gbuffer_rt.fb.height(),
+                0u,
+                0u,
+                _forward_transparency_rt.fb.width(),
+                _forward_transparency_rt.fb.height(),
+                GL_DEPTH_BUFFER_BIT,
+                GL_NEAREST);
 
-        ::glBlitNamedFramebuffer(
-            _light_pass_rt.fb.native_handle(),
-            _forward_transparency_rt.fb.native_handle(),
-            0u,
-            0u,
-            _light_pass_rt.fb.width(),
-            _light_pass_rt.fb.height(),
-            0u,
-            0u,
-            _forward_transparency_rt.fb.width(),
-            _forward_transparency_rt.fb.height(),
-            GL_COLOR_BUFFER_BIT,
-            GL_NEAREST);
+            ::glBlitNamedFramebuffer(
+                _light_pass_rt.fb.native_handle(),
+                _forward_transparency_rt.fb.native_handle(),
+                0u,
+                0u,
+                _light_pass_rt.fb.width(),
+                _light_pass_rt.fb.height(),
+                0u,
+                0u,
+                _forward_transparency_rt.fb.width(),
+                _forward_transparency_rt.fb.height(),
+                GL_COLOR_BUFFER_BIT,
+                GL_NEAREST);
+        }
 
         ::glDepthMask(GL_FALSE);
         ::glEnable(GL_BLEND);
@@ -702,29 +758,34 @@ namespace ufps
         ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 3, _light_buffer.native_handle(), _light_buffer.frame_offset_bytes(), _light_buffer.size());
         ::glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, index_buffer_handle);
 
-        const auto command_count = _forward_transparency_command_buffer.build(scene, EntityFilterMode::TRANSPARENT);
-
-        ::glBindBuffer(GL_DRAW_INDIRECT_BUFFER, _forward_transparency_command_buffer.native_handle());
+        // dirty hack to track the command cound if we're not rebuilding it this frame, both static storage for consistency
+        static auto dynamic_command_count = 0u;
+        static auto static_command_count = 0u;
 
         auto object_data = std::vector<ObjectData>{};
 
         auto &&[em, rem] = services<EntityManager, RenderEntityManager>();
 
-        for (auto entity_handle : scene.all_entities())
+        if (type == EntityType::DYNAMIC || scene.check_and_reset_static_dirty())
         {
-            const auto entity = em[entity_handle];
-            if (!entity)
-            {
-                continue;
-            }
+            const auto get_entities = [&]
+            { return type == EntityType::DYNAMIC ? scene.dynamic_entities() : scene.static_entities(); };
 
-            object_data.append_range(
-                entity->render_entities() |
-                std::views::filter([&rem](const auto &e)
-                                   { return rem[e]->opacity() < 1.f; }) |
-                std::views::transform(
-                    [&entity, &rem](auto h)
-                    { 
+            for (auto entity_handle : get_entities())
+            {
+                const auto entity = em[entity_handle];
+                if (!entity)
+                {
+                    continue;
+                }
+
+                object_data.append_range(
+                    entity->render_entities() |
+                    std::views::filter([&rem](const auto &e)
+                                       { return rem[e]->opacity() < 1.f; }) |
+                    std::views::transform(
+                        [&entity, &rem](auto h)
+                        { 
                         auto e = rem[h];
                         return ObjectData{
                           .model = entity->transform(),
@@ -739,24 +800,51 @@ namespace ufps
                           .normal_compressed = e->normal_compressed() ? 1u : 0u,
                           .pad{},
                       }; }));
+            }
         }
 
-        resize_gpu_buffer(object_data, _transparent_object_data_buffer);
+        if (type == EntityType::DYNAMIC)
+        {
+            resize_gpu_buffer(object_data, _dynamic_transparent_object_data_buffer);
 
-        _transparent_object_data_buffer.write(std::as_bytes(std::span{object_data.data(), object_data.size()}), 0zu);
-        ::glBindBufferRange(
-            GL_SHADER_STORAGE_BUFFER,
-            2,
-            _transparent_object_data_buffer.native_handle(),
-            _transparent_object_data_buffer.frame_offset_bytes(),
-            _transparent_object_data_buffer.size());
+            _dynamic_transparent_object_data_buffer.write(std::as_bytes(std::span{object_data.data(), object_data.size()}), 0zu);
+            dynamic_command_count = _dynamic_forward_transparency_command_buffer.build(scene, type, EntityFilterMode::TRANSPARENT);
 
-        ::glMultiDrawElementsIndirect(
-            GL_TRIANGLES,
-            GL_UNSIGNED_INT,
-            reinterpret_cast<const void *>(_forward_transparency_command_buffer.offset_bytes()),
-            command_count,
-            0);
+            ::glBindBufferRange(
+                GL_SHADER_STORAGE_BUFFER,
+                2,
+                _dynamic_transparent_object_data_buffer.native_handle(),
+                _dynamic_transparent_object_data_buffer.frame_offset_bytes(),
+                _dynamic_transparent_object_data_buffer.size());
+
+            ::glMultiDrawElementsIndirect(
+                GL_TRIANGLES,
+                GL_UNSIGNED_INT,
+                reinterpret_cast<const void *>(_dynamic_forward_transparency_command_buffer.offset_bytes()),
+                dynamic_command_count,
+                0);
+        }
+        else
+        {
+            resize_gpu_buffer(object_data, _static_transparent_object_data_buffer);
+
+            _static_transparent_object_data_buffer.write(std::as_bytes(std::span{object_data.data(), object_data.size()}), 0zu);
+            static_command_count = _static_forward_transparency_command_buffer.build(scene, type, EntityFilterMode::TRANSPARENT);
+
+            ::glBindBufferRange(
+                GL_SHADER_STORAGE_BUFFER,
+                2,
+                _static_transparent_object_data_buffer.native_handle(),
+                0,
+                _static_transparent_object_data_buffer.size());
+
+            ::glMultiDrawElementsIndirect(
+                GL_TRIANGLES,
+                GL_UNSIGNED_INT,
+                reinterpret_cast<const void *>(_static_forward_transparency_command_buffer.offset_bytes()),
+                static_command_count,
+                0);
+        }
 
         ::glDisable(GL_BLEND);
         ::glDepthMask(GL_TRUE);
