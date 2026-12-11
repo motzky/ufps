@@ -123,7 +123,7 @@ namespace
 
     auto create_sprite() -> ufps::Entity
     {
-        return {"post_process_sprite", ufps::service<ufps::RenderEntityManager>()["sprite"], {}};
+        return {"post_process_sprite", ufps::EntityType::STATIC, ufps::service<ufps::RenderEntityManager>()["sprite"], {}};
     }
 
     auto create_ssao_noise_texture(const ufps::Sampler &sampler) -> std::uint64_t

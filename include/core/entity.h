@@ -21,6 +21,12 @@ namespace ufps
     class Entity;
     using EntityHandle = SparseSet<Entity>::handle_type;
 
+    enum class EntityType
+    {
+        STATIC,
+        DYNAMIC,
+    };
+
     class Entity
     {
 
@@ -28,6 +34,7 @@ namespace ufps
         struct Description
         {
             std::string name;
+            EntityType type;
             float emissive_strength;
             Transform transform;
             AABB aabb;
@@ -39,9 +46,11 @@ namespace ufps
             bool can_intersect_ray;
         };
 
-        Entity(std::string name, std::span<const RenderEntityHandle> render_entities, Transform transform);
+        Entity(std::string name, EntityType type, std::span<const RenderEntityHandle> render_entities, Transform transform);
 
         auto name() const -> std::string_view;
+
+        auto type() const -> EntityType;
 
         auto set_name(std::string name) -> void;
 
@@ -92,6 +101,7 @@ namespace ufps
         auto set_parent_transform(const Transform &transform) -> void;
 
         std::string _name;
+        EntityType _type;
         std::vector<RenderEntityHandle> _render_entities;
         std::vector<RigidBodyHandle> _rigid_bodies;
         std::vector<RigidBodyHandle> _ray_intersect_rigid_bodies;

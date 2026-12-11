@@ -11,8 +11,9 @@
 
 namespace ufps
 {
-    Entity::Entity(std::string name, std::span<const RenderEntityHandle> render_entities, Transform transform)
+    Entity::Entity(std::string name, EntityType type, std::span<const RenderEntityHandle> render_entities, Transform transform)
         : _name{std::move(name)},
+          _type{type},
           _render_entities{std::ranges::cbegin(render_entities), std::ranges::cend(render_entities)},
           _rigid_bodies{},
           _ray_intersect_rigid_bodies{},
@@ -28,6 +29,11 @@ namespace ufps
     auto Entity::name() const -> std::string_view
     {
         return _name;
+    }
+
+    auto Entity::type() const -> EntityType
+    {
+        return _type;
     }
 
     auto Entity::set_name(std::string name) -> void
@@ -146,6 +152,7 @@ namespace ufps
 
         return {
             .name = _name,
+            .type = _type,
             .emissive_strength = _emissive_strength,
             .transform = _local_transform,
             .aabb = _aabb,

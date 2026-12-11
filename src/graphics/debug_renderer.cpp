@@ -489,7 +489,7 @@ namespace ufps
             if (::ImGui::Button("Add Entity"))
             {
                 static auto counter = std::ranges::size(scene.entities());
-                const auto handle = em.insert({std::format("entity_{}", counter++), {}, {}});
+                const auto handle = em.insert({std::format("entity_{}", counter++), EntityType::STATIC, {}, {}});
                 scene.add(handle);
                 _selected = handle;
             }
@@ -825,7 +825,7 @@ namespace ufps
                     if (::ImGui::Button("Add Child Entity"))
                     {
                         static auto counter = 0zu;
-                        const auto handle = em.insert({std::format("{}_child_{}", entity->name(), counter++), {}, {}});
+                        const auto handle = em.insert({std::format("{}_child_{}", entity->name(), counter++), EntityType::STATIC, {}, {}});
 
                         entity->add_child(handle);
                         scene.add(handle);
@@ -892,7 +892,7 @@ namespace ufps
                             static int counter = 0;
 
                             const auto name = std::format("{}_copy_{}", child->name(), counter++);
-                            const auto handle = em.insert({name, child->render_entities(), child->transform()});
+                            const auto handle = em.insert({name, EntityType::STATIC, child->render_entities(), child->transform()});
                             scene.add(handle);
                             entity->add_child(handle);
                             _selected = handle;
