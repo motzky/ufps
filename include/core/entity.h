@@ -49,7 +49,7 @@ namespace ufps
 
         auto add_render_entities(std::span<const RenderEntityHandle> render_entities) -> void;
 
-        auto remove_render_entity(RenderEntityHandle handle) -> void //
+        auto remove(RenderEntityHandle handle) -> void //
             pre(std::ranges::contains(_render_entities, handle));
 
         auto transform() const -> const Transform &;

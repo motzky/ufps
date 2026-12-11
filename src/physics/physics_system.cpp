@@ -252,9 +252,9 @@ namespace ufps
         return handle;
     }
 
-    auto PhysicsSystem::duplicate_rigid_body(RigidBodyHandle handle) -> RigidBodyHandle
+    auto PhysicsSystem::duplicate(RigidBodyHandle handle) -> RigidBodyHandle
     {
-        const auto &rb = rigid_body(handle);
+        const auto &rb = (*this)[handle];
         contract_assert(rb);
 
         const auto handle_pair = std::bit_cast<HandlePair>(rb->user_data());
@@ -265,7 +265,7 @@ namespace ufps
 
     auto PhysicsSystem::remove(RigidBodyHandle handle) -> void
     {
-        const auto &rb = rigid_body(handle);
+        const auto &rb = (*this)[handle];
         contract_assert(rb);
 
         _physics_system.GetBodyInterface().RemoveBody(rb->native_handle());
@@ -273,7 +273,7 @@ namespace ufps
         _rigid_bodies.remove(handle);
     }
 
-    auto PhysicsSystem::remove_rigid_bodies(std::span<RigidBodyHandle> handles) -> void
+    auto PhysicsSystem::remove(std::span<RigidBodyHandle> handles) -> void
     {
         for (const auto handle : handles)
         {

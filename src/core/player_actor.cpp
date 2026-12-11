@@ -126,7 +126,7 @@ namespace ufps
         constexpr auto pitch_eps = 0.0001f;
         _pitch = std::clamp(_pitch, (-std::numbers::pi_v<float> / 2.f) + pitch_eps, (std::numbers::pi_v<float> / 2.f) - pitch_eps);
 
-        auto character_controller = ps.virtual_character_controller(_character_controller_handle);
+        auto character_controller = ps[_character_controller_handle];
         contract_assert(character_controller);
         character_controller->set_walk_direction(walk_direction(_input_map, *camera));
 

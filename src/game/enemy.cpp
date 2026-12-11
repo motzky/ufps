@@ -24,7 +24,7 @@ namespace ufps
           _hit_cooldown{}
     {
         const auto &[ps] = services<PhysicsSystem>();
-        const auto controller = ps.virtual_character_controller(_character_controller_handle);
+        const auto controller = ps[_character_controller_handle];
         ensure(controller, "missing character controller");
 
         controller->set_position(transform().position);
@@ -44,7 +44,7 @@ namespace ufps
     auto Enemy::update(Duration delta) -> void
     {
         const auto &[ps] = services<PhysicsSystem>();
-        auto controller = ps.virtual_character_controller(_character_controller_handle);
+        auto controller = ps[_character_controller_handle];
         contract_assert(controller);
 
         auto transform = this->transform();

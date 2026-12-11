@@ -48,18 +48,15 @@ namespace ufps
 
         auto create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle;
         auto remove(RigidBodyHandle handle) -> void;
-
-        auto remove_rigid_bodies(std::span<RigidBodyHandle> handles) -> void;
-
-        auto duplicate_rigid_body(RigidBodyHandle handle) -> RigidBodyHandle;
+        auto remove(std::span<RigidBodyHandle> handles) -> void;
 
         auto create_virtual_character_controller() -> VirtualCharacterControllerHandle;
-
         auto remove(VirtualCharacterControllerHandle handle) -> void;
+        auto duplicate(RigidBodyHandle handle) -> RigidBodyHandle;
 
-        constexpr auto rigid_body(this auto &&self, RigidBodyHandle handle);
+        auto operator[](this auto &&self, RigidBodyHandle);
 
-        constexpr auto virtual_character_controller(this auto &&self, VirtualCharacterControllerHandle handle);
+        auto operator[](this auto &&self, VirtualCharacterControllerHandle);
 
         auto update() -> void;
 
@@ -84,11 +81,11 @@ namespace ufps
         std::unordered_map<MeshView, ::JPH::Ref<::JPH::Shape>> _mesh_shape_cache;
     };
 
-    constexpr auto PhysicsSystem::rigid_body(this auto &&self, RigidBodyHandle handle)
+    auto PhysicsSystem::operator[](this auto &&self, RigidBodyHandle handle)
     {
         return self._rigid_bodies[handle];
     }
-    constexpr auto PhysicsSystem::virtual_character_controller(this auto &&self, VirtualCharacterControllerHandle handle)
+    auto PhysicsSystem::operator[](this auto &&self, VirtualCharacterControllerHandle handle)
     {
         return self._character_controllers[handle];
     }

@@ -646,7 +646,7 @@ namespace ufps
             {
                 if (intersection->distance < max_distance)
                 {
-                    const auto rb = ps.rigid_body(intersection->body);
+                    const auto rb = ps[intersection->body];
                     const auto hit_enemy = rb && rb->object_layer() == ObjectLayer::ENEMIES;
 
                     if (!hit_enemy)
@@ -678,7 +678,7 @@ namespace ufps
             {
                 fire_cone_color = Color::yellow();
 
-                const auto rb = ps.rigid_body(gun_ray_intersection->body);
+                const auto rb = ps[gun_ray_intersection->body];
                 if (rb && rb->object_layer() == ObjectLayer::ENEMIES)
                 {
                     fire_cone_color = Color::red();

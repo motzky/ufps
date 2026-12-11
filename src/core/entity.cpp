@@ -46,7 +46,7 @@ namespace ufps
         _aabb = create_aabb(_render_entities);
     }
 
-    auto Entity::remove_render_entity(RenderEntityHandle handle) -> void
+    auto Entity::remove(RenderEntityHandle handle) -> void
     {
         std::erase(_render_entities, handle);
     }
@@ -84,7 +84,7 @@ namespace ufps
     auto Entity::add_rigid_body(RigidBodyHandle handle) -> void
     {
         _rigid_bodies.push_back(handle);
-        auto body = service<PhysicsSystem>().rigid_body(handle);
+        auto body = service<PhysicsSystem>()[handle];
         if (body)
         {
             body->set_parent_transform(_transform);
@@ -151,7 +151,7 @@ namespace ufps
             .aabb = _aabb,
             .rigid_bodies = _rigid_bodies |
                             std::views::transform([&](auto e)
-                                                  { return ps.rigid_body(e); }) |
+                                                  { return ps[e]; }) |
                             std::views::filter([](const auto &e)
                                                { return !!e; }) |
                             std::views::transform([](const auto &e)
@@ -188,12 +188,12 @@ namespace ufps
 
         _rigid_bodies = _rigid_bodies |
                         std::views::filter([&ps](auto e)
-                                           { return !!ps.rigid_body(e); }) |
+                                           { return !!ps[e]; }) |
                         std::ranges::to<std::vector>();
 
         for (const auto handle : _rigid_bodies)
         {
-            ps.rigid_body(handle)->set_parent_transform(_transform);
+            ps[handle]->set_parent_transform(_transform);
         }
 
         if (_camera)
@@ -229,7 +229,7 @@ namespace ufps
 
         for (auto rb_handle : std::views::concat(_rigid_bodies, _ray_intersect_rigid_bodies))
         {
-            if (const auto &rb = ps.rigid_body(rb_handle); rb)
+            if (const auto &rb = ps[rb_handle]; rb)
             {
                 rb->set_parent_transform(_transform);
             }
