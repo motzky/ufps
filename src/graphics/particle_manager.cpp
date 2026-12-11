@@ -29,14 +29,4 @@ namespace ufps
             _next = std::ranges::begin(_particles);
         }
     }
-
-    auto ParticleManager::particles() const -> std::span<const Particle>
-    {
-        return _particles;
-    }
-
-    auto ParticleManager::particles() -> std::span<Particle>
-    {
-        return _particles;
-    }
 }
