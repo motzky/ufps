@@ -7,6 +7,9 @@
 #include "utils/auto_release.h"
 #include "utils/data_buffer.h"
 #include "utils/ensure.h"
+#include "utils/time_logger.h"
+
+using namespace std::literals;
 
 namespace ufps
 {
@@ -49,6 +52,7 @@ namespace ufps
                 const auto file = File{path};
                 auto str_view = file.as_string();
 
+                const auto time_logger = ufps::TimeLogger{std::format("loading: {}", path), 1s};
                 return {str_view.data(), str_view.length()};
             }
         }
@@ -68,6 +72,7 @@ namespace ufps
 
                 auto span = file.as_bytes();
 
+                const auto time_logger = ufps::TimeLogger{std::format("loading: {}", path), 1s};
                 return {span.data(), span.data() + span.size_bytes()};
             }
         }
