@@ -6,4 +6,5 @@ target_sources(ufpslib PUBLIC
     game.cpp
     gun.cpp
     player_actor.cpp
+    scene.cpp
 )
