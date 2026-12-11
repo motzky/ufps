@@ -8,6 +8,7 @@
 #include <ranges>
 #include <span>
 
+#include "math/cone.h"
 #include "math/matrix3.h"
 #include "math/vector3.h"
 
@@ -62,6 +63,12 @@ namespace ufps
             return Vector3::normalize(rotate_mat * local);
         }
 
+        auto rand_vector3(const Cone &cone) -> Vector3
+        {
+            const auto length = cone.extent.length();
+            return rand_vector3(Vector3::normalize(cone.extent), cone.theta) * length;
+        }
+
     private:
         std::mt19937 _generator;
     };
@@ -95,6 +102,11 @@ namespace ufps
         inline auto rand_vector3(const Vector3 normal, float cone_half_angle) -> Vector3
         {
             return instance().rand_vector3(normal, cone_half_angle);
+        }
+
+        inline auto rand_vector3(const Cone &cone) -> Vector3
+        {
+            return instance().rand_vector3(cone);
         }
     }
 }
