@@ -36,6 +36,7 @@
 #include "events/mouse_wheel_event.h"
 #include "game/enemy.h"
 #include "game/enemy_manager.h"
+#include "game/nav_mesh.h"
 #include "graphics/color.h"
 #include "graphics/command_buffer.h"
 #include "graphics/debug_layer.h"
@@ -688,6 +689,10 @@ namespace ufps
         dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
         dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
 
+        static auto test_nav_mesh = NavMesh{};
+        dl.push_nav_mesh(test_nav_mesh, DebugLayerType::DEFAULT);
+        dl.push_nav_mesh(test_nav_mesh, DebugLayerType::DEBUG);
+
         if (!_show_debug_ui)
         {
             _enemy_manager.update(_delta);
@@ -698,10 +703,15 @@ namespace ufps
             {
                 _enemy_manager.despawn(enemy_handle, *_scene);
 
-                for (auto i = 0; i < 5; ++i)
+                for (auto i = 0; i < 1; ++i)
                 {
-                    const auto enemy_transform = Transform{
+                    auto enemy_transform = Transform{
                         {random::rand_real(-30.f, 30.f), 2.f, random::rand_real(-30.f, 30.f)}, {.5f, 2.f, .5f}, {}};
+
+                    while (Vector3::distance(enemy_transform.position, _player_actor->transform().position) < 5.f)
+                    {
+                        enemy_transform.position = {random::rand_real(-30.f, 30.f), 2.f, random::rand_real(-30.f, 30.f)};
+                    }
 
                     _enemy_manager.spawn(enemy_transform, 100.f, _player_actor.get(), *_scene, _window);
                 }
