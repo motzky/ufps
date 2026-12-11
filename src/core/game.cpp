@@ -33,6 +33,7 @@
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "events/input_map.h"
+#include "events/mouse_wheel_event.h"
 #include "game/enemy.h"
 #include "game/enemy_manager.h"
 #include "graphics/color.h"
@@ -358,12 +359,12 @@ namespace
 namespace ufps
 {
     Game::Game()
-        : _window{ufps::Window{1920u, 1080u, 0u, 0u}},
+        : _window{Window{1920u, 1080u, 0u, 0u}},
           _input_map{},
-          _default_sampler{ufps::FilterType::LINEAR,
-                           ufps::FilterType::LINEAR,
-                           ufps::WrapMode::REPEAT,
-                           ufps::WrapMode::REPEAT,
+          _default_sampler{FilterType::LINEAR,
+                           FilterType::LINEAR,
+                           WrapMode::REPEAT,
+                           WrapMode::REPEAT,
                            "sampler"},
           _delta{},
           _start_time{},
@@ -524,54 +525,54 @@ namespace ufps
                 {
                     using T = std::decay_t<decltype(arg)>;
 
-                    if constexpr (std::same_as<T, ufps::StopEvent>)
+                    if constexpr (std::same_as<T, StopEvent>)
                     {
-                        ufps::log::info("stopping");
+                        log::info("stopping");
                         running = false;
                     }
-                    if constexpr (std::same_as<T, ufps::KeyEvent>)
+                    if constexpr (std::same_as<T, KeyEvent>)
                     {
 
-                        if (_input_map[ufps::Key::ESC])
+                        if (_input_map[Key::ESC])
                         {
                             if (_show_debug_ui)
                             {
-                                ufps::log::info("hiding Debug UI");
+                                log::info("hiding Debug UI");
                                 _show_debug_ui = false;
                                 _renderer->set_enabled(_show_debug_ui);
-                                _window.set_cursor_mode(ufps::CursorMode::LOCKED);
+                                _window.set_cursor_mode(CursorMode::LOCKED);
                             }
                             else
                             {
-                                ufps::log::info("stopping");
+                                log::info("stopping");
                                 running = false;
                             }
                         }
-                        // else if (arg.key() == ufps::Key::F1 && arg.state() == ufps::KeyState::UP)
-                        else if (_input_map[ufps::Key::F1])
+                        // else if (arg.key() == Key::F1 && arg.state() == KeyState::UP)
+                        else if (_input_map[Key::F1])
                         {
                             if (!_show_debug_ui)
                             {
-                                ufps::log::info("showing Debug UI");
+                                log::info("showing Debug UI");
                             }
                             else
                             {
-                                ufps::log::info("hiding Debug UI");
+                                log::info("hiding Debug UI");
                             }
                             _show_debug_ui = !_show_debug_ui;
                             _renderer->set_enabled(_show_debug_ui);
                             // the debug UI needs a visible, free cursor; first-person view uses the locked one
-                            _window.set_cursor_mode(_show_debug_ui ? ufps::CursorMode::NORMAL : ufps::CursorMode::LOCKED);
-                            _current_actor = _show_debug_ui ? static_cast<ufps::Actor *>(_flycam_actor.get()) : _player_actor.get();
-                            ufps::service<ufps::CameraHandle>() = _current_actor->camera();
+                            _window.set_cursor_mode(_show_debug_ui ? CursorMode::NORMAL : CursorMode::LOCKED);
+                            _current_actor = _show_debug_ui ? static_cast<Actor *>(_flycam_actor.get()) : _player_actor.get();
+                            service<CameraHandle>() = _current_actor->camera();
                         }
 
                         _input_map.set(arg);
                         _renderer->add_key_event(arg);
                     }
-                    else if constexpr (std::same_as<T, ufps::MouseEvent>)
+                    else if constexpr (std::same_as<T, MouseEvent>)
                     {
-                        if (!_show_debug_ui || _input_map[ufps::Key::LSHIFT])
+                        if (!_show_debug_ui || _input_map[Key::LSHIFT])
                         {
                             // both cursor modes deliver pixel-based deltas, so one sensitivity works for both
                             static constexpr auto sensitivity = float{0.002f};
@@ -579,7 +580,7 @@ namespace ufps
                             _input_map.delta_y += arg.delta_y() * sensitivity;
                         }
                     }
-                    else if constexpr (std::same_as<T, ufps::MouseButtonEvent>)
+                    else if constexpr (std::same_as<T, MouseButtonEvent>)
                     {
                         if (_show_debug_ui)
                         {
@@ -589,6 +590,10 @@ namespace ufps
                         {
                             _input_map.mouse_event = arg;
                         }
+                    }
+                    else if constexpr (std::same_as<T, MouseWheelEvent>)
+                    {
+                        _renderer->add_mouse_wheel_event(arg);
                     }
                 },
                 *event);
@@ -735,8 +740,8 @@ namespace ufps
         // const auto end_frame_allocated_bytes = g_metrics.total_allocated_bytes.load(std::memory_order_relaxed);
         // g_metrics.frame_allocated_bytes.store(end_frame_allocated_bytes - allocation_tracker_, std::memory_order_relaxed);
 
-        _delta = std::chrono::duration_cast<ufps::Duration>(ufps::Clock::now() - _start_time);
-        _start_time = ufps::Clock::now();
+        _delta = std::chrono::duration_cast<Duration>(Clock::now() - _start_time);
+        _start_time = Clock::now();
 
         return true;
     }

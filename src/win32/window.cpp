@@ -115,6 +115,11 @@ namespace
                 ufps::MouseButtonState::DOWN});
             break;
         }
+        case WM_MOUSEWHEEL:
+        {
+            g_event_queue.emplace(ufps::MouseWheelEvent{
+                static_cast<float>(GET_WHEEL_DELTA_WPARAM(wParam)) / WHEEL_DELTA});
+        }
         }
 
         return ::DefWindowProc(hWnd, Msg, wParam, lParam);

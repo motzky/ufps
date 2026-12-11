@@ -345,6 +345,12 @@ namespace ufps
         }
     }
 
+    auto DebugRenderer::add_mouse_wheel_event(const MouseWheelEvent &evt) -> void
+    {
+        auto &io = ::ImGui::GetIO();
+        io.AddMouseWheelEvent(0.f, evt.delta_z());
+    }
+
     auto DebugRenderer::add_key_event(const KeyEvent &evt) -> void
     {
         auto &io = ::ImGui::GetIO();

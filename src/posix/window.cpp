@@ -203,6 +203,16 @@ namespace
         }
     }
 
+    auto mouse_wheel_callback(GLFWwindow *, double, double ypos) -> void
+    {
+        if (!g_process_mouse_events)
+        {
+            return;
+        }
+
+        g_event_queue.emplace(ufps::MouseWheelEvent{static_cast<float>(ypos)});
+    }
+
     auto mouse_cursor_entered_left_callback(GLFWwindow *, int entered) -> void
     {
         // while locked the cursor is confined to the window so events are always relevant;
@@ -305,11 +315,10 @@ namespace ufps
         ::glfwSetCursorEnterCallback(_windowHandle, mouse_cursor_entered_left_callback);
         ::glfwSetCursorPosCallback(_windowHandle, mouse_callback);
         ::glfwSetMouseButtonCallback(_windowHandle, mouse_button_callback);
+        ::glfwSetScrollCallback(_windowHandle, mouse_wheel_callback);
 
         // the game is a first-person view, so the cursor starts hidden and confined to the window
         set_cursor_mode(CursorMode::LOCKED);
-        // TODO
-        // ::glfwSetScrollCallback(_windowHandle, scroll_callback);
 
         ::glfwMakeContextCurrent(_windowHandle);
 
