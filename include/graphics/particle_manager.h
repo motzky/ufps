@@ -1,9 +1,10 @@
 #pragma once
 
+#include <cstdint>
 #include <span>
 #include <vector>
 
-#include "math/vector3.h"
+#include "math/cone.h"
 
 namespace ufps
 {
@@ -20,7 +21,7 @@ namespace ufps
     public:
         ParticleManager();
 
-        auto spawn_sparks(const Vector3 &position, const Vector3 &velocity) -> void;
+        auto spawn_sparks(const Cone &cone, std::uint32_t count) -> void;
 
         template <class Self>
         auto particles(this Self &&self)

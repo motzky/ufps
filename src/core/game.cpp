@@ -665,18 +665,9 @@ namespace ufps
                         }
                     }
 
-                    pm.spawn_sparks(intersection->position, intersection->normal * 2.f);
-                    for (auto i = 0; i < 10; ++i)
-                    {
-                        pm.spawn_sparks(
-                            intersection->position,
-                            intersection->normal +
-                                Vector3{
-                                    random::rand_real(-.5f, .5f),
-                                    random::rand_real(-.5f, .5f),
-                                    random::rand_real(-.5f, .5f)} *
-                                    2.f);
-                    }
+                    pm.spawn_sparks(
+                        {.origin = intersection->position, .extent = intersection->normal * 2.f, .theta = .5f},
+                        10u);
                 }
             }
         }
