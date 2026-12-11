@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <inplace_vector>
+#include <memory>
 #include <ranges>
 
 #include "concurrency/concurrent_queue.h"
@@ -22,12 +23,10 @@ namespace ufps
             using enum DebugLayerType;
 
         case DEFAULT:
-            _default_lines_queue.push({start, color});
-            _default_lines_queue.push({end, color});
+            _default_lines_queue.push(LineData{start, color}, LineData{end, color});
             break;
         case DEBUG:
-            _debug_lines_queue.push({start, color});
-            _debug_lines_queue.push({end, color});
+            _debug_lines_queue.push(LineData{start, color}, LineData{end, color});
             break;
         }
     }
@@ -50,21 +49,21 @@ namespace ufps
     auto DebugLayer::push_aabb(const AABB &aabb, const Transform &transform, const Color &color, DebugLayerType type) -> void
     {
         const auto mat = Matrix4{transform};
+        auto *q = type == DebugLayerType::DEBUG ? std::addressof(_debug_lines_queue) : std::addressof(_default_lines_queue);
 
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, color, type); //
-
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color, type); //
-
-        push_line(transform * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, mat * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color, type);
-        push_line(transform * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color, type);
+        q->push(
+            LineData{mat * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, color}, LineData{mat * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, color}, LineData{mat * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, color}, LineData{mat * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, color}, LineData{mat * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, color}, //
+            LineData{mat * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, color}, LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, color}, LineData{mat * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.min.x, aabb.max.y, aabb.min.z, 1.f}, color}, LineData{mat * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.max.x, aabb.max.y, aabb.min.z, 1.f}, color}, LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color}, //
+            LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color}, LineData{mat * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.min.x, aabb.min.y, aabb.max.z, 1.f}, color}, LineData{mat * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.min.x, aabb.min.y, aabb.min.z, 1.f}, color}, LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color},
+            LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color}, LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color});
     }
 
     auto DebugLayer::push_frustrum(const Camera &camera, const Color &color, DebugLayerType type) -> void
@@ -149,14 +148,27 @@ namespace ufps
 
         const auto nodes = nav_mesh.nodes();
 
+        auto edge_lines = std::vector<LineData>{};
+        edge_lines.reserve(std::ranges::size(nodes) * 16u);
+
         for (const auto &[index, node] : std::views::enumerate(nodes))
         {
             push_aabb(node.box, {node.position, {1.f}, {}}, Color::blue(), type);
 
             for (const auto edge : nav_mesh.edges(index))
             {
-                push_line(node.position + line_offset, nodes[edge].position + line_offset, Color::dark_pink(), type);
+                edge_lines.emplace_back(node.position + line_offset, Color::dark_pink());
+                edge_lines.emplace_back(nodes[edge].position + line_offset, Color::dark_pink());
             }
+        }
+
+        if (type == DebugLayerType::DEBUG)
+        {
+            _debug_lines_queue.push_range(edge_lines);
+        }
+        else
+        {
+            _default_lines_queue.push_range(edge_lines);
         }
     }
 

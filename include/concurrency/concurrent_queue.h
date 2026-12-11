@@ -59,6 +59,21 @@ namespace ufps
             _q.push(std::forward<T>(obj));
         }
 
+        auto push(auto &&...objs) -> void
+        {
+            const auto lock = std::scoped_lock{_lock};
+            _size += sizeof...(objs);
+            (_q.push(std::forward<T>(objs)), ...);
+        }
+
+        auto push_range(std::span<T> objs)
+        {
+            const auto lock = std::scoped_lock{_lock};
+            _size += std::ranges::size(objs);
+
+            _q.push_range(objs);
+        }
+
         auto empty() const -> bool
         {
             return _size == 0u;
