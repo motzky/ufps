@@ -67,13 +67,16 @@ namespace ufps
         auto velocity_y_adj = 0.f;
         if (std::exchange(_do_jump, false))
         {
-            velocity_y_adj = 10.f;
+            velocity_y_adj = 5.f;
         }
 
         const auto current_linear_velocity = _character->GetLinearVelocity();
 
         new_velocity.y = current_linear_velocity.GetY() + velocity_y_adj;
-        new_velocity += gravity * jolt_delta;
+        if (in_air())
+        {
+            new_velocity += gravity * jolt_delta;
+        }
 
         _character->SetLinearVelocity(to_jolt(new_velocity));
 
@@ -94,7 +97,16 @@ namespace ufps
 
     auto VirtualCharacterController::jump() -> void
     {
-        _do_jump = _character->GetGroundState() == ::JPH::CharacterVirtual::EGroundState::OnGround;
+        _do_jump = on_ground();
+    }
+
+    auto VirtualCharacterController::on_ground() const -> bool
+    {
+        return _character->GetGroundState() == ::JPH::CharacterVirtual::EGroundState::OnGround;
+    }
+    auto VirtualCharacterController::in_air() const -> bool
+    {
+        return _character->GetGroundState() == ::JPH::CharacterVirtual::EGroundState::InAir;
     }
 
     auto VirtualCharacterController::debug_draw(PhysicsDebugRenderer &renderer) -> void
