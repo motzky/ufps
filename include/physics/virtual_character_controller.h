@@ -30,6 +30,9 @@ namespace ufps
         auto on_ground() const -> bool;
         auto in_air() const -> bool;
 
+        auto jump_strength() const -> float;
+        auto set_jump_strength(float jump_strength) -> void;
+
         auto debug_draw(PhysicsDebugRenderer &renderer) -> void;
 
         auto position() const -> Vector3;
@@ -53,6 +56,7 @@ namespace ufps
         CharacterControllerCollisionObjectLayerFilter _object_layer_filter;
         Vector3 _walk_direction;
         bool _do_jump;
+        float _jump_strength;
     };
 
     inline auto swap(VirtualCharacterController &a, VirtualCharacterController &b) noexcept -> void

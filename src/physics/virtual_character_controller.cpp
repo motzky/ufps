@@ -8,6 +8,11 @@
 #include "physics/jolt.h"
 #include "physics/physics_layers.h"
 
+namespace
+{
+    constexpr auto default_jump_strength = 5.f;
+}
+
 namespace ufps
 {
     VirtualCharacterController::VirtualCharacterController(::JPH::PhysicsSystem *ps)
@@ -17,7 +22,8 @@ namespace ufps
           _character{},
           _object_layer_filter{},
           _walk_direction{},
-          _do_jump{}
+          _do_jump{false},
+          _jump_strength{default_jump_strength}
     {
         _shape = ::JPH::RotatedTranslatedShapeSettings(
                      ::JPH::Vec3(0.f, .5f * 1.35f + 0.3f, 0.f),
@@ -50,7 +56,8 @@ namespace ufps
           _character{std::move(other._character)},
           _object_layer_filter{},
           _walk_direction{std::move(other._walk_direction)},
-          _do_jump{other._do_jump}
+          _do_jump{other._do_jump},
+          _jump_strength{other.jump_strength()}
     {
         _character->SetListener(this);
     }
@@ -68,7 +75,7 @@ namespace ufps
         auto velocity_y_adj = 0.f;
         if (std::exchange(_do_jump, false))
         {
-            velocity_y_adj = 5.f;
+            velocity_y_adj = _jump_strength;
         }
 
         const auto current_linear_velocity = _character->GetLinearVelocity();
@@ -110,6 +117,16 @@ namespace ufps
         return _character->GetGroundState() == ::JPH::CharacterVirtual::EGroundState::InAir;
     }
 
+    auto VirtualCharacterController::jump_strength() const -> float
+    {
+        return _jump_strength;
+    }
+
+    auto VirtualCharacterController::set_jump_strength(float jump_strength) -> void
+    {
+        _jump_strength = jump_strength;
+    }
+
     auto VirtualCharacterController::debug_draw(PhysicsDebugRenderer &renderer) -> void
     {
         _character->GetShape()->Draw(
@@ -143,6 +160,7 @@ namespace ufps
         std::ranges::swap(_inner_shape, other._inner_shape);
         std::ranges::swap(_character, other._character);
         std::ranges::swap(_walk_direction, other._walk_direction);
+        std::ranges::swap(_jump_strength, other._jump_strength);
     }
 
     auto VirtualCharacterController::OnContactAdded(
