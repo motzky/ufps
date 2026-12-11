@@ -1,7 +1,5 @@
 #pragma once
 
-#include <chrono>
-
 #include "core/clock.h"
 #include "core/sparse_set.h"
 #include "math/quaternion.h"
@@ -23,7 +21,7 @@ namespace ufps
         VirtualCharacterController(VirtualCharacterController &&) noexcept;
         auto operator=(VirtualCharacterController &&) -> VirtualCharacterController & = delete;
 
-        auto update(std::chrono::milliseconds delta, const Vector3 &gravity) -> void;
+        auto update(Duration delta, const Vector3 &gravity) -> void;
 
         auto set_walk_direction(const Vector3 &walk_direction) -> void;
 

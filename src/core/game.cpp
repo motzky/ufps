@@ -611,7 +611,7 @@ namespace ufps
         _current_actor->update(_delta);
         if (!_show_debug_ui)
         {
-            ps.update();
+            ps.update(_delta);
         }
         else
         {

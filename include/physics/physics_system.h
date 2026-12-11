@@ -58,7 +58,7 @@ namespace ufps
 
         auto operator[](this auto &&self, VirtualCharacterControllerHandle);
 
-        auto update() -> void;
+        auto update(Duration delta) -> void;
 
         auto draw_debug(const Vector3 &position) -> void;
 

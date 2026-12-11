@@ -121,7 +121,7 @@ namespace ufps
             _object_vs_broadphase_layer_filter,
             _object_layer_pair_filter);
 
-        _physics_system.SetGravity({0.f, -4.5f, 0.f});
+        _physics_system.SetGravity({0.f, -9.81f, 0.f});
         _physics_system.SetContactListener(this);
     }
 
@@ -291,14 +291,26 @@ namespace ufps
         _character_controllers.remove(handle);
     }
 
-    auto PhysicsSystem::update() -> void
+    auto PhysicsSystem::update(Duration delta) -> void
     {
-        for (auto &controller : _character_controllers.data())
-        {
-            controller.update(16ms, to_native(_physics_system.GetGravity()));
-        }
+        static auto last_update = Duration{};
 
-        _physics_system.Update(1.f / 30.f, 1, &_temp_allocator, &_job_system);
+        last_update += delta;
+
+        if (last_update > 33ms)
+        {
+            const auto tick = 33ms;
+            const auto jolt_tick = std::chrono::duration_cast<std::chrono::duration<float>>(33ms).count();
+
+            for (auto &controller : _character_controllers.data())
+            {
+                controller.update(tick, to_native(_physics_system.GetGravity()));
+            }
+
+            _physics_system.Update(jolt_tick, 1, &_temp_allocator, &_job_system);
+
+            last_update = Duration{};
+        }
     }
 
     auto PhysicsSystem::draw_debug(const Vector3 &position) -> void

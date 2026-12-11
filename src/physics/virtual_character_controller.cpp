@@ -49,18 +49,19 @@ namespace ufps
           _inner_shape{std::move(other._inner_shape)},
           _character{std::move(other._character)},
           _object_layer_filter{},
-          _walk_direction{std::move(other._walk_direction)}
+          _walk_direction{std::move(other._walk_direction)},
+          _do_jump{other._do_jump}
     {
         _character->SetListener(this);
     }
 
-    auto VirtualCharacterController::update(std::chrono::milliseconds delta, const Vector3 &gravity) -> void
+    auto VirtualCharacterController::update(Duration delta, const Vector3 &gravity) -> void
     {
         thread_local auto temp_allocator = ::JPH::TempAllocatorImpl{10zu * 1024zu * 1024zu};
 
-        const auto jolt_delta = 1.f / delta.count();
+        const auto jolt_delta = std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
 
-        constexpr auto speed = 1.2f;
+        constexpr auto speed = 2.f;
 
         auto new_velocity = _walk_direction * speed;
 
