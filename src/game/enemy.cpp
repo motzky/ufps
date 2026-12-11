@@ -63,6 +63,8 @@ namespace ufps
             _hit_cooldown -= delta;
         }
 
+        walk_direction.y = 0.f;
+
         controller->set_walk_direction(walk_direction);
     }
 
