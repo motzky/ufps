@@ -202,7 +202,7 @@ namespace ufps
             dl.push_cube(light_transform, light.color);
         }
 
-        for (const auto entity_handle : scene.entities())
+        for (const auto entity_handle : scene.all_entities())
         {
             const auto entity = em[entity_handle];
             if (!entity || entity->name() == "flycam")
@@ -244,7 +244,7 @@ namespace ufps
         draw_render_targets();
         // draw_metrics();
         draw_inspector(scene);
-        draw_gizmo(camera);
+        draw_gizmo(scene, camera);
         draw_player_info();
 
         static auto first = true;
@@ -287,7 +287,7 @@ namespace ufps
                 }
             }
 
-            for (const auto entity_handle : scene.entities())
+            for (const auto entity_handle : scene.all_entities())
             {
                 const auto entity = em[entity_handle];
                 if (!entity || entity->name() == "flycam")
@@ -488,7 +488,7 @@ namespace ufps
 
             if (::ImGui::Button("Add Entity"))
             {
-                static auto counter = std::ranges::size(scene.entities());
+                static auto counter = std::ranges::size(scene.all_entities());
                 const auto handle = em.insert({std::format("entity_{}", counter++), EntityType::STATIC, {}, {}});
                 scene.add(handle);
                 _selected = handle;
@@ -501,7 +501,7 @@ namespace ufps
             create_debug_control("camera_view", camera.data().view);
 
             ::ImGui::Text("entities");
-            const auto entities = scene.entities() |
+            const auto entities = scene.all_entities() |
                                   std::views::transform(
                                       [&](const auto &e)
                                       {
@@ -911,6 +911,7 @@ namespace ufps
                             if (::ImGui::Selectable(name.c_str(), false))
                             {
                                 entity->add_render_entities(rem[name]);
+                                scene.set_is_static_dirty();
                             }
                         }
 
@@ -1272,7 +1273,7 @@ namespace ufps
         }
     }
 
-    auto DebugRenderer::draw_gizmo(const Camera &camera) -> void
+    auto DebugRenderer::draw_gizmo(Scene &scene, const Camera &camera) -> void
     {
         const auto &[em, ps, lm, cm] = services<EntityManager, PhysicsSystem, LightManager, CameraManager>();
 
@@ -1306,6 +1307,7 @@ namespace ufps
                     const auto local = inverse_parent * world_matrix;
 
                     entity->set_transform(local);
+                    scene.set_is_static_dirty();
                 }
             }
             else if (auto *selected_light = std::get_if<LightHandle>(&_selected))

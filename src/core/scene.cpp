@@ -36,12 +36,14 @@ namespace ufps
 {
     Scene::Scene(const Description &description)
         : _post_processing_options{description.post_processing_options},
-          _entities{},
+          _static_entities{},
+          _dynamic_entities{},
           _gun{},
           _ambient{description.ambient},
           _decals{100zu},
           _next_decal{std::ranges::begin(_decals)},
-          _decals_full{false}
+          _decals_full{false},
+          _is_static_dirty{false}
     {
         auto &&[em, rem, ps, lm, cm] = services<EntityManager, RenderEntityManager, PhysicsSystem, LightManager, CameraManager>();
 
@@ -117,12 +119,28 @@ namespace ufps
 
     auto Scene::add(EntityHandle handle) -> void
     {
-        _entities.push_back(handle);
+        const auto entity = service<EntityManager>()[handle];
+        contract_assert(entity);
+
+        if (entity->type() == EntityType::DYNAMIC)
+        {
+            _dynamic_entities.push_back(handle);
+        }
+        else
+        {
+            _static_entities.push_back(handle);
+            set_is_static_dirty();
+        }
     }
 
-    auto Scene::entities() const -> std::span<const EntityHandle>
+    auto Scene::dynamic_entities() const -> std::span<const EntityHandle>
     {
-        return _entities;
+        return _dynamic_entities;
+    }
+
+    auto Scene::static_entities() const -> std::span<const EntityHandle>
+    {
+        return _static_entities;
     }
 
     auto Scene::gun() const -> EntityHandle
@@ -130,11 +148,30 @@ namespace ufps
         return _gun;
     }
 
+    auto Scene::description() -> Description
+    {
+        const auto &[em, cm] = services<EntityManager, CameraManager>();
+
+        auto entities = std::views::concat(static_entities(), dynamic_entities()) |
+                        std::views::filter([&](auto &e)
+                                           { return !!em[e]; }) |
+                        std::views::transform([&](auto e)
+                                              { return em[e]->description(); }) |
+                        std::ranges::to<std::vector>();
+
+        if (const auto gun = em[_gun]; gun)
+        {
+            entities.push_back(gun->description());
+        }
+
+        return Description{
+            .post_processing_options = _post_processing_options,
+            .ambient = _ambient,
+            .entities = std::move(entities)};
+    }
+
     auto Scene::remove(EntityHandle handle) -> void
     {
-        const auto iter = std::ranges::find(_entities, handle);
-        contract_assert(iter != std::ranges::cend(_entities));
-
         const auto &[ps, cm, em] = services<PhysicsSystem, CameraManager, EntityManager>();
 
         const auto entity = em[handle];
@@ -148,7 +185,15 @@ namespace ufps
             cm.remove(entity->camera());
         }
 
-        _entities.erase(iter);
+        if (entity->type() == EntityType::DYNAMIC)
+        {
+            std::erase(_dynamic_entities, handle);
+        }
+        else
+        {
+            std::erase(_static_entities, handle);
+            set_is_static_dirty();
+        }
     }
 
     auto Scene::decals() const -> std::span<const Decal>
@@ -190,6 +235,16 @@ namespace ufps
                 _next_decal = std::ranges::begin(_decals);
             }
         }
+    }
+
+    auto Scene::check_and_reset_static_dirty() -> bool
+    {
+        return std::exchange(_is_static_dirty, false);
+    }
+
+    auto Scene::set_is_static_dirty() -> void
+    {
+        _is_static_dirty = true;
     }
 
 }

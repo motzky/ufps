@@ -5,6 +5,7 @@
 #include <ios>
 #include <optional>
 #include <ranges>
+#include <span>
 #include <vector>
 
 #include "core/camera_manager.h"
@@ -42,7 +43,9 @@ namespace ufps
 
         auto add(EntityHandle handle) -> void;
 
-        auto entities() const -> std::span<const EntityHandle>;
+        auto all_entities() const;
+        auto dynamic_entities() const -> std::span<const EntityHandle>;
+        auto static_entities() const -> std::span<const EntityHandle>;
 
         auto gun() const -> EntityHandle;
 
@@ -50,7 +53,7 @@ namespace ufps
 
         auto &post_processing_options(this auto &&self);
 
-        auto description(this auto &&self) -> Description;
+        auto description() -> Description;
 
         auto remove(EntityHandle entity) -> void;
 
@@ -58,9 +61,14 @@ namespace ufps
 
         auto add_decal(const Transform &transform, std::string_view decal_texture) -> void;
 
+        auto check_and_reset_static_dirty() -> bool;
+
+        auto set_is_static_dirty() -> void;
+
     private:
         PostProcessingOptions _post_processing_options;
-        std::vector<EntityHandle> _entities;
+        std::vector<EntityHandle> _static_entities;
+        std::vector<EntityHandle> _dynamic_entities;
         EntityHandle _gun;
         Color _ambient;
         ToneMapOptions _tone_map_options;
@@ -74,6 +82,7 @@ namespace ufps
         std::vector<Decal> _decals;
         std::vector<Decal>::iterator _next_decal;
         bool _decals_full;
+        bool _is_static_dirty;
     };
 
     auto &Scene::ambient_light(this auto &&self)
@@ -86,26 +95,9 @@ namespace ufps
         return self._post_processing_options;
     }
 
-    auto Scene::description(this auto &&self) -> Description
+    inline auto Scene::all_entities() const
     {
-        const auto &[em, cm] = services<EntityManager, CameraManager>();
-
-        auto entities = self._entities |
-                        std::views::filter([&](auto &e)
-                                           { return !!em[e]; }) |
-                        std::views::transform([&](auto e)
-                                              { return em[e]->description(); }) |
-                        std::ranges::to<std::vector>();
-
-        if (const auto gun = em[self._gun]; gun)
-        {
-            entities.push_back(gun->description());
-        }
-
-        return Description{
-            .post_processing_options = self._post_processing_options,
-            .ambient = self._ambient,
-            .entities = std::move(entities)};
+        return std::views::concat(static_entities(), dynamic_entities());
     }
 
 }

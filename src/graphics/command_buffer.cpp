@@ -40,7 +40,7 @@ namespace ufps
     {
         auto &&[em, rem] = services<EntityManager, RenderEntityManager>();
 
-        const auto command = scene.entities() |
+        const auto command = scene.all_entities() |
                              std::views::filter([&](auto e)
                                                 { return !!em[e]; }) |
                              std::views::transform(

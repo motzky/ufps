@@ -422,7 +422,7 @@ namespace ufps
 
         auto &&[em, rem] = services<EntityManager, RenderEntityManager>();
 
-        for (auto entity_handle : scene.entities())
+        for (auto entity_handle : scene.all_entities())
         {
             const auto entity = em[entity_handle];
             if (!entity)
@@ -710,7 +710,7 @@ namespace ufps
 
         auto &&[em, rem] = services<EntityManager, RenderEntityManager>();
 
-        for (auto entity_handle : scene.entities())
+        for (auto entity_handle : scene.all_entities())
         {
             const auto entity = em[entity_handle];
             if (!entity)
