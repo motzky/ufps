@@ -483,6 +483,10 @@ namespace ufps
         {
             ::ImGui::PushID("scene");
 
+            auto &io = ::ImGui::GetIO();
+
+            ::ImGui::LabelText("Framerate", "%0.2f FPS", io.Framerate);
+
             if (::ImGui::Button("Save"))
             {
                 const auto scene_yaml = ufps::yaml::serialize(scene.description());
