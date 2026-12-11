@@ -66,6 +66,9 @@ namespace ufps
 
         auto debug_renderer() -> std::optional<PhysicsDebugRenderer &>;
 
+        auto gravity() const -> Vector3;
+        auto set_gravity(const Vector3 &gravity) -> void;
+
     private:
         SimpleBroadPhaseLayer _broad_phase_layer;
         SimpleObjectVsBroadPhaseLayerFilter _object_vs_broadphase_layer_filter;

@@ -370,4 +370,14 @@ namespace ufps
         return _debug_renderer.transform([](auto &e) -> decltype(auto)
                                          { return e; });
     }
+
+    auto PhysicsSystem::gravity() const -> Vector3
+    {
+        return to_native(_physics_system.GetGravity());
+    }
+    auto PhysicsSystem::set_gravity(const Vector3 &gravity) -> void
+    {
+        _physics_system.SetGravity(to_jolt(gravity));
+    }
+
 }
