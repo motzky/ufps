@@ -4,11 +4,13 @@
 
 #include "core/actor.h"
 #include "core/clock.h"
+#include "core/entity_manager.h"
 #include "core/flycam_actor.h"
 #include "core/player_actor.h"
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "events/input_map.h"
+#include "game/enemy_manager.h"
 #include "graphics/debug_renderer.h"
 #include "graphics/sampler.h"
 #include "window.h"
@@ -45,5 +47,6 @@ namespace ufps
         bool _show_debug_ui;
         // std::size_t _allocation_tracker;
         std::unique_ptr<Services> _services;
+        EnemyManager _enemy_manager;
     };
 }

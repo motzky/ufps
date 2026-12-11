@@ -137,8 +137,7 @@ namespace
             std::make_unique<ufps::DebugLayer>(),
             std::make_unique<ufps::AudioManager>(*resource_loader),
             std::make_unique<ufps::ParticleManager>(),
-            std::move(resource_loader),
-            std::make_unique<ufps::EnemyManager>());
+            std::move(resource_loader));
 
         ufps::set_services(services.get());
 
@@ -375,7 +374,8 @@ namespace ufps
           _current_actor{},
           _show_debug_ui{false},
           // _allocation_tracker{},
-          _services{create_services()}
+          _services{create_services()},
+          _enemy_manager{}
     {
         load_all_textures(_default_sampler);
         load_render_entity_manager();
@@ -443,13 +443,12 @@ namespace ufps
 
     auto Game::load_scene() -> void
     {
-        const auto &[rl, am, lm, em, ps, enm, rem, cm] = services<
+        const auto &[rl, am, lm, em, ps, rem, cm] = services<
             ResourceLoader,
             AudioManager,
             LightManager,
             EntityManager,
             PhysicsSystem,
-            EnemyManager,
             RenderEntityManager,
             CameraManager>();
 
@@ -508,7 +507,7 @@ namespace ufps
 
         _scene->add(enemy_entity);
 
-        enm.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller(), _player_actor.get());
+        _enemy_manager.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller(), _player_actor.get());
 
         _renderer = std::make_unique<DebugRenderer>(_window, *_player_actor);
 
@@ -616,12 +615,11 @@ namespace ufps
 
     auto Game::update() -> bool
     {
-        const auto &[ps, pm, am, dl, enm, cm, em, rem] = services<
+        const auto &[ps, pm, am, dl, cm, em, rem] = services<
             PhysicsSystem,
             ParticleManager,
             AudioManager,
             DebugLayer,
-            EnemyManager,
             CameraManager,
             EntityManager,
             RenderEntityManager>();
@@ -667,7 +665,7 @@ namespace ufps
                     }
                     else
                     {
-                        if (const auto enemy = enm[intersection->entity]; enemy)
+                        if (const auto enemy = _enemy_manager[intersection->entity]; enemy)
                         {
                             enemy->hit(bullet_ray, *intersection);
                         }
@@ -704,16 +702,16 @@ namespace ufps
 
         if (!_show_debug_ui)
         {
-            enm.update(_delta);
+            _enemy_manager.update(_delta);
 
-            const auto dead_enemies = enm.yield_dead_enemies();
+            const auto dead_enemies = _enemy_manager.yield_dead_enemies();
 
             for (const auto enemy_handle : dead_enemies)
             {
-                const auto enemy = enm[enemy_handle];
+                const auto enemy = _enemy_manager[enemy_handle];
                 contract_assert(enemy);
 
-                enm.despawn(enemy_handle);
+                _enemy_manager.despawn(enemy_handle);
 
                 const auto entity_handle = enemy->entity();
                 _scene->remove(entity_handle);
@@ -736,7 +734,7 @@ namespace ufps
                         ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::ENEMIES, enemy_entity));
                     _scene->add(enemy_entity);
 
-                    enm.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller(), _player_actor.get());
+                    _enemy_manager.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller(), _player_actor.get());
                 }
             }
         }
