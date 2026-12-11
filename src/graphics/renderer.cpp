@@ -764,6 +764,8 @@ namespace ufps
 
     auto Renderer::execute_bloom_pass([[maybe_unused]] Scene &scene) -> void
     {
+        const auto &options = scene.post_processing_options();
+
         auto src_width = _forward_transparency_rt.fb.width();
         auto src_height = _forward_transparency_rt.fb.height();
         auto src_handle = _forward_transparency_rt.color_texture_bindless_handle_0;
@@ -780,7 +782,7 @@ namespace ufps
                 _bloom_downsample_program.set_uniforms(
                     src_handle,
                     std::make_tuple(src_width, src_height),
-                    scene.bloom_options().threshold);
+                    options.bloom_options.threshold);
 
                 const auto [vertex_buffer_handle, index_buffer_handle] = service<MeshManager>().native_handle();
                 ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
@@ -811,7 +813,7 @@ namespace ufps
 
                 ::glViewport(0, 0, mip.fb.width(), mip.fb.height());
 
-                _bloom_upsample_program.set_uniforms(src_handle, scene.bloom_options().filter_radius);
+                _bloom_upsample_program.set_uniforms(src_handle, options.bloom_options.filter_radius);
 
                 const auto [vertex_buffer_handle, index_buffer_handle] = service<MeshManager>().native_handle();
                 ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
@@ -844,8 +846,8 @@ namespace ufps
             _bloom_mix_program.set_uniforms(
                 mip.color_texture_bindless_handle_0,
                 _forward_transparency_rt.color_texture_bindless_handle_0,
-                scene.bloom_options().mix_amount,
-                scene.bloom_options().filter_radius);
+                options.bloom_options.mix_amount,
+                options.bloom_options.filter_radius);
 
             const auto [vertex_buffer_handle, index_buffer_handle] = service<MeshManager>().native_handle();
             ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
@@ -861,12 +863,16 @@ namespace ufps
 
     auto Renderer::execute_luminance_histogram_pass(Scene &scene) -> void
     {
+        const auto &options = scene.post_processing_options();
+
         [[maybe_unused]] const auto auto_bind = AutoBind{_luminance_program};
 
         const auto zero = ::GLuint{0};
         ::glClearNamedBufferData(_luminance_histogram_buffer.native_handle(), GL_R32UI, GL_RED_INTEGER, GL_UNSIGNED_INT, &zero);
 
-        _luminance_program.set_uniforms(_light_pass_rt.color_texture_bindless_handle_0, scene.exposure_options().min_log_luminance, 1.f / (scene.exposure_options().max_log_luminance - scene.exposure_options().min_log_luminance));
+        _luminance_program.set_uniforms(
+            _light_pass_rt.color_texture_bindless_handle_0,
+            options.exposure_options.min_log_luminance, 1.f / (options.exposure_options.max_log_luminance - options.exposure_options.min_log_luminance));
 
         ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, _luminance_histogram_buffer.native_handle());
 
@@ -880,16 +886,18 @@ namespace ufps
 
     auto Renderer::execute_luminance_average_pass(Scene &scene, Duration delta) -> void
     {
-        const auto delta_time = static_cast<float>(delta.count() / 1e+6);
+        const auto &options = scene.post_processing_options();
+
+        const auto delta_time = std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
 
         [[maybe_unused]] const auto auto_bind = AutoBind{_average_luminance_program};
 
         ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, _luminance_histogram_buffer.native_handle());
         ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, _average_luminance_buffer.native_handle());
 
-        _average_luminance_program.set_uniforms(scene.exposure_options().min_log_luminance,
-                                                scene.exposure_options().max_log_luminance - scene.exposure_options().min_log_luminance,
-                                                std::clamp(1.f - std::exp(-delta_time * scene.exposure_options().tau), 0.f, 1.f),
+        _average_luminance_program.set_uniforms(options.exposure_options.min_log_luminance,
+                                                options.exposure_options.max_log_luminance - options.exposure_options.min_log_luminance,
+                                                std::clamp(1.f - std::exp(-delta_time * options.exposure_options.tau), 0.f, 1.f),
                                                 static_cast<float>(_light_pass_rt.fb.width() * _light_pass_rt.fb.height()));
 
         ::glDispatchCompute(1, 1, 1);
@@ -898,7 +906,9 @@ namespace ufps
 
     auto Renderer::execute_ssao_pass(Scene &scene) -> void
     {
-        if (!scene.ssao_options().enabled)
+        const auto &options = scene.post_processing_options();
+
+        if (!options.ssao_options.enabled)
         {
             ::glClearColor(1.f, 1.f, 1.f, 1.f);
             _ssao_blur_rt.fb.bind();
@@ -923,10 +933,10 @@ namespace ufps
                                        _gbuffer_rt.color_texture_bindless_handle_6,
                                        static_cast<float>(_ssao_rt.fb.width()),
                                        static_cast<float>(_ssao_rt.fb.height()),
-                                       scene.ssao_options().sample_count,
-                                       scene.ssao_options().radius,
-                                       scene.ssao_options().bias,
-                                       scene.ssao_options().power,
+                                       options.ssao_options.sample_count,
+                                       options.ssao_options.radius,
+                                       options.ssao_options.bias,
+                                       options.ssao_options.power,
                                        _ssao_noise_texture_bindless_handle);
 
             ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
@@ -971,6 +981,8 @@ namespace ufps
 
     auto Renderer::execute_tone_mapping_pass(Scene &scene) -> void
     {
+        const auto &options = scene.post_processing_options();
+
         const auto [vertex_buffer_handle, index_buffer_handle] = service<MeshManager>().native_handle();
 
         _tone_map_rt.fb.bind();
@@ -979,17 +991,17 @@ namespace ufps
         [[maybe_unused]] const auto auto_bind = AutoBind{_tone_map_program};
 
         _tone_map_program.set_uniforms(_bloom_rt.color_texture_bindless_handle_0,
-                                       scene.tone_map_options().max_brightness,
-                                       scene.tone_map_options().contrast,
-                                       scene.tone_map_options().linear_section_start,
-                                       scene.tone_map_options().linear_section_length,
-                                       scene.tone_map_options().black_tightness,
-                                       scene.tone_map_options().pedestal,
-                                       scene.tone_map_options().gamma,
+                                       options.tone_map_options.max_brightness,
+                                       options.tone_map_options.contrast,
+                                       options.tone_map_options.linear_section_start,
+                                       options.tone_map_options.linear_section_length,
+                                       options.tone_map_options.black_tightness,
+                                       options.tone_map_options.pedestal,
+                                       options.tone_map_options.gamma,
                                        _ssao_blur_rt.color_texture_bindless_handle_0,
                                        _gbuffer_rt.color_texture_bindless_handle_2,
-                                       scene.fog_options().color,
-                                       scene.fog_options().density,
+                                       options.fog_options.color,
+                                       options.fog_options.density,
                                        _gbuffer_rt.color_texture_bindless_handle_1);
 
         ::glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, vertex_buffer_handle);
@@ -1007,8 +1019,10 @@ namespace ufps
 
     auto Renderer::execute_chromatic_aberration_pass(Scene &scene) -> void
     {
+        const auto &options = scene.post_processing_options();
+
         static const auto start = std::chrono::steady_clock::now();
-        const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start);
+        const auto elapsed = std::chrono::duration_cast<std::chrono::duration<float>>(std::chrono::steady_clock::now() - start);
 
         const auto [vertex_buffer_handle, index_buffer_handle] = service<MeshManager>().native_handle();
 
@@ -1022,15 +1036,15 @@ namespace ufps
         ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 2, _camera_buffer.native_handle(), _camera_buffer.frame_offset_bytes(), sizeof(CameraData));
 
         _chromatic_aberration_program.set_uniforms(_tone_map_rt.color_texture_bindless_handle_0,
-                                                   scene.chromatic_aberration_options().red_offset,
-                                                   scene.chromatic_aberration_options().green_offset,
-                                                   scene.chromatic_aberration_options().blue_offset,
-                                                   scene.chromatic_aberration_options().strength,
-                                                   scene.vignette_options().color,
-                                                   scene.vignette_options().strength,
-                                                   scene.vignette_options().feather,
-                                                   scene.film_grain_options().strength,
-                                                   static_cast<float>(elapsed.count()));
+                                                   options.chromatic_aberration_options.red_offset,
+                                                   options.chromatic_aberration_options.green_offset,
+                                                   options.chromatic_aberration_options.blue_offset,
+                                                   options.chromatic_aberration_options.strength,
+                                                   options.vignette_options.color,
+                                                   options.vignette_options.strength,
+                                                   options.vignette_options.feather,
+                                                   options.film_grain_options.strength,
+                                                   elapsed.count());
 
         ::glBindBuffer(GL_DRAW_INDIRECT_BUFFER, _post_processing_command_buffer.native_handle());
 

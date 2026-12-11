@@ -376,6 +376,8 @@ namespace ufps
 
     auto DebugRenderer::draw_post_processing_window(Scene &scene) -> void
     {
+        auto &options = scene.post_processing_options();
+
         if (::ImGui::Begin("Post Processing"))
         {
             ::ImGui::PushID("post_processing");
@@ -386,13 +388,13 @@ namespace ufps
             {
                 ::ImGui::PushID("tone_map_options");
 
-                create_debug_control("max_brightness", scene.tone_map_options().max_brightness);
-                create_debug_control("contrast", scene.tone_map_options().contrast);
-                create_debug_control("linear_section_start", scene.tone_map_options().linear_section_start);
-                create_debug_control("linear_section_length", scene.tone_map_options().linear_section_length);
-                create_debug_control("black_tightness", scene.tone_map_options().black_tightness);
-                create_debug_control("pedestal", scene.tone_map_options().pedestal);
-                create_debug_control("gamma", scene.tone_map_options().gamma);
+                create_debug_control("max_brightness", options.tone_map_options.max_brightness);
+                create_debug_control("contrast", options.tone_map_options.contrast);
+                create_debug_control("linear_section_start", options.tone_map_options.linear_section_start);
+                create_debug_control("linear_section_length", options.tone_map_options.linear_section_length);
+                create_debug_control("black_tightness", options.tone_map_options.black_tightness);
+                create_debug_control("pedestal", options.tone_map_options.pedestal);
+                create_debug_control("gamma", options.tone_map_options.gamma);
 
                 ::ImGui::PopID();
             }
@@ -401,11 +403,11 @@ namespace ufps
             {
                 ::ImGui::PushID("ssao_options");
 
-                ::ImGui::Checkbox("enabled", std::addressof(scene.ssao_options().enabled));
-                create_debug_control("sample_count", scene.ssao_options().sample_count);
-                create_debug_control("radius", scene.ssao_options().radius);
-                create_debug_control("bias", scene.ssao_options().bias);
-                create_debug_control("power", scene.ssao_options().power);
+                ::ImGui::Checkbox("enabled", std::addressof(options.ssao_options.enabled));
+                create_debug_control("sample_count", options.ssao_options.sample_count);
+                create_debug_control("radius", options.ssao_options.radius);
+                create_debug_control("bias", options.ssao_options.bias);
+                create_debug_control("power", options.ssao_options.power);
 
                 ::ImGui::PopID();
             }
@@ -414,9 +416,9 @@ namespace ufps
             {
                 ::ImGui::PushID("bloom_options");
 
-                create_debug_control("filter_radius", scene.bloom_options().filter_radius);
-                create_debug_control("mix_amount", scene.bloom_options().mix_amount);
-                create_debug_control("threshold", scene.bloom_options().threshold);
+                create_debug_control("filter_radius", options.bloom_options.filter_radius);
+                create_debug_control("mix_amount", options.bloom_options.mix_amount);
+                create_debug_control("threshold", options.bloom_options.threshold);
 
                 ::ImGui::PopID();
             }
@@ -425,8 +427,8 @@ namespace ufps
             {
                 ::ImGui::PushID("fog_options");
 
-                create_debug_control("color", scene.fog_options().color);
-                create_debug_control("density", scene.fog_options().density);
+                create_debug_control("color", options.fog_options.color);
+                create_debug_control("density", options.fog_options.density);
 
                 ::ImGui::PopID();
             }
@@ -434,10 +436,10 @@ namespace ufps
             {
                 ::ImGui::PushID("chromatic_aberration_options");
 
-                create_debug_control("red", scene.chromatic_aberration_options().red_offset);
-                create_debug_control("green", scene.chromatic_aberration_options().green_offset);
-                create_debug_control("blue", scene.chromatic_aberration_options().blue_offset);
-                create_debug_control("strength", scene.chromatic_aberration_options().strength);
+                create_debug_control("red", options.chromatic_aberration_options.red_offset);
+                create_debug_control("green", options.chromatic_aberration_options.green_offset);
+                create_debug_control("blue", options.chromatic_aberration_options.blue_offset);
+                create_debug_control("strength", options.chromatic_aberration_options.strength);
 
                 ::ImGui::PopID();
             }
@@ -446,9 +448,9 @@ namespace ufps
             {
                 ::ImGui::PushID("vignette_options");
 
-                create_debug_control("colour", scene.vignette_options().color);
-                create_debug_control("strength", scene.vignette_options().strength);
-                create_debug_control("feather", scene.vignette_options().feather);
+                create_debug_control("colour", options.vignette_options.color);
+                create_debug_control("strength", options.vignette_options.strength);
+                create_debug_control("feather", options.vignette_options.feather);
 
                 ::ImGui::PopID();
             }
@@ -457,7 +459,7 @@ namespace ufps
             {
                 ::ImGui::PushID("film_grain_options");
 
-                create_debug_control("strength", scene.film_grain_options().strength);
+                create_debug_control("strength", options.film_grain_options.strength);
 
                 ::ImGui::PopID();
             }

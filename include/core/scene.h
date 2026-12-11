@@ -11,6 +11,7 @@
 #include "core/entity.h"
 #include "core/entity_manager.h"
 #include "core/light_manager.h"
+#include "core/post_processing_options.h"
 #include "core/render_entity_manager.h"
 #include "core/service_locator.h"
 #include "core/sparse_set.h"
@@ -18,90 +19,21 @@
 #include "graphics/decal.h"
 #include "graphics/point_light.h"
 #include "graphics/texture_manager.h"
-#include "math/bounded_number.h"
 #include "math/matrix4.h"
 #include "math/ray.h"
 #include "math/utils.h"
 #include "math/vector3.h"
 #include "math/vector4.h"
-#include "physics/physics_layers.h"
 #include "physics/physics_system.h"
 
 namespace ufps
 {
-    struct ToneMapOptions
-    {
-        BoundedFloat<0.f, 100.f> max_brightness = 1.f;
-        BoundedFloat<0.f, 50.f> contrast = 1.f;
-        BoundedFloat<0.f, 1.f> linear_section_start = .22f;
-        BoundedFloat<0.f, 1.f> linear_section_length = .4f;
-        BoundedFloat<0.f, 3.f> black_tightness = 1.33f;
-        BoundedFloat<0.f, 1.f> pedestal = 0.f;
-        BoundedFloat<0.f, 5.f> gamma = 2.2f;
-    };
-
-    struct SSAOOptions
-    {
-        bool enabled = true;
-        BoundedUint32<1u, 64u> sample_count = 64u;
-        BoundedFloat<0.1f, 2.f> radius = .75f;
-        BoundedFloat<0.01f, 0.1f> bias = .025f;
-        BoundedFloat<1.f, 4.f> power = 2.f;
-    };
-
-    struct ExposureOptions
-    {
-        BoundedFloat<-10.f, 10.f> min_log_luminance = -8.f;
-        BoundedFloat<-10.f, 10.f> max_log_luminance = 3.5f;
-        BoundedFloat<.1f, 5.f> tau = 3.0f;
-    };
-
-    struct FogOptions
-    {
-        Color color = Color::black();
-        BoundedFloat<0.f, 0.2f> density = 0.02f;
-    };
-
-    struct ChromaticAberrationOptions
-    {
-        BoundedFloat<-0.1f, 0.1f> red_offset = .009f;
-        BoundedFloat<-0.1f, 0.1f> green_offset = .006f;
-        BoundedFloat<-0.1f, 0.1f> blue_offset = -.006f;
-        BoundedFloat<0.0f, 1.f> strength = .5f;
-    };
-
-    struct VignetteOptions
-    {
-        Color color = Color::black();
-        BoundedFloat<0.f, 1.f> strength = .5f;
-        BoundedFloat<0.f, 1.f> feather = .1f;
-    };
-
-    struct FilmGrainOptions
-    {
-        BoundedFloat<0.f, 1.f> strength = .01f;
-    };
-
-    struct BloomOptions
-    {
-        BoundedFloat<0.f, .1f> filter_radius = .005f;
-        BoundedFloat<0.f, 1.f> mix_amount = .04f;
-        BoundedFloat<0.f, 10.f> threshold = 1.f;
-    };
-
     class Scene
     {
     public:
         struct Description
         {
-            ToneMapOptions tone_map_options;
-            SSAOOptions ssao_options;
-            ExposureOptions exposure_options;
-            FogOptions fog_options;
-            ChromaticAberrationOptions chromatic_aberration_options;
-            VignetteOptions vignette_options;
-            FilmGrainOptions film_grain_options;
-            BloomOptions bloom_options;
+            PostProcessingOptions post_processing_options;
             Color ambient;
             std::vector<Entity::Description> entities;
         };
@@ -116,14 +48,7 @@ namespace ufps
 
         constexpr auto &ambient_light(this auto &&self);
 
-        constexpr auto &tone_map_options(this auto &&self);
-        constexpr auto &ssao_options(this auto &&self);
-        constexpr auto &exposure_options(this auto &&self);
-        constexpr auto &fog_options(this auto &&self);
-        constexpr auto &chromatic_aberration_options(this auto &&self);
-        constexpr auto &vignette_options(this auto &&self);
-        constexpr auto &film_grain_options(this auto &&self);
-        constexpr auto &bloom_options(this auto &&self);
+        constexpr auto &post_processing_options(this auto &&self);
 
         constexpr auto description(this auto &&self) -> Description;
 
@@ -134,6 +59,7 @@ namespace ufps
         constexpr auto add_decal(const Transform &transform, std::string_view decal_texture) -> void;
 
     private:
+        PostProcessingOptions _post_processing_options;
         std::vector<EntityHandle> _entities;
         EntityHandle _gun;
         Color _ambient;
@@ -151,17 +77,10 @@ namespace ufps
     };
 
     constexpr Scene::Scene(const Description &description)
-        : _entities{},
+        : _post_processing_options{description.post_processing_options},
+          _entities{},
           _gun{},
           _ambient{description.ambient},
-          _tone_map_options{description.tone_map_options},
-          _ssao_options{description.ssao_options},
-          _exposure_options{description.exposure_options},
-          _fog_options{description.fog_options},
-          _chromatic_aberration_options{description.chromatic_aberration_options},
-          _vignette_options{description.vignette_options},
-          _film_grain_options{description.film_grain_options},
-          _bloom_options{description.bloom_options},
           _decals{100zu},
           _next_decal{std::ranges::begin(_decals)},
           _decals_full{false}
@@ -258,44 +177,9 @@ namespace ufps
         return self._ambient;
     }
 
-    constexpr auto &Scene::tone_map_options(this auto &&self)
+    constexpr auto &Scene::post_processing_options(this auto &&self)
     {
-        return self._tone_map_options;
-    }
-
-    constexpr auto &Scene::ssao_options(this auto &&self)
-    {
-        return self._ssao_options;
-    }
-
-    constexpr auto &Scene::exposure_options(this auto &&self)
-    {
-        return self._exposure_options;
-    }
-
-    constexpr auto &Scene::fog_options(this auto &&self)
-    {
-        return self._fog_options;
-    }
-
-    constexpr auto &Scene::chromatic_aberration_options(this auto &&self)
-    {
-        return self._chromatic_aberration_options;
-    }
-
-    constexpr auto &Scene::vignette_options(this auto &&self)
-    {
-        return self._vignette_options;
-    }
-
-    constexpr auto &Scene::film_grain_options(this auto &&self)
-    {
-        return self._film_grain_options;
-    }
-
-    constexpr auto &Scene::bloom_options(this auto &&self)
-    {
-        return self._bloom_options;
+        return self._post_processing_options;
     }
 
     constexpr auto Scene::description(this auto &&self) -> Description
@@ -315,14 +199,7 @@ namespace ufps
         }
 
         return Description{
-            .tone_map_options = self._tone_map_options,
-            .ssao_options = self._ssao_options,
-            .exposure_options = self._exposure_options,
-            .fog_options = self._fog_options,
-            .chromatic_aberration_options = self._chromatic_aberration_options,
-            .vignette_options = self._vignette_options,
-            .film_grain_options = self._film_grain_options,
-            .bloom_options = self._bloom_options,
+            .post_processing_options = self._post_processing_options,
             .ambient = self._ambient,
             .entities = std::move(entities)};
     }
