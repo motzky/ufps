@@ -493,21 +493,7 @@ namespace ufps
         _current_actor = _player_actor.get();
 
         const auto enemy_transform = Transform{{0.f, 2.f, -10.f}, {.5f, 2.f, .5f}, {}};
-        const auto enemy_camera_handle = cm.insert(
-            {{},
-             std::numbers::pi_v<float> / 4.f,
-             static_cast<float>(_window.width()),
-             static_cast<float>(_window.height()),
-             .1f,
-             100.f});
-        const auto enemy_entity = em.insert({"enemy", rem["cube"], enemy_transform});
-        em[enemy_entity]->set_camera(enemy_camera_handle);
-
-        em[enemy_entity]->set_ray_intersect_rigid_bodies(ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::ENEMIES, enemy_entity));
-
-        _scene->add(enemy_entity);
-
-        _enemy_manager.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller(), _player_actor.get());
+        _enemy_manager.spawn(enemy_transform, 100.f, _player_actor.get(), *_scene, _window);
 
         _renderer = std::make_unique<DebugRenderer>(_window, *_player_actor);
 
@@ -615,14 +601,7 @@ namespace ufps
 
     auto Game::update() -> bool
     {
-        const auto &[ps, pm, am, dl, cm, em, rem] = services<
-            PhysicsSystem,
-            ParticleManager,
-            AudioManager,
-            DebugLayer,
-            CameraManager,
-            EntityManager,
-            RenderEntityManager>();
+        const auto &[ps, pm, am, dl] = services<PhysicsSystem, ParticleManager, AudioManager, DebugLayer>();
 
         _current_actor->update(_delta);
         if (!_show_debug_ui)
@@ -708,33 +687,14 @@ namespace ufps
 
             for (const auto enemy_handle : dead_enemies)
             {
-                const auto enemy = _enemy_manager[enemy_handle];
-                contract_assert(enemy);
-
-                _enemy_manager.despawn(enemy_handle);
-
-                const auto entity_handle = enemy->entity();
-                _scene->remove(entity_handle);
+                _enemy_manager.despawn(enemy_handle, *_scene);
 
                 for (auto i = 0; i < 1; ++i)
                 {
                     const auto enemy_transform = Transform{
                         {random::rand_real(-30.f, 30.f), 2.f, random::rand_real(-30.f, 30.f)}, {.5f, 2.f, .5f}, {}};
 
-                    const auto enemy_camera_handle = cm.insert(
-                        {{},
-                         std::numbers::pi_v<float> / 4.f,
-                         static_cast<float>(_window.width()),
-                         static_cast<float>(_window.height()),
-                         .1f,
-                         100.f});
-                    const auto enemy_entity = em.insert({"enemy", rem["cube"], enemy_transform});
-                    em[enemy_entity]->set_camera(enemy_camera_handle);
-                    em[enemy_entity]->set_ray_intersect_rigid_bodies(
-                        ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::ENEMIES, enemy_entity));
-                    _scene->add(enemy_entity);
-
-                    _enemy_manager.spawn(enemy_entity, 100.f, ps.create_virtual_character_controller(), _player_actor.get());
+                    _enemy_manager.spawn(enemy_transform, 100.f, _player_actor.get(), *_scene, _window);
                 }
             }
         }
