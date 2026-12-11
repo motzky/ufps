@@ -613,6 +613,10 @@ namespace ufps
         {
             ps.update();
         }
+        else
+        {
+            ps.draw_debug(_current_actor->transform().position);
+        }
 
         const auto bullets_fired = _player_actor->yield_bullets_fired();
 
@@ -694,7 +698,7 @@ namespace ufps
             {
                 _enemy_manager.despawn(enemy_handle, *_scene);
 
-                for (auto i = 0; i < 1; ++i)
+                for (auto i = 0; i < 5; ++i)
                 {
                     const auto enemy_transform = Transform{
                         {random::rand_real(-30.f, 30.f), 2.f, random::rand_real(-30.f, 30.f)}, {.5f, 2.f, .5f}, {}};
@@ -719,11 +723,7 @@ namespace ufps
 
     auto Game::render() -> bool
     {
-        const auto &[ps] = services<PhysicsSystem>();
-
         _renderer->render(*_scene, _delta);
-
-        ps.draw_debug();
 
         _window.swap();
 

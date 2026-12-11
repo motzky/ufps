@@ -301,10 +301,12 @@ namespace ufps
         _physics_system.Update(1.f / 30.f, 1, &_temp_allocator, &_job_system);
     }
 
-    auto PhysicsSystem::draw_debug() -> void
+    auto PhysicsSystem::draw_debug(const Vector3 &position) -> void
     {
         if (_debug_renderer)
         {
+            _debug_renderer->SetCameraPos(to_jolt(position));
+
             static const auto settings = ::JPH::BodyManager::DrawSettings{};
             _physics_system.DrawBodies(
                 settings,
