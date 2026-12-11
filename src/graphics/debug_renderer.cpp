@@ -477,7 +477,7 @@ namespace ufps
 
     auto DebugRenderer::draw_scene(Scene &scene, const Camera &camera) -> void
     {
-        auto &em = service<EntityManager>();
+        const auto &[em, ps] = services<EntityManager, PhysicsSystem>();
 
         if (::ImGui::Begin("Scene"))
         {
@@ -494,6 +494,15 @@ namespace ufps
                 auto out = std::ofstream("scene.yaml");
 
                 out << *scene_yaml;
+            }
+
+            auto gravity = ps.gravity();
+            auto gravity_y = BoundedFloat<-10.f, 0.f>(gravity.y);
+
+            if (create_debug_control("gravity", gravity_y))
+            {
+                gravity.y = gravity_y;
+                ps.set_gravity(gravity);
             }
 
             if (::ImGui::Button("Add Entity"))
@@ -1493,6 +1502,12 @@ namespace ufps
             {
                 desc.bob_settle_time = std::chrono::milliseconds{bob_settle_time};
                 _player_actor.set_gun(Gun{desc});
+            }
+
+            auto jump_strength = BoundedFloat<0.f, 10.f>(_player_actor.jump_strength());
+            if (create_debug_control("jump_strength", jump_strength))
+            {
+                _player_actor.set_jump_strength(jump_strength);
             }
 
             ::ImGui::PopID();
