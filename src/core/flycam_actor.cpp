@@ -40,7 +40,7 @@ namespace
             direction -= camera.up();
         }
 
-        auto factor = 96.f;
+        auto factor = 12.f;
         if (input_map[ufps::Key::LSHIFT])
         {
             factor /= 4.f;
