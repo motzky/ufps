@@ -495,7 +495,7 @@ namespace ufps
 
         const auto enemy_transform = Transform{{0.f, 2.f, -10.f}, {.5f, 2.f, .5f}, {}};
         const auto enemy_camera_handle = cm.insert(
-            {enemy_transform,
+            {{},
              std::numbers::pi_v<float> / 4.f,
              static_cast<float>(_window.width()),
              static_cast<float>(_window.height()),
@@ -724,7 +724,7 @@ namespace ufps
                         {random::rand_real(-30.f, 30.f), 2.f, random::rand_real(-30.f, 30.f)}, {.5f, 2.f, .5f}, {}};
 
                     const auto enemy_camera_handle = cm.insert(
-                        {enemy_transform,
+                        {{},
                          std::numbers::pi_v<float> / 4.f,
                          static_cast<float>(_window.width()),
                          static_cast<float>(_window.height()),

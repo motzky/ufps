@@ -138,7 +138,7 @@ namespace ufps
         auto new_transform = Transform{character_controller->position(), {1.f}, Quaternion{_yaw, _pitch - final_recoil, 0.f}};
         new_transform.position.y = transform.position.y;
 
-        player->set_transform(new_transform);
+        set_transform(new_transform);
 
         _bullets_fired = _gun.update_bullets(delta, _input_map, *camera);
     }
