@@ -693,6 +693,9 @@ namespace ufps
         dl.push_nav_mesh(test_nav_mesh, DebugLayerType::DEFAULT);
         dl.push_nav_mesh(test_nav_mesh, DebugLayerType::DEBUG);
 
+        static auto route = test_nav_mesh.route(0zu, 370zu);
+        dl.push_route(route, DebugLayerType::DEFAULT);
+
         if (!_show_debug_ui)
         {
             _enemy_manager.update(_delta);
