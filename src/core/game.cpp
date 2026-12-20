@@ -689,15 +689,6 @@ namespace ufps
         dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
         dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
 
-        static auto test_nav_mesh = NavMesh{};
-        dl.push_nav_mesh(test_nav_mesh, DebugLayerType::DEFAULT);
-        dl.push_nav_mesh(test_nav_mesh, DebugLayerType::DEBUG);
-
-        if (const auto route = test_nav_mesh.route(0zu, 370zu); route)
-        {
-            dl.push_route(*route, DebugLayerType::DEFAULT);
-        }
-
         if (!_show_debug_ui)
         {
             _enemy_manager.update(_delta);
