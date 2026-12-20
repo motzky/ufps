@@ -1,16 +1,57 @@
 #include "game/nav_mesh.h"
 
+#include <algorithm>
 #include <contracts>
 #include <cstddef>
 #include <numeric>
+#include <optional>
 #include <queue>
 #include <ranges>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "core/entity_manager.h"
 #include "core/service_locator.h"
 #include "math/vector3.h"
+#include "physics/physics_system.h"
+
+namespace
+{
+    auto simplify_route(std::vector<ufps::Node> route) -> std::vector<ufps::Node> //
+        pre(std::ranges::size(route) >= 2zu)
+    {
+        if (std::ranges::size(route) == 2zu)
+        {
+            return route;
+        }
+
+        constexpr static auto sweep_radius = .3f;
+        constexpr static auto offset = ufps::Vector3{0.f, 1.f, 0.f};
+        const auto &[ps] = ufps::services<ufps::PhysicsSystem>();
+
+        auto simple = std::vector{route.front()};
+
+        auto last = std::ranges::cend(route) - 1zu;
+        auto begin = std::ranges::cbegin(route);
+
+        while (begin != std::ranges::cend(route) - 1zu)
+        {
+            if (ps.sweep(begin->position + offset, last->position + offset, sweep_radius))
+            {
+                --last;
+            }
+            else
+            {
+                simple.push_back(*last);
+                begin = last;
+                last = std::ranges::cend(route) - 1zu;
+            }
+        }
+
+        return simple;
+    }
+}
 
 namespace ufps
 {
@@ -67,7 +108,7 @@ namespace ufps
         }
     }
 
-    auto NavMesh::route(std::size_t start_node_index, std::size_t end_node_index) -> std::vector<Node>
+    auto NavMesh::route(std::size_t start_node_index, std::size_t end_node_index) -> std::optional<std::vector<Node>>
     {
         struct AStar : Node
         {
@@ -80,7 +121,7 @@ namespace ufps
 
             auto operator<(const AStar &other) const -> bool
             {
-                return f < other.f;
+                return f > other.f;
             }
 
             float f;
@@ -94,6 +135,10 @@ namespace ufps
 
         auto g = std::unordered_map<std::size_t, float>{{start_node_index, 0.f}};
         auto came_from = std::unordered_map<std::size_t, std::size_t>{};
+
+        constexpr static auto sweep_radius = .3f;
+        constexpr static auto offset = Vector3{0.f, 1.f, 0.f};
+        const auto &[ps] = services<PhysicsSystem>();
 
         while (!std::ranges::empty(q))
         {
@@ -116,12 +161,17 @@ namespace ufps
 
                 std::ranges::reverse(path);
 
-                return path;
+                return std::ranges::size(path) < 2zu ? std::nullopt : std::make_optional(simplify_route(path));
             }
 
             for (const auto &neighbor : _edges[current.index])
             {
-                const auto tentative_g = g[current.index] + Vector3::distance(current.position, _nodes[neighbor].position);
+                auto tentative_g = g[current.index] + Vector3::distance(current.position, _nodes[neighbor].position);
+
+                if (ps.sweep(current.position + offset, _nodes[neighbor].position + offset, sweep_radius))
+                {
+                    tentative_g = std::numeric_limits<float>::infinity();
+                }
 
                 const auto neighbor_g_find = g.find(neighbor);
                 const auto neighbor_g = neighbor_g_find == std::ranges::cend(g) ? std::numeric_limits<float>::infinity()
@@ -143,7 +193,7 @@ namespace ufps
             }
         }
 
-        return {};
+        return std::nullopt;
     }
 
     auto NavMesh::nodes() const -> std::span<const Node>
