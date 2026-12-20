@@ -1,17 +1,41 @@
 #include "game/enemy.h"
 
 #include <chrono>
+#include <memory>
+#include <vector>
 
 #include "core/clock.h"
 #include "core/entity.h"
 #include "core/entity_manager.h"
 #include "core/player_actor.h"
+#include "game/nav_mesh.h"
+#include "graphics/debug_layer.h"
 #include "log.h"
+#include "math/random.h"
 #include "math/vector3.h"
 #include "physics/virtual_character_controller.h"
 #include "utils/ensure.h"
 
 using namespace std::literals;
+
+namespace
+{
+    static auto g_nav_mesh = std::unique_ptr<ufps::NavMesh>{};
+
+    auto random_route(const ufps::Vector3 &start) -> std::vector<ufps::NavMesh::Node>
+    {
+        const auto start_index = g_nav_mesh->node(start);
+        contract_assert(start_index);
+
+        const auto end_index = g_nav_mesh->node(ufps::random::rand_element(g_nav_mesh->nodes()).position);
+        contract_assert(end_index);
+
+        const auto route = g_nav_mesh->route(*start_index, *end_index);
+        contract_assert(route);
+
+        return *route;
+    }
+}
 
 namespace ufps
 {
@@ -21,8 +45,20 @@ namespace ufps
           _health{initial_health},
           _character_controller_handle{character_controller_handle},
           _player{player},
-          _hit_cooldown{}
+          _state{State::ROAMING},
+          _route{},
+          _current_route{}
     {
+
+        [[maybe_unused]] static const auto nav_mesh_init = []
+        {
+            g_nav_mesh = std::make_unique<NavMesh>();
+            return true;
+        }();
+
+        _route = random_route(transform().position);
+        _current_route = _route;
+
         const auto &[ps] = services<PhysicsSystem>();
         const auto controller = ps[_character_controller_handle];
         ensure(controller, "missing character controller");
@@ -41,36 +77,40 @@ namespace ufps
         return _health;
     }
 
-    auto Enemy::update(Duration delta) -> void
+    auto Enemy::update(Duration /*delta*/) -> void
     {
-        const auto &[ps] = services<PhysicsSystem>();
+        const auto &[ps, dl] = services<PhysicsSystem, DebugLayer>();
         auto controller = ps[_character_controller_handle];
         contract_assert(controller);
 
         auto transform = this->transform();
 
-        auto walk_direction = Vector3{};
-
         transform.position = controller->position();
         set_transform(transform);
 
-        if (_hit_cooldown <= 0ms)
+        if (std::ranges::empty(_current_route))
         {
-            walk_direction += Vector3::normalize(_player->transform().position - transform.position);
-        }
-        else
-        {
-            _hit_cooldown -= delta;
+            _route = random_route(transform.position);
+            _current_route = _route;
         }
 
+        contract_assert(!std::ranges::empty(_current_route));
+
+        auto walk_direction = Vector3::normalize(_current_route.front().position - transform.position);
         walk_direction.y = 0.f;
-
         controller->set_walk_direction(walk_direction);
+
+        dl.push_route(_current_route, DebugLayerType::DEBUG);
+        dl.push_route(_current_route, DebugLayerType::DEFAULT);
+
+        if (Vector3::distance(transform.position, _current_route.front().position) < .1f)
+        {
+            _current_route = _current_route.subspan(1zu);
+        }
     }
 
     auto Enemy::hit(const Ray &, const IntersectionResult &) -> void
     {
-        _hit_cooldown = 500ms;
         _health -= 10.f;
     }
 
