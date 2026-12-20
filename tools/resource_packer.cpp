@@ -13,6 +13,8 @@
 #include "utils/compress.h"
 #include "utils/ensure.h"
 
+#include "assimp_loader.h"
+
 namespace
 {
     auto format_size(std::size_t size, std::uint16_t base = 1000) -> std::string
@@ -134,7 +136,7 @@ auto main(int argc, char **argv) -> int
                 ufps::log::debug("found model resource: {}", m);
                 const auto path = std::filesystem::path{m};
 
-                const auto &[name, sub_models] = ufps::load_model(path.filename().string(), resource_loader.load_data_buffer(m), "fbx");
+                const auto &[name, sub_models] = load_model(path.filename().string(), resource_loader.load_data_buffer(m), "fbx");
 
                 if (sub_models.empty())
                 {

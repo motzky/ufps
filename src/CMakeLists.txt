@@ -158,7 +158,7 @@ target_link_libraries(
     ufpslib
     PUBLIC imguilib Jolt
     # PUBLIC imguilib Jolt opengl32 lua
-    PRIVATE dwmapi assimp yaml-cpp libzstd_static FAudio-static
+    PRIVATE dwmapi yaml-cpp libzstd_static FAudio-static
     # PRIVATE  ${FREETYPE_LIBRARY_NAME}
 )
 target_link_libraries(
@@ -171,7 +171,7 @@ target_link_libraries(
     ufpslib
     PUBLIC imguilib Jolt
     # PUBLIC imguilib Jolt lua
-    PRIVATE GL glfw Backtrace::Backtrace stdc++exp assimp yaml-cpp libzstd_static FAudio-static
+    PRIVATE GL glfw Backtrace::Backtrace stdc++exp yaml-cpp libzstd_static FAudio-static
     # PRIVATE GL glfw Backtrace::Backtrace stdc++exp libzstd_static ${FREETYPE_LIBRARY_NAME}
 )
 target_link_libraries(
