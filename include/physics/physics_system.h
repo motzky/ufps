@@ -69,12 +69,15 @@ namespace ufps
         auto gravity() const -> Vector3;
         auto set_gravity(const Vector3 &gravity) -> void;
 
+        auto sweep(const Vector3 &start, const Vector3 &end, float sphere_radius) const -> bool;
+
     private:
         SimpleBroadPhaseLayer _broad_phase_layer;
         SimpleObjectVsBroadPhaseLayerFilter _object_vs_broadphase_layer_filter;
         SimpleObjectLayerPairFilter _object_layer_pair_filter;
         CastRayOBjectLayerFilter _cast_ray_layer_filter;
         IgnoreLayerDrawFilter _ignore_layer_draw_filter;
+        StaticBroadPhaseLayerFilter _static_broad_phase_layer_filter;
         ::JPH::TempAllocatorImpl _temp_allocator;
         ::JPH::JobSystemThreadPool _job_system;
         ::JPH::PhysicsSystem _physics_system;

@@ -99,6 +99,7 @@ namespace ufps
           _object_layer_pair_filter{},
           _cast_ray_layer_filter{},
           _ignore_layer_draw_filter{ObjectLayer::LEVEL_GEOMETRY},
+          _static_broad_phase_layer_filter{},
           _temp_allocator{10u * 1024u * 1024u},
           _job_system{::JPH::cMaxPhysicsJobs, ::JPH::cMaxPhysicsBarriers, static_cast<int>(std::thread::hardware_concurrency() - 1zu)},
           _physics_system{},
@@ -378,6 +379,22 @@ namespace ufps
     auto PhysicsSystem::set_gravity(const Vector3 &gravity) -> void
     {
         _physics_system.SetGravity(to_jolt(gravity));
+    }
+
+    auto PhysicsSystem::sweep(const Vector3 &start, const Vector3 &end, float sphere_radius) const -> bool
+    {
+        const auto sphere = ::JPH::SphereShape{sphere_radius};
+        const auto displacement = end - start;
+
+        const auto cast = ::JPH::RShapeCast::sFromWorldTransform(
+            &sphere, ::JPH::Vec3::sReplicate(1.f), ::JPH::RMat44::sTranslation(to_jolt(start)), to_jolt(displacement));
+
+        const auto settings = ::JPH::ShapeCastSettings{};
+        auto collector = ::JPH::ClosestHitCollisionCollector<::JPH::CastShapeCollector>{};
+
+        _physics_system.GetNarrowPhaseQuery().CastShape(cast, settings, ::JPH::RVec3::sZero(), collector, _static_broad_phase_layer_filter);
+
+        return collector.HadHit();
     }
 
 }
