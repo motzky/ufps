@@ -494,7 +494,7 @@ namespace ufps
 
         _current_actor = _player_actor.get();
 
-        const auto enemy_transform = Transform{{0.f, 2.f, -10.f}, {.5f, 2.f, .5f}, {}};
+        const auto enemy_transform = Transform{{0.f, 2.f, -10.f}, {.01f}, {{1.f, 0.f, 0.f}, -std::numbers::pi_v<float> / 2.f}};
         _enemy_manager.spawn(enemy_transform, 100.f, _player_actor.get(), *_scene, _window);
 
         _renderer = std::make_unique<DebugRenderer>(_window, *_player_actor);
