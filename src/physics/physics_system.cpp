@@ -108,7 +108,7 @@ namespace ufps
           _debug_renderer{debug_render_mode == DebugRenderMode::ON ? std::make_optional<PhysicsDebugRenderer>() : std::nullopt},
           _mesh_shape_cache{}
     {
-        constexpr auto max_bodies = 2048u;
+        constexpr auto max_bodies = 4096u;
         constexpr auto max_body_mutexes = 0u;
         constexpr auto max_body_pairs = 1024u;
         constexpr auto max_contact_constraints = 1024u;
@@ -152,6 +152,7 @@ namespace ufps
         auto &interface = _physics_system.GetBodyInterface();
 
         const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
+        contract_assert(!body_id.IsInvalid());
 
         auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer);
 
@@ -226,6 +227,7 @@ namespace ufps
             auto &interface = _physics_system.GetBodyInterface();
 
             const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
+            contract_assert(!body_id.IsInvalid());
 
             auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer);
 
