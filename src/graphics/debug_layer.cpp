@@ -172,12 +172,12 @@ namespace ufps
         }
     }
 
-    auto DebugLayer::push_route(std::span<const NavMesh::Node> nodes, DebugLayerType type) -> void
+    auto DebugLayer::push_route(std::span<const NavMesh::Node> nodes, float y_offset, DebugLayerType type) -> void
     {
         auto edge_lines = std::vector<LineData>{};
         edge_lines.reserve(std::ranges::size(nodes) * 2zu);
 
-        static const auto offset = Vector3{0.f, 4.f, 0.f};
+        static const auto offset = Vector3{0.f, y_offset, 0.f};
 
         for (auto i = 0zu; i < std::ranges::size(nodes) - 1zu; ++i)
         {
