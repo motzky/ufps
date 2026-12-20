@@ -146,4 +146,13 @@ namespace ufps
             return object_layer != ObjectLayer::LEVEL_GEOMETRY && object_layer != ObjectLayer::ENEMIES;
         }
     };
+
+    class StaticBroadPhaseLayerFilter : public ::JPH::BroadPhaseLayerFilter
+    {
+    public:
+        auto ShouldCollide(::JPH::BroadPhaseLayer layer) const -> bool override
+        {
+            return BroadPhaseLayer{layer.GetValue()} == BroadPhaseLayer::STATIC;
+        }
+    };
 }
