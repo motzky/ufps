@@ -63,6 +63,10 @@ namespace
         if (!resource_loader.has_resource(t))
         {
             auto pos = t.find(".png");
+            if (pos == std::string::npos)
+            {
+                pos = t.find(".tga");
+            }
             if (pos != std::string::npos)
             {
                 return t.replace(pos, 4uz, ".dds");
@@ -170,13 +174,24 @@ auto main(int argc, char **argv) -> int
 
                             const auto specular_name = model.specular ? get_real_texture_file_name(resource_loader, *model.specular) : ""; // "textures/default_Metallic.dds";
                             const auto roughness_name = model.roughness ? get_real_texture_file_name(resource_loader, *model.roughness) : "";
-                            const auto ao_name = model.ambient_occlusion ? get_real_texture_file_name(resource_loader, *model.ambient_occlusion) : "";
+                            auto ao_name = model.ambient_occlusion ? get_real_texture_file_name(resource_loader, *model.ambient_occlusion) : "";
                             const auto emissive_name = model.emissive_color ? get_real_texture_file_name(resource_loader, *model.emissive_color) : "";
 
                             insert_name_if_not_emtpy(texture_names, albedo_name);
                             insert_name_if_not_emtpy(texture_names, normal_name);
                             insert_name_if_not_emtpy(texture_names, specular_name);
                             insert_name_if_not_emtpy(texture_names, roughness_name);
+                            if (ao_name.empty() && name == "Sci_Fi_Character_01_Mesh.fbx")
+                            {
+                                // if fbx was exported from Blender then AO name is empty, howerver
+                                // <modelname>_AO.dds may yet exist on disk
+
+                                ao_name = get_real_texture_file_name(resource_loader, "textures/Sci_Fi_Characters_01_Ao.dds");
+                                // TODO
+                                // if(resource_loader.has_resource(std::format("{}_AO.dds", name)))
+                                // {
+                                // }
+                            }
                             insert_name_if_not_emtpy(texture_names, ao_name);
                             insert_name_if_not_emtpy(texture_names, emissive_name);
 
