@@ -16,7 +16,6 @@
 #include <assimp/scene.h>
 
 #include "graphics/mesh_data.h"
-#include "graphics/model_data.h"
 #include "graphics/utils.h"
 #include "log.h"
 #include "utils/data_buffer.h"
@@ -120,7 +119,7 @@ namespace
     }
 }
 
-auto load_model(std::string file_name, ufps::DataBufferView model_data, std::string format) -> std::tuple<std::string, std::vector<ufps::ModelData>>
+auto load_model(std::string file_name, ufps::DataBufferView model_data, std::string format) -> std::tuple<std::string, std::vector<ModelData>>
 {
     if (ufps::config::log_assimp)
     {
@@ -162,7 +161,7 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
 
     const auto model_name = file_name.empty() ? std::string{loaded_meshes.front()->mName.C_Str()} : file_name;
 
-    auto models = std::vector<ufps::ModelData>{};
+    auto models = std::vector<ModelData>{};
 
     for (const auto &[index, mesh] : loaded_meshes | std::views::enumerate)
     {
@@ -265,7 +264,7 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
             std::views::join |
             std::ranges::to<std::vector>();
 
-        auto model = ufps::ModelData{
+        auto model = ModelData{
             .mesh_data = {.vertices = vertices(positions, normals, tangents, bitangents, uvs),
                           .indices = std::move(indices)},
             .albedo = std::nullopt,
