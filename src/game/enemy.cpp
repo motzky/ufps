@@ -88,30 +88,57 @@ namespace ufps
         transform.position = controller->position();
         set_transform(transform);
 
-        if (std::ranges::empty(_current_route))
+        switch (_state)
         {
-            _route = random_route(transform.position);
-            _current_route = _route;
+            using enum State;
+        case FLEE:
+        case ROAMING:
+        {
+            if (std::ranges::empty(_current_route))
+            {
+                _route = random_route(transform.position);
+                _current_route = _route;
+            }
+
+            contract_assert(!std::ranges::empty(_current_route));
+
+            auto walk_direction = Vector3::normalize(_current_route.front().position - transform.position);
+            walk_direction.y = 0.f;
+            controller->set_walk_direction(walk_direction);
+
+            dl.push_route(_route, transform.position.y, DebugLayerType::DEBUG);
+            dl.push_route(_route, transform.position.y, DebugLayerType::DEFAULT);
+
+            if (Vector3::distance(transform.position, _current_route.front().position) < .1f)
+            {
+                _current_route = _current_route.subspan(1zu);
+            }
+            break;
+        }
+        case AGGRO:
+        {
+            auto walk_direction = Vector3::normalize(_player->transform().position - transform.position);
+            walk_direction.y = 0.f;
+            controller->set_walk_direction(walk_direction);
+
+            break;
+        }
         }
 
-        contract_assert(!std::ranges::empty(_current_route));
-
-        auto walk_direction = Vector3::normalize(_current_route.front().position - transform.position);
-        walk_direction.y = 0.f;
-        controller->set_walk_direction(walk_direction);
-
-        dl.push_route(_route, transform.position.y, DebugLayerType::DEBUG);
-        dl.push_route(_route, transform.position.y, DebugLayerType::DEFAULT);
-
-        if (Vector3::distance(transform.position, _current_route.front().position) < .1f)
+        if (_health < .25f * _max_health)
         {
-            _current_route = _current_route.subspan(1zu);
+            _state = State::FLEE;
         }
     }
 
     auto Enemy::hit(const Ray &, const IntersectionResult &) -> void
     {
         _health -= 10.f;
+
+        if (_state == State::ROAMING)
+        {
+            _state = State::AGGRO;
+        }
     }
 
     Enemy::operator bool() const

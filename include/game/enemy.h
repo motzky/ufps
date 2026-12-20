@@ -21,6 +21,8 @@ namespace ufps
         enum class State
         {
             ROAMING,
+            AGGRO,
+            FLEE,
         };
 
     public:
