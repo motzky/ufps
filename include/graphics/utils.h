@@ -2,14 +2,12 @@
 
 #include <concepts>
 #include <cstddef>
-#include <ranges>
 #include <string_view>
 #include <type_traits>
 #include <vector>
 
 #include "graphics/opengl.h"
 #include "graphics/texture_data.h"
-#include "graphics/vertex_data.h"
 #include "log.h"
 #include "resources/resource_loader.h"
 
@@ -48,15 +46,5 @@ namespace ufps
 
     auto load_texture(ResourceLoader &resource_loader, std::string id, bool is_srgb) -> TextureData;
     auto load_texture(DataBufferView image_data, bool is_srgb) -> TextureData;
-
-    template <class... Args>
-    constexpr auto vertices(Args &&...args) -> std::vector<ufps::VertexData>
-    {
-        return std::views::zip_transform(
-                   []<class... A>(A &&...a)
-                   { return ufps::VertexData{std::forward<A>(a)...}; },
-                   std::forward<Args>(args)...) |
-               std::ranges::to<std::vector>();
-    }
 
 }
