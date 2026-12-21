@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 
+#include "animation/skeleton_manager.h"
 #include "core/service_locator.h"
 #include "graphics/mesh_manager.h"
 #include "graphics/mesh_view.h"
@@ -54,7 +55,8 @@ namespace ufps
             std::uint64_t emissive_texture_bindless_handle,
             bool normal_compressed,
             float opacity,
-            float emissive_intensity);
+            float emissive_intensity,
+            SkeletonHandle skeleton_handle = {});
 
         constexpr auto group_name() const -> std::string_view;
         constexpr auto mesh_view() const -> MeshView;
@@ -68,6 +70,7 @@ namespace ufps
         constexpr auto opacity() const -> float;
         constexpr auto emissive_intensity() const -> float;
         constexpr auto aabb() const -> const AABB &;
+        constexpr auto skeleton_handle() const -> SkeletonHandle;
 
     private:
         std::string _group_name;
@@ -82,6 +85,7 @@ namespace ufps
         float _opacity;
         float _emissive_intensity;
         AABB _aabb;
+        SkeletonHandle _skeleton_handle;
     };
 
     constexpr RenderEntity::RenderEntity(
@@ -95,7 +99,8 @@ namespace ufps
         std::uint64_t emissive_texture_bindless_handle,
         bool normal_compressed,
         float opacity,
-        float emissive_intensity)
+        float emissive_intensity,
+        SkeletonHandle skeleton_handle)
         : _group_name{group_name},
           _mesh_view{mesh_view},
           _albedo_texture_bindless_handle{albedo_texture_bindless_handle},
@@ -107,7 +112,8 @@ namespace ufps
           _normal_compressed{normal_compressed},
           _opacity{opacity},
           _emissive_intensity{emissive_intensity},
-          _aabb{impl::calculate_aabb(mesh_view)}
+          _aabb{impl::calculate_aabb(mesh_view)},
+          _skeleton_handle{skeleton_handle}
 
     {
     }
@@ -170,6 +176,11 @@ namespace ufps
     constexpr auto RenderEntity::aabb() const -> const AABB &
     {
         return _aabb;
+    }
+
+    constexpr auto RenderEntity::skeleton_handle() const -> SkeletonHandle
+    {
+        return _skeleton_handle;
     }
 
 }
