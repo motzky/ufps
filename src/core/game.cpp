@@ -185,9 +185,9 @@ namespace
     {
         const auto time_logger = ufps::TimeLogger{};
 
-        auto &&[rem, mesh_manager, texture_manager, resource_loader] = ufps::services<ufps::RenderEntityManager, ufps::MeshManager, ufps::TextureManager, ufps::ResourceLoader>();
+        auto &&[rem, mm, tm, rl, sm] = ufps::services<ufps::RenderEntityManager, ufps::MeshManager, ufps::TextureManager, ufps::ResourceLoader, ufps::SkeletonManager>();
 
-        const auto model_manifest_str = resource_loader.load_string("configs/model_manifest.yaml");
+        const auto model_manifest_str = rl.load_string("configs/model_manifest.yaml");
         const auto model_manifest = ufps::yaml::deserialize<ufps::ModelManifestDescription>(model_manifest_str);
         ensure(model_manifest);
 
@@ -200,26 +200,26 @@ namespace
 
                 const auto albedo_index = albedo_name.empty()
                                               ? 65567
-                                              : texture_manager.bindless_handle(albedo_name);
+                                              : tm.bindless_handle(albedo_name);
 
                 const auto normal_index = normal_name.empty()
                                               ? 65567
-                                              : texture_manager.bindless_handle(normal_name);
+                                              : tm.bindless_handle(normal_name);
                 const auto specular_index = specular_name.empty()
                                                 ? 65567
-                                                : texture_manager.bindless_handle(specular_name);
+                                                : tm.bindless_handle(specular_name);
 
                 const auto roughness_index = roughness_name.empty()
                                                  ? 65567
-                                                 : texture_manager.bindless_handle(roughness_name);
+                                                 : tm.bindless_handle(roughness_name);
 
                 const auto ao_index = ao_name.empty()
                                           ? 65567
-                                          : texture_manager.bindless_handle(ao_name);
+                                          : tm.bindless_handle(ao_name);
 
                 const auto emissive_index = emissive_name.empty()
                                                 ? 65567
-                                                : texture_manager.bindless_handle(emissive_name);
+                                                : tm.bindless_handle(emissive_name);
 
                 render_entities.push_back(
                     {name,
@@ -232,40 +232,41 @@ namespace
                      emissive_index,
                      normal_compressed,
                      opacity,
-                     emissive_intensity});
+                     emissive_intensity,
+                     sm[name]});
             }
             rem.register_group(name, std::move(render_entities));
         }
 
-        const auto cube_mesh_views = mesh_manager.load("cube", std::vector{ufps::shapes::cube()});
+        const auto cube_mesh_views = mm.load("cube", std::vector{ufps::shapes::cube()});
         rem.register_group(
             "cube",
             {{"cube",
               cube_mesh_views.front(),
-              texture_manager.bindless_handle("textures/default_BaseColor.dds"),
-              texture_manager.bindless_handle("textures/default_Normal.dds"),
-              texture_manager.bindless_handle("textures/default_Metallic.dds"),
-              texture_manager.bindless_handle("textures/default_Roughness.dds"),
-              texture_manager.bindless_handle("textures/default_AO.dds"),
-              texture_manager.bindless_handle("textures/default_Emissive.dds"),
+              tm.bindless_handle("textures/default_BaseColor.dds"),
+              tm.bindless_handle("textures/default_Normal.dds"),
+              tm.bindless_handle("textures/default_Metallic.dds"),
+              tm.bindless_handle("textures/default_Roughness.dds"),
+              tm.bindless_handle("textures/default_AO.dds"),
+              tm.bindless_handle("textures/default_Emissive.dds"),
               true,
               1.f,
               0.f}});
 
         const auto mesh_data = std::vector{ufps::shapes::sprite()};
-        const auto mesh_views = mesh_manager.load("sprite", mesh_data);
+        const auto mesh_views = mm.load("sprite", mesh_data);
 
         rem.register_group(
             "sprite",
             {{
                 "sprite",
                 mesh_views.front(),
-                texture_manager.bindless_handle("textures/default_BaseColor.dds"),
-                texture_manager.bindless_handle("textures/default_Normal.dds"),
-                texture_manager.bindless_handle("textures/default_Metallic.dds"),
-                texture_manager.bindless_handle("textures/default_Roughness.dds"),
-                texture_manager.bindless_handle("textures/default_AO.dds"),
-                texture_manager.bindless_handle("textures/default_Emissive.dds"),
+                tm.bindless_handle("textures/default_BaseColor.dds"),
+                tm.bindless_handle("textures/default_Normal.dds"),
+                tm.bindless_handle("textures/default_Metallic.dds"),
+                tm.bindless_handle("textures/default_Roughness.dds"),
+                tm.bindless_handle("textures/default_AO.dds"),
+                tm.bindless_handle("textures/default_Emissive.dds"),
                 true,
                 1.f,
                 0.f,
