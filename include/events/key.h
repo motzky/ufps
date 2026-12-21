@@ -24,6 +24,8 @@ namespace ufps
 
         LSHIFT = 0x154,
         LCTRL = 0x155,
+
+        LALT = 0x156,
 #endif
 
 #ifdef _WIN32
@@ -143,7 +145,6 @@ namespace ufps
         F12 = 0x12d,
 
 #endif
-
     };
 
     enum class KeyState
@@ -182,6 +183,8 @@ namespace ufps
             return "RSHIFT";
         case LCTRL:
             return "LCTRL";
+        case LALT:
+            return "LALT";
         case ESC:
             return "ESC";
         case SPACE:

@@ -60,6 +60,8 @@ namespace ufps
         constexpr auto set(KeyEvent event) -> void
         {
             const auto index = impl::to_index(event.key());
+            // log::debug("raw key: {}, index: {}", event.key(), index);
+            contract_assert(index < _map.size());
             _map.set(index, event.state() == KeyState::DOWN);
         }
 
