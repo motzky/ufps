@@ -131,7 +131,7 @@ namespace
     }
 }
 
-auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string_view name) -> std::optional<std::tuple<ufps::Skeleton, VertexBoneMap>>;
+auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string name) -> std::optional<std::tuple<ufps::Skeleton, VertexBoneMap>>;
 
 struct SkeletonBuilder
 {
@@ -169,9 +169,9 @@ struct SkeletonBuilder
     }
 };
 
-auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string_view name) -> std::optional<std::tuple<ufps::Skeleton, VertexBoneMap>>
+auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string name) -> std::optional<std::tuple<ufps::Skeleton, VertexBoneMap>>
 {
-    ufps::log::info("trying to load skeleton for: {}", name);
+    ufps::log::info("trying to load skeleton: {}", name);
 
     auto stack = std::stack<std::tuple<const ::aiNode *, std::optional<std::size_t>>>{};
     stack.emplace(scene->mRootNode, std::nullopt);
@@ -221,7 +221,7 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string_vie
         }
 
         nodes.push_back({
-            .name = std::string{name},
+            .name = name,
             .bind_local = root_transform_mat * to_native_mat(node->mTransformation),
             .inverse_bind = inverse_bind,
             .parent = parent,
@@ -386,7 +386,7 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
         auto weights = std::vector<std::array<ufps::Weight, 4zu>>(std::ranges::size(positions));
 
         auto skeleton = std::optional<ufps::Skeleton>{};
-        if (const auto skeleton_data = load_skeleton(scene, mesh, std::format("{}_{}", file_name, mesh->mName.C_Str())); skeleton_data)
+        if (const auto skeleton_data = load_skeleton(scene, mesh, mesh->mName.C_Str()); skeleton_data)
         {
             const auto &[loaded_skeleton, vertex_bone_map] = *skeleton_data;
             skeleton = std::move(loaded_skeleton);
