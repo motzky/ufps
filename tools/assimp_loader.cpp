@@ -137,7 +137,9 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
 
     auto flags = ::aiPostProcessSteps::aiProcess_Triangulate | ::aiPostProcessSteps::aiProcess_FlipUVs | ::aiPostProcessSteps::aiProcess_CalcTangentSpace;
 
-    if (file_name == "SciFiRifle01_1.fbx")
+    if (file_name == "SciFiRifle01_1.fbx" ||
+        file_name == "Sci_Fi_Character_01_Mesh.fbx" ||
+        file_name == "Sci_Fi_Character_03_Mesh.fbx")
     {
         flags |= ::aiPostProcessSteps::aiProcess_PreTransformVertices;
     }

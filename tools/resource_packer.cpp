@@ -254,7 +254,9 @@ auto main(int argc, char **argv) -> int
                 manifest.textures[t] = {
                     .offset = static_cast<std::uint32_t>(offset),
                     .size = static_cast<std::uint32_t>(size),
-                    .is_srgb = t.contains("BaseColor") || t.contains("_BC"),
+                    .is_srgb = t.contains("BaseColor") ||
+                               t.contains("_BC") ||
+                               (t.contains("Sci_Fi_Char") && t.contains("_Albedo")),
                 };
 
                 offset += size;
