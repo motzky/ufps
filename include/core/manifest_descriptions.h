@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "animation/skeleton.h"
 #include "graphics/mesh_view.h"
 #include "utils/string_unordered_map.h"
 
@@ -38,5 +39,16 @@ namespace ufps
     struct TextureManifestDescription
     {
         StringUnorderedMap<TextureManifest> textures;
+    };
+
+    struct SkeletonManifest
+    {
+        std::size_t offset;
+        std::size_t size;
+    };
+
+    struct SkeletonManifestDescription
+    {
+        StringUnorderedMap<SkeletonManifest> skeletons;
     };
 }

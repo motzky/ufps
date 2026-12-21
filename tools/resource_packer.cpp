@@ -1,10 +1,13 @@
 #include <filesystem>
 #include <fstream>
 #include <ranges>
+#include <span>
+#include <unordered_map>
 #include <unordered_set>
 
 #include <yaml-cpp/yaml.h>
 
+#include "animation/skeleton.h"
 #include "core/manifest_descriptions.h"
 #include "graphics/utils.h"
 #include "log.h"
@@ -85,6 +88,24 @@ namespace
 
         texture_names.insert(texture);
     }
+
+    template <class T>
+    auto write_blob(const T &data, const std::filesystem::path &output_blobs_dir, std::string_view file_name) -> void
+    {
+        const auto compressed_data = ufps::compress(std::as_bytes(std::span(std::ranges::data(data), std::ranges::size(data))));
+        ufps::ensure(compressed_data);
+
+        const auto data_path = output_blobs_dir / file_name;
+        auto data_file = std::ofstream{data_path, std::ios::binary};
+        data_file.write(reinterpret_cast<const char *>(compressed_data->data()), compressed_data->size());
+
+        ufps::log::info(
+            "wrote {}, data: {} objects: {} bytes, compression ratio: {:.2f}%",
+            data_path,
+            format_size(compressed_data->size()),
+            format_file_size(compressed_data->size()),
+            100.f * compressed_data->size() / (data.size() * sizeof(T)));
+    }
 }
 
 auto main(int argc, char **argv) -> int
@@ -119,6 +140,8 @@ auto main(int argc, char **argv) -> int
         auto vertex_data = std::vector<ufps::VertexData>{};
         auto index_data = std::vector<std::uint32_t>{};
 
+        auto skeleton_data = std::vector<ufps::Skeleton::Node>{};
+
         auto texture_names = std::unordered_set<std::string>{
             "textures/default_BaseColor.dds",
             "textures/default_Normal.dds",
@@ -132,179 +155,161 @@ auto main(int argc, char **argv) -> int
             "textures/bullet_hole4.dds",
         };
 
+        auto model_manifest = ufps::ModelManifestDescription{};
+        auto texture_manifest = ufps::TextureManifestDescription{};
+        auto skeleton_manifest = ufps::SkeletonManifestDescription{};
+
+        for (const auto &m : models)
         {
-            auto manifest = ufps::ModelManifestDescription{};
+            ufps::log::debug("found model resource: {}", m);
+            const auto path = std::filesystem::path{m};
 
-            for (const auto &m : models)
+            const auto &[name, sub_models] = load_model(path.filename().string(), resource_loader.load_data_buffer(m), "fbx");
+
+            if (sub_models.empty())
             {
-                ufps::log::debug("found model resource: {}", m);
-                const auto path = std::filesystem::path{m};
-
-                const auto &[name, sub_models] = load_model(path.filename().string(), resource_loader.load_data_buffer(m), "fbx");
-
-                if (sub_models.empty())
-                {
-                    ufps::log::warn("model {} has no submodels, skipping", name);
-                    continue;
-                }
-
-                manifest.models[name] =
-                    sub_models |
-                    std::views::transform(
-                        [&](const auto &model)
-                        {
-                            const auto &mesh_data = model.mesh_data;
-                            const auto vertex_count = mesh_data.vertices.size();
-                            const auto index_count = mesh_data.indices.size();
-
-                            const auto albedo_name = model.albedo && !model.albedo->ends_with(".psd") ? get_real_texture_file_name(resource_loader, *model.albedo) : ""; // "textures/default_BaseColor.dds";
-
-                            auto normal_name = std::string{};
-                            auto normal_compressed = false;
-                            if (model.normal)
-                            {
-                                normal_name = get_real_texture_file_name(resource_loader, *model.normal);
-                                normal_compressed = !resource_loader.has_resource(*model.normal);
-                            }
-                            // else
-                            // {
-                            //     normal_name = "textures/default_Normal.dds";
-                            //     normal_compressed = true;
-                            // }
-
-                            const auto specular_name = model.specular ? get_real_texture_file_name(resource_loader, *model.specular) : ""; // "textures/default_Metallic.dds";
-                            const auto roughness_name = model.roughness ? get_real_texture_file_name(resource_loader, *model.roughness) : "";
-                            auto ao_name = model.ambient_occlusion ? get_real_texture_file_name(resource_loader, *model.ambient_occlusion) : "";
-                            const auto emissive_name = model.emissive_color ? get_real_texture_file_name(resource_loader, *model.emissive_color) : "";
-
-                            insert_name_if_not_emtpy(texture_names, albedo_name);
-                            insert_name_if_not_emtpy(texture_names, normal_name);
-                            insert_name_if_not_emtpy(texture_names, specular_name);
-                            insert_name_if_not_emtpy(texture_names, roughness_name);
-                            if (ao_name.empty() && name == "Sci_Fi_Character_01_Mesh.fbx")
-                            {
-                                // if fbx was exported from Blender then AO name is empty, howerver
-                                // <modelname>_AO.dds may yet exist on disk
-
-                                ao_name = get_real_texture_file_name(resource_loader, "textures/Sci_Fi_Characters_01_Ao.dds");
-                                // TODO
-                                // if(resource_loader.has_resource(std::format("{}_AO.dds", name)))
-                                // {
-                                // }
-                            }
-                            insert_name_if_not_emtpy(texture_names, ao_name);
-                            insert_name_if_not_emtpy(texture_names, emissive_name);
-
-                            const auto res = ufps::ModelManifest{
-                                .mesh_view =
-                                    {
-                                        .vertex_offset = static_cast<std::uint32_t>(vertex_offset),
-                                        .vertex_count = static_cast<std::uint32_t>(mesh_data.vertices.size()),
-                                        .index_offset = static_cast<std::uint32_t>(index_offset),
-                                        .index_count = static_cast<std::uint32_t>(mesh_data.indices.size()),
-                                    },
-                                .albedo_texture = albedo_name,
-                                .normal_texture = normal_name,
-                                .specular_texture = specular_name,
-                                .roughness_texture = roughness_name,
-                                .ambient_occlusion_texture = ao_name,
-                                .emissive_color_texture = emissive_name,
-                                .normal_compressed = normal_compressed,
-                                .opacity = model.opacity,
-                                .emissive_intensity = model.emissive_intensity};
-
-                            vertex_data.append_range(mesh_data.vertices);
-                            index_data.append_range(mesh_data.indices);
-
-                            vertex_offset += vertex_count;
-                            index_offset += index_count;
-
-                            return res;
-                        }) |
-                    std::ranges::to<std::vector>();
+                ufps::log::warn("model {} has no submodels, skipping", name);
+                continue;
             }
 
-            const auto manifest_path = output_configs_dir / "model_manifest.yaml";
-            auto manifest_file = std::ofstream{manifest_path};
-            manifest_file << ufps::yaml::serialize(manifest).value();
+            for (const auto &sub_model : sub_models)
+            {
+                if (const auto skeleton = sub_model.skeleton; skeleton)
+                {
+                    ufps::log::debug("skeleton {}", skeleton->name());
+                    const auto nodes = skeleton->nodes();
+                    skeleton_manifest.skeletons[std::string{skeleton->name()}] = ufps::SkeletonManifest{
+                        .offset = std::ranges::size(skeleton_data),
+                        .size = std::ranges::size(nodes),
+                    };
+                    skeleton_data.append_range(nodes);
+                }
+            }
+
+            model_manifest.models[name] =
+                sub_models |
+                std::views::transform(
+                    [&](const auto &model)
+                    {
+                        const auto &mesh_data = model.mesh_data;
+                        const auto vertex_count = mesh_data.vertices.size();
+                        const auto index_count = mesh_data.indices.size();
+
+                        const auto albedo_name = model.albedo && !model.albedo->ends_with(".psd") ? get_real_texture_file_name(resource_loader, *model.albedo) : ""; // "textures/default_BaseColor.dds";
+
+                        auto normal_name = std::string{};
+                        auto normal_compressed = false;
+                        if (model.normal)
+                        {
+                            normal_name = get_real_texture_file_name(resource_loader, *model.normal);
+                            normal_compressed = !resource_loader.has_resource(*model.normal);
+                        }
+                        // else
+                        // {
+                        //     normal_name = "textures/default_Normal.dds";
+                        //     normal_compressed = true;
+                        // }
+
+                        const auto specular_name = model.specular ? get_real_texture_file_name(resource_loader, *model.specular) : ""; // "textures/default_Metallic.dds";
+                        const auto roughness_name = model.roughness ? get_real_texture_file_name(resource_loader, *model.roughness) : "";
+                        auto ao_name = model.ambient_occlusion ? get_real_texture_file_name(resource_loader, *model.ambient_occlusion) : "";
+                        const auto emissive_name = model.emissive_color ? get_real_texture_file_name(resource_loader, *model.emissive_color) : "";
+
+                        insert_name_if_not_emtpy(texture_names, albedo_name);
+                        insert_name_if_not_emtpy(texture_names, normal_name);
+                        insert_name_if_not_emtpy(texture_names, specular_name);
+                        insert_name_if_not_emtpy(texture_names, roughness_name);
+                        if (ao_name.empty() && name == "Sci_Fi_Character_01_Mesh.fbx")
+                        {
+                            // if fbx was exported from Blender then AO name is empty, howerver
+                            // <modelname>_AO.dds may yet exist on disk
+
+                            ao_name = get_real_texture_file_name(resource_loader, "textures/Sci_Fi_Characters_01_Ao.dds");
+                            // TODO
+                            // if(resource_loader.has_resource(std::format("{}_AO.dds", name)))
+                            // {
+                            // }
+                        }
+                        insert_name_if_not_emtpy(texture_names, ao_name);
+                        insert_name_if_not_emtpy(texture_names, emissive_name);
+
+                        const auto res = ufps::ModelManifest{
+                            .mesh_view =
+                                {
+                                    .vertex_offset = static_cast<std::uint32_t>(vertex_offset),
+                                    .vertex_count = static_cast<std::uint32_t>(mesh_data.vertices.size()),
+                                    .index_offset = static_cast<std::uint32_t>(index_offset),
+                                    .index_count = static_cast<std::uint32_t>(mesh_data.indices.size()),
+                                },
+                            .albedo_texture = albedo_name,
+                            .normal_texture = normal_name,
+                            .specular_texture = specular_name,
+                            .roughness_texture = roughness_name,
+                            .ambient_occlusion_texture = ao_name,
+                            .emissive_color_texture = emissive_name,
+                            .normal_compressed = normal_compressed,
+                            .opacity = model.opacity,
+                            .emissive_intensity = model.emissive_intensity};
+
+                        vertex_data.append_range(mesh_data.vertices);
+                        index_data.append_range(mesh_data.indices);
+
+                        vertex_offset += vertex_count;
+                        index_offset += index_count;
+
+                        return res;
+                    }) |
+                std::ranges::to<std::vector>();
         }
+
+        const auto manifest_path = output_configs_dir / "model_manifest.yaml";
+        auto manifest_file = std::ofstream{manifest_path};
+        manifest_file << *ufps::yaml::serialize(model_manifest);
+
+        const auto skeleton_manifest_path = output_configs_dir / "skeleton_manifest.yaml";
+        auto skeleton_manifest_file = std::ofstream{skeleton_manifest_path};
+        skeleton_manifest_file << *ufps::yaml::serialize(skeleton_manifest);
 
         ufps::log::info("finished packing models, packing textures");
         auto texture_blob = ufps::DataBuffer{};
 
+        auto offset = 0zu;
+
+        for (const auto &t : texture_names)
         {
-            auto manifest = ufps::TextureManifestDescription{};
-
-            auto offset = 0zu;
-
-            for (const auto &t : texture_names)
+            if (t.ends_with(".psd"))
             {
-                if (t.ends_with(".psd"))
-                {
-                    ufps::log::debug("skipping Photoshop file {}", t);
-                    continue;
-                }
-
-                auto real_t = get_real_texture_file_name(resource_loader, t);
-                const auto texture_data = resource_loader.load_data_buffer(real_t);
-                const auto size = texture_data.size();
-
-                texture_blob.append_range(std::as_bytes(std::span{texture_data.data(), size}));
-
-                manifest.textures[t] = {
-                    .offset = static_cast<std::uint32_t>(offset),
-                    .size = static_cast<std::uint32_t>(size),
-                    .is_srgb = t.contains("BaseColor") ||
-                               t.contains("_BC") ||
-                               (t.contains("Sci_Fi_Char") && t.contains("_Albedo")),
-                };
-
-                offset += size;
+                ufps::log::debug("skipping Photoshop file {}", t);
+                continue;
             }
 
-            const auto manifest_path = output_configs_dir / "texture_manifest.yaml";
-            auto manifest_file = std::ofstream{manifest_path};
+            auto real_t = get_real_texture_file_name(resource_loader, t);
+            const auto texture_data = resource_loader.load_data_buffer(real_t);
+            const auto size = texture_data.size();
 
-            manifest_file << ufps::yaml::serialize(manifest).value();
+            texture_blob.append_range(std::as_bytes(std::span{texture_data.data(), size}));
+
+            texture_manifest.textures[t] = {
+                .offset = static_cast<std::uint32_t>(offset),
+                .size = static_cast<std::uint32_t>(size),
+                .is_srgb = t.contains("BaseColor") ||
+                           t.contains("_BC") ||
+                           (t.contains("Sci_Fi_Char") && t.contains("_Albedo")),
+            };
+
+            offset += size;
         }
+
+        const auto texture_manifest_path = output_configs_dir / "texture_manifest.yaml";
+        auto texture_manifest_file = std::ofstream{texture_manifest_path};
+        texture_manifest_file << *ufps::yaml::serialize(texture_manifest);
 
         ufps::log::info("finished packing textures, writing to disk");
 
-        const auto compressed_vertex_data = ufps::compress(std::as_bytes(std::span{vertex_data.data(), vertex_data.size()}));
-
-        const auto vertex_data_path = output_blobs_dir / "vertex_data.bin";
-        auto vertex_data_file = std::ofstream{vertex_data_path, std::ios::binary};
-        vertex_data_file.write(reinterpret_cast<const char *>(compressed_vertex_data.data()), compressed_vertex_data.size());
-
-        ufps::log::info(
-            "wrote vertex data: {} vertices, {} bytes, compression ratio: {:.2f}%",
-            format_size(vertex_data.size()),
-            format_file_size(compressed_vertex_data.size()),
-            100.f * compressed_vertex_data.size() / (vertex_data.size() * sizeof(ufps::VertexData)));
-
-        const auto compressed_index_data = ufps::compress(std::as_bytes(std::span{index_data.data(), index_data.size()}));
-
-        const auto index_data_path = output_blobs_dir / "index_data.bin";
-        auto index_data_file = std::ofstream{index_data_path, std::ios::binary};
-        index_data_file.write(reinterpret_cast<const char *>(compressed_index_data.data()), compressed_index_data.size());
-
-        ufps::log::info(
-            "wrote index data: {} indices, {} bytes, compression ratio: {:.2f}%",
-            format_size(index_data.size()),
-            format_file_size(compressed_index_data.size()),
-            100.f * compressed_index_data.size() / (index_data.size() * sizeof(std::uint32_t)));
-
-        const auto compressed_texture_blob = ufps::compress(texture_blob);
-
-        const auto texture_blob_path = output_blobs_dir / "texture_data.bin";
-        auto texture_blob_file = std::ofstream{texture_blob_path, std::ios::binary};
-        texture_blob_file.write(reinterpret_cast<const char *>(compressed_texture_blob.data()), compressed_texture_blob.size());
-
-        ufps::log::info(
-            "wrote texture blob: {} textures, {} bytes, compression ratio: {:.2f}%",
-            format_size(texture_names.size()),
-            format_file_size(compressed_texture_blob.size()),
-            100.f * compressed_texture_blob.size() / texture_blob.size());
+        write_blob(vertex_data, output_blobs_dir, "vertex_data.bin");
+        write_blob(index_data, output_blobs_dir, "index_data.bin");
+        write_blob(texture_blob, output_blobs_dir, "texture_data.bin");
+        write_blob(skeleton_data, output_blobs_dir, "skeleton_data.bin");
     }
     catch (const ufps::Exception &e)
     {
