@@ -26,6 +26,12 @@ namespace ufps
     {
     }
 
+    Skeleton::Skeleton(std::string_view name, std::span<Node> nodes)
+        : _name{name},
+          _nodes{std::ranges::cbegin(nodes), std::ranges::cend(nodes)}
+    {
+    }
+
     Skeleton::Skeleton(const Description &desc)
         : Skeleton{desc.name, desc.nodes}
     {
