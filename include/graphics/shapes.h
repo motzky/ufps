@@ -104,8 +104,11 @@ namespace ufps::shapes
             // Bottom face
             20, 21, 22, 22, 23, 20};
 
-        auto vs = ufps::MeshData{.vertices = vertices(positions, normals, normals, normals, uvs),
-                                 .indices = std::move(indices)};
+        auto weights = std::vector<std::array<Weight, 4zu>>(std::ranges::size(positions));
+
+        auto vs = ufps::MeshData{
+            .vertices = vertices(positions, normals, normals, normals, uvs, weights),
+            .indices = std::move(indices)};
 
         for (const auto &indices : std::views::chunk(vs.indices, 3))
         {
@@ -149,7 +152,9 @@ namespace ufps::shapes
         const ufps::UV uvs[] = {{0.0f, 1.0f}, {0.0f, 0.0f}, {1.0f, 0.0f}, {1.0f, 1.0f}};
 
         auto indices = std::vector<std::uint32_t>{0, 1, 2, 0, 2, 3};
-        return {.vertices = vertices(positions, positions, positions, positions, uvs),
+        auto weights = std::vector<std::array<Weight, 4zu>>(std::ranges::size(positions));
+
+        return {.vertices = vertices(positions, positions, positions, positions, uvs, weights),
                 .indices = std::move(indices)};
     }
 }
