@@ -15,6 +15,8 @@ namespace ufps
     class SkeletonManager : public StorageManager<Skeleton>
     {
     public:
+        using StorageManager<Skeleton>::operator[];
+
         constexpr auto operator[](std::string_view name) const -> SkeletonHandle;
     };
 
