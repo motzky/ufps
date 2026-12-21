@@ -82,4 +82,9 @@ namespace ufps
             .name = _name,
             .nodes = _nodes};
     }
+
+    auto Skeleton::nodes() const -> std::span<const Node>
+    {
+        return _nodes;
+    }
 }
