@@ -19,7 +19,7 @@ namespace ufps
     struct Weight
     {
         std::uint32_t bone_index = 0zu;
-        float weight = 0.f;
+        float weight = .25f;
     };
 
     struct VertexData

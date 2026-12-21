@@ -8,6 +8,7 @@
 #include <ranges>
 #include <span>
 #include <string_view>
+#include <vector>
 
 #include "core/camera.h"
 #include "core/camera_manager.h"
@@ -236,7 +237,8 @@ namespace ufps
                                               "shaders/debug_light.vert",
                                               "debug_light_vertex_shader",
                                               "shaders/debug_light.frag",
-                                              "debug_light_fragment_shader")}
+                                              "debug_light_fragment_shader")},
+          _bone_buffer{sizeof(Matrix4), "bone_data_buffer"}
 
     {
         _post_processing_command_buffer.build(_post_process_sprite);
@@ -431,6 +433,9 @@ namespace ufps
 
         auto &&[em, rem] = services<EntityManager, RenderEntityManager>();
 
+        auto current_frame_bone_data = std::vector<Matrix4>{{}};
+        auto current_frame_bone_offset = 1u;
+
         if (type == EntityType::DYNAMIC || scene.check_and_reset_static_dirty())
         {
             const auto get_entities = [&]
@@ -449,26 +454,39 @@ namespace ufps
                     std::views::filter([&rem](const auto &e)
                                        { return rem[e]->opacity() > 0.9999f; }) |
                     std::views::transform(
-                        [&entity, &rem](auto e)
-                        { 
-                        auto sub_entity = rem[e];
-                        contract_assert(sub_entity);
-    
+                        [&](auto e)
+                        {
+                            auto sub_entity = rem[e];
+                            contract_assert(sub_entity);
+
+                            auto bone_offset = 65537u;
+                            if (const auto bone_data = sub_entity->update_bones(); !std::ranges::empty(bone_data))
+                            {
+                                bone_offset = current_frame_bone_offset;
+                                current_frame_bone_offset += std::ranges::size(bone_data);
+                                current_frame_bone_data.append_range(bone_data);
+                            }
+
                             return ObjectData{
-                              .model = entity->transform(),
-                              .albedo_texture_bindless_handle = sub_entity->albedo_texture_bindless_handle(),
-                              .normal_texture_bindless_handle = sub_entity->normal_texture_bindless_handle(),
-                              .specular_texture_bindless_handle = sub_entity->specular_texture_bindless_handle(),
-                              .roughness_texture_bindless_handle = sub_entity->roughness_texture_bindless_handle(),
-                              .ao_texture_bindless_handle = sub_entity->ao_texture_bindless_handle(),
-                              .emissive_texture_bindless_handle = sub_entity->emissive_texture_bindless_handle(),
-                              .opacity = sub_entity->opacity(),
-                              .emissive_strength = sub_entity->emissive_intensity() * entity->emissive_strength(),
-                              .normal_compressed = sub_entity->normal_compressed() ? 1u : 0u,
-                              .pad{},
-                          }; }));
+                                .model = entity->transform(),
+                                .albedo_texture_bindless_handle = sub_entity->albedo_texture_bindless_handle(),
+                                .normal_texture_bindless_handle = sub_entity->normal_texture_bindless_handle(),
+                                .specular_texture_bindless_handle = sub_entity->specular_texture_bindless_handle(),
+                                .roughness_texture_bindless_handle = sub_entity->roughness_texture_bindless_handle(),
+                                .ao_texture_bindless_handle = sub_entity->ao_texture_bindless_handle(),
+                                .emissive_texture_bindless_handle = sub_entity->emissive_texture_bindless_handle(),
+                                .opacity = sub_entity->opacity(),
+                                .emissive_strength = sub_entity->emissive_intensity() * entity->emissive_strength(),
+                                .normal_compressed = sub_entity->normal_compressed() ? 1u : 0u,
+                                .bone_offset = bone_offset,
+                            };
+                        }));
             }
         }
+
+        resize_gpu_buffer(current_frame_bone_data, _bone_buffer);
+        auto bone_writer = BufferWriter{_bone_buffer};
+        bone_writer.write(std::span{std::ranges::data(current_frame_bone_data), std::ranges::size(current_frame_bone_data)});
 
         if (type == EntityType::DYNAMIC)
         {
@@ -486,6 +504,8 @@ namespace ufps
         }
 
         _gbuffer_program.set_uniform(0zu, 1.f);
+
+        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 3, _bone_buffer.native_handle(), _bone_buffer.frame_offset_bytes(), _bone_buffer.size());
 
         if (type == EntityType::DYNAMIC)
         {
@@ -608,7 +628,7 @@ namespace ufps
                                         .opacity = e->opacity(),
                                         .emissive_strength = e->emissive_intensity() * gun->emissive_strength(),
                                         .normal_compressed = e->normal_compressed() ? 1u : 0u,
-                                        .pad{},
+                                        .bone_offset = 65537u,
                                     }; }) |
                            std::ranges::to<std::vector>();
 
@@ -623,6 +643,8 @@ namespace ufps
             _gun_object_data_buffer.native_handle(),
             _gun_object_data_buffer.frame_offset_bytes(),
             _gun_object_data_buffer.size());
+
+        ::glBindBufferRange(GL_SHADER_STORAGE_BUFFER, 3, _bone_buffer.native_handle(), _bone_buffer.frame_offset_bytes(), _bone_buffer.size());
 
         ::glMultiDrawElementsIndirect(
             GL_TRIANGLES,
@@ -798,7 +820,7 @@ namespace ufps
                           .opacity = e->opacity(),
                           .emissive_strength = e->emissive_intensity() * entity->emissive_strength(),
                           .normal_compressed = e->normal_compressed() ? 1u : 0u,
-                          .pad{},
+                          .bone_offset = 65537u,
                       }; }));
             }
         }

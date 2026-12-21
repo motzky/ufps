@@ -18,6 +18,6 @@ namespace ufps
         float opacity;
         float emissive_strength;
         std::uint32_t normal_compressed;
-        std::uint32_t pad;
+        std::uint32_t bone_offset;
     };
 }

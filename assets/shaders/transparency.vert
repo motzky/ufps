@@ -28,8 +28,7 @@ struct ObjectData
     float opacity;
     float emissive_strength;
     uint normal_compressed;
-    uint pad;
-
+    uint bone_offset;
 };
 
 layout(binding = 0, std430) readonly buffer vertices

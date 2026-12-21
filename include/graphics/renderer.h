@@ -111,6 +111,7 @@ namespace ufps
         MultiBuffer<PersistentBuffer> _debug_line_buffer;
         Program _debug_line_program;
         Program _debug_light_program;
+        MultiBuffer<PersistentBuffer> _bone_buffer;
 
     private:
         auto execute_gbuffer_pass(Scene &scene, EntityType type, bool clear) -> void;

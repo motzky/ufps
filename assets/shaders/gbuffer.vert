@@ -28,8 +28,7 @@ struct ObjectData
     float opacity;
     float emissive_strength;
     uint normal_compressed;
-    uint pad;
-
+    uint bone_offset;
 };
 
 layout(binding = 0, std430) readonly buffer vertices
@@ -49,13 +48,36 @@ layout(binding = 2, std430) readonly buffer objects
     ObjectData object_data[];
 };
 
-vec3 get_position(uint index)
+layout(binding = 3, std430) readonly buffer bones
 {
-    return vec3(
+    mat4 bone_pallete[];
+};
+
+layout(location = 0) uniform float u_mask;
+
+vec3 get_position(uint index)
+{    
+    uint bone_offset = object_data[gl_DrawID].bone_offset;
+
+    if(bone_offset >= 65537)
+    {
+        return vec3(
+            data[index].position[0],
+            data[index].position[1],
+            data[index].position[2]
+        );
+    }
+
+    mat4 bone0 = bone_pallete[bone_offset + data[index].weights[0].bone_index] * data[index].weights[0].weight;
+    mat4 bone1 = bone_pallete[bone_offset + data[index].weights[1].bone_index] * data[index].weights[1].weight;
+    mat4 bone2 = bone_pallete[bone_offset + data[index].weights[2].bone_index] * data[index].weights[2].weight;
+    mat4 bone3 = bone_pallete[bone_offset + data[index].weights[3].bone_index] * data[index].weights[3].weight;
+
+    return ((bone0 + bone1 + bone2 + bone3) *vec4(    
         data[index].position[0],
         data[index].position[1],
-        data[index].position[2]
-    );
+        data[index].position[2],
+        1.0)).xyz;
 }
 vec3 get_normal(uint index)
 {
