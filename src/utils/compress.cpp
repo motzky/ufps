@@ -2,12 +2,15 @@
 
 #include <zstd.h>
 
+#include <expected>
+#include <string>
+
 #include "utils/data_buffer.h"
 #include "utils/exception.h"
 
 namespace ufps
 {
-    auto compress(DataBufferView data) -> DataBuffer
+    auto compress(DataBufferView data) -> std::expected<DataBuffer, std::string>
     {
         const auto compressed_buffer_size = ::ZSTD_compressBound(data.size_bytes());
 
@@ -17,7 +20,7 @@ namespace ufps
 
         if (::ZSTD_isError(compressed_size) == 1)
         {
-            throw Exception("failed to decompress data: {}", ::ZSTD_getErrorName(compressed_size));
+            return std::unexpected(std::format("failed to decompress data: {}", ::ZSTD_getErrorName(compressed_size)));
         }
 
         compressed_buffer.resize(compressed_size);
