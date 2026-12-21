@@ -47,6 +47,11 @@ namespace ufps
         std::size_t size;
     };
 
+    struct SkeletonNodeManifest
+    {
+        std::vector<ufps::Skeleton::Node> nodes;
+    };
+
     struct SkeletonManifestDescription
     {
         StringUnorderedMap<SkeletonManifest> skeletons;
