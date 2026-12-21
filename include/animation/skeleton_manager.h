@@ -29,6 +29,8 @@ namespace ufps
                 {
                     return skl->name() == name;
                 }
+
+                return false;
             });
 
         return skeleton == std::ranges::cend(hndls) ? SkeletonHandle{} : *skeleton;
