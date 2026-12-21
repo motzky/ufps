@@ -2,12 +2,14 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <ranges>
 
 #include "animation/skeleton_manager.h"
 #include "core/service_locator.h"
 #include "graphics/mesh_manager.h"
 #include "graphics/mesh_view.h"
 #include "math/aabb.h"
+#include "math/matrix4.h"
 
 namespace ufps
 {
@@ -71,6 +73,7 @@ namespace ufps
         constexpr auto emissive_intensity() const -> float;
         constexpr auto aabb() const -> const AABB &;
         constexpr auto skeleton_handle() const -> SkeletonHandle;
+        constexpr auto update_bones() -> std::span<const Matrix4>;
 
     private:
         std::string _group_name;
@@ -86,6 +89,7 @@ namespace ufps
         float _emissive_intensity;
         AABB _aabb;
         SkeletonHandle _skeleton_handle;
+        std::vector<Matrix4> _bone_data;
     };
 
     constexpr RenderEntity::RenderEntity(
@@ -181,6 +185,27 @@ namespace ufps
     constexpr auto RenderEntity::skeleton_handle() const -> SkeletonHandle
     {
         return _skeleton_handle;
+    }
+
+    constexpr auto RenderEntity::update_bones() -> std::span<const Matrix4>
+    {
+        const auto &[sm] = services<SkeletonManager>();
+
+        const auto skeleton = sm[_skeleton_handle];
+        contract_assert(skeleton);
+
+        if (std::ranges::size(_bone_data) != std::ranges::size(skeleton->nodes()))
+        {
+            _bone_data.resize(std::ranges::size(skeleton->nodes()));
+        }
+
+        for (const auto &[index, node] : std::views::enumerate(skeleton->nodes()))
+        {
+            const auto parent_transform = node.parent ? _bone_data[*node.parent] : Matrix4{};
+            _bone_data[index] = parent_transform * node.bind_local * node.inverse_bind;
+        }
+
+        return _bone_data;
     }
 
 }
