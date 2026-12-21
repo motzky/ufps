@@ -13,6 +13,7 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "animation/skeleton_manager.h"
 #include "audio/audio_manager.h"
 #include "concurrency/awaitable_manager.h"
 #include "concurrency/task.h"
@@ -139,7 +140,8 @@ namespace
             std::make_unique<ufps::DebugLayer>(),
             std::make_unique<ufps::AudioManager>(*resource_loader),
             std::make_unique<ufps::ParticleManager>(),
-            std::move(resource_loader));
+            std::move(resource_loader),
+            std::make_unique<ufps::SkeletonManager>());
 
         ufps::set_services(services.get());
 
