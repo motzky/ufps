@@ -192,7 +192,10 @@ namespace ufps
         const auto &[sm] = services<SkeletonManager>();
 
         const auto skeleton = sm[_skeleton_handle];
-        contract_assert(skeleton);
+        if (!skeleton)
+        {
+            return {};
+        }
 
         if (std::ranges::size(_bone_data) != std::ranges::size(skeleton->nodes()))
         {
