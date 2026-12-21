@@ -184,6 +184,8 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string_vie
         return std::nullopt;
     }
 
+    const auto root_transform_mat = to_native_mat(scene->mRootNode->mTransformation);
+
     const auto bone_lookup = std::span{mesh->mBones, mesh->mNumBones};
 
     auto vertex_bone_map = VertexBoneMap{};
@@ -220,7 +222,7 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string_vie
 
         nodes.push_back({
             .name = std::string{name},
-            .bind_local = to_native_mat(node->mTransformation),
+            .bind_local = root_transform_mat * to_native_mat(node->mTransformation),
             .inverse_bind = inverse_bind,
             .parent = parent,
         });
