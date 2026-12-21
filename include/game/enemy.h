@@ -23,6 +23,7 @@ namespace ufps
             ROAMING,
             AGGRO,
             FLEE,
+            IDLE,
         };
 
     public:

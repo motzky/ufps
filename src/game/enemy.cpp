@@ -49,7 +49,7 @@ namespace ufps
           _health{initial_health},
           _character_controller_handle{character_controller_handle},
           _player{player},
-          _state{State::ROAMING},
+          _state{State::IDLE},
           _route{},
           _current_route{}
     {
@@ -127,6 +127,8 @@ namespace ufps
 
             break;
         }
+        case IDLE:
+            break;
         }
 
         if (_health < .25f * _max_health)
