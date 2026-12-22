@@ -189,23 +189,29 @@ namespace ufps
 
     constexpr auto RenderEntity::update_bones() -> std::span<const Matrix4>
     {
-        const auto &[sm] = services<SkeletonManager>();
-
-        const auto skeleton = sm[_skeleton_handle];
-        if (!skeleton)
+        if (!_skeleton_handle)
         {
             return {};
         }
+
+        const auto &[sm] = services<SkeletonManager>();
+
+        const auto skeleton = sm[_skeleton_handle];
+        contract_assert(skeleton);
 
         if (std::ranges::size(_bone_data) != std::ranges::size(skeleton->nodes()))
         {
             _bone_data.resize(std::ranges::size(skeleton->nodes()));
         }
 
-        for (const auto &[index, node] : std::views::enumerate(skeleton->nodes()))
+        auto parent_transforms = std::vector<Matrix4>(std::ranges::size(_bone_data));
+        parent_transforms.front() = skeleton->nodes()[0zu].bind_local;
+        _bone_data[0zu] = parent_transforms[0zu] * skeleton->nodes()[0zu].inverse_bind;
+
+        for (const auto &[index, node] : std::views::enumerate(skeleton->nodes()) | std::views::drop(1zu))
         {
-            const auto parent_transform = node.parent ? _bone_data[*node.parent] : Matrix4{};
-            _bone_data[index] = parent_transform * node.bind_local * node.inverse_bind;
+            parent_transforms[index] = parent_transforms[*node.parent] * node.bind_local;
+            _bone_data[index] = parent_transforms[index] * node.inverse_bind;
         }
 
         return _bone_data;
