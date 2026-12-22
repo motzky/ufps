@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstddef>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <meta>
 #include <ranges>
@@ -19,6 +20,7 @@
 #include <backends/imgui_impl_glfw.h>
 #include <backends/imgui_impl_opengl3.h>
 
+#include "animation/skeleton_manager.h"
 #include "core/camera_manager.h"
 #include "core/entity_manager.h"
 #include "core/light_manager.h"
@@ -800,7 +802,7 @@ namespace ufps
         {
             if (::ImGui::Begin("Inspector"))
             {
-                const auto &[tm, em, rem, ps, lm, cm] = services<TextureManager, EntityManager, RenderEntityManager, PhysicsSystem, LightManager, CameraManager>();
+                const auto &[tm, em, rem, ps, lm, cm, sm] = services<TextureManager, EntityManager, RenderEntityManager, PhysicsSystem, LightManager, CameraManager, SkeletonManager>();
 
                 if (auto *selected_entity = std::get_if<EntityHandle>(&_selected))
                 {
@@ -965,7 +967,7 @@ namespace ufps
                         {
                             auto render_entity = rem[handle];
 
-                            const auto header = std::format("render_entity {}", index);
+                            const auto header = std::format("{}", render_entity->group_name());
 
                             if (::ImGui::CollapsingHeader(header.c_str()))
                             {
@@ -988,6 +990,38 @@ namespace ufps
                                 debug_draw_texture(render_entity->roughness_texture_bindless_handle(), true);
                                 debug_draw_texture(render_entity->ao_texture_bindless_handle(), true);
                                 debug_draw_texture(render_entity->emissive_texture_bindless_handle(), false);
+
+                                if (const auto skeleton = sm[render_entity->skeleton_handle()]; skeleton)
+                                {
+                                    const auto nodes = skeleton->nodes();
+
+                                    auto populate_children = std::copyable_function<void(std::size_t)>{};
+                                    populate_children = [&](const std::size_t parent_index)
+                                    {
+                                        static const auto base_flags = ::ImGuiTreeNodeFlags_DrawLinesFull;
+
+                                        if (::ImGui::TreeNodeEx(nodes[parent_index].name.c_str(), base_flags))
+                                        {
+                                            auto children =
+                                                std::views::enumerate(nodes) |
+                                                std::views::filter([&](const auto &e)
+                                                                   { return std::get<1>(e).parent == parent_index; });
+
+                                            for (const auto &[index, _] : children)
+                                            {
+                                                populate_children(index);
+                                            }
+
+                                            ::ImGui::TreePop();
+                                        }
+                                    };
+
+                                    populate_children(0zu);
+                                }
+                                else
+                                {
+                                    ::ImGui::Text("No skeleton");
+                                }
 
                                 ::ImGui::PopID();
                             }
