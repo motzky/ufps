@@ -459,7 +459,7 @@ namespace ufps
                             auto sub_entity = rem[e];
                             contract_assert(sub_entity);
 
-                            auto bone_offset = 65537u;
+                            auto bone_offset = 0u;
                             if (const auto bone_data = sub_entity->update_bones(); !std::ranges::empty(bone_data))
                             {
                                 bone_offset = current_frame_bone_offset;
@@ -628,7 +628,7 @@ namespace ufps
                                         .opacity = e->opacity(),
                                         .emissive_strength = e->emissive_intensity() * gun->emissive_strength(),
                                         .normal_compressed = e->normal_compressed() ? 1u : 0u,
-                                        .bone_offset = 65537u,
+                                        .bone_offset = 0u,
                                     }; }) |
                            std::ranges::to<std::vector>();
 
@@ -820,7 +820,7 @@ namespace ufps
                           .opacity = e->opacity(),
                           .emissive_strength = e->emissive_intensity() * entity->emissive_strength(),
                           .normal_compressed = e->normal_compressed() ? 1u : 0u,
-                          .bone_offset = 65537u,
+                          .bone_offset = 0u,
                       }; }));
             }
         }
