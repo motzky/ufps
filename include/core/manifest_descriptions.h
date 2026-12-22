@@ -12,6 +12,7 @@ namespace ufps
 {
     struct ModelManifest
     {
+        std::string mesh_name;
         MeshView mesh_view;
         std::string albedo_texture;
         std::string normal_texture;

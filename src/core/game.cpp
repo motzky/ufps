@@ -195,7 +195,17 @@ namespace
         {
             auto render_entities = std::vector<ufps::RenderEntity>{};
 
-            for (const auto &[mesh_view, albedo_name, normal_name, specular_name, roughness_name, ao_name, emissive_name, normal_compressed, opacity, emissive_intensity] : manifests)
+            for (const auto &[mesh_name,
+                              mesh_view,
+                              albedo_name,
+                              normal_name,
+                              specular_name,
+                              roughness_name,
+                              ao_name,
+                              emissive_name,
+                              normal_compressed,
+                              opacity,
+                              emissive_intensity] : manifests)
             {
 
                 const auto albedo_index = albedo_name.empty()
@@ -222,7 +232,7 @@ namespace
                                                 : tm.bindless_handle(emissive_name);
 
                 render_entities.push_back(
-                    {name,
+                    {mesh_name,
                      mesh_view,
                      albedo_index,
                      normal_index,
@@ -233,7 +243,7 @@ namespace
                      normal_compressed,
                      opacity,
                      emissive_intensity,
-                     sm[name]});
+                     sm[mesh_name]});
             }
             rem.register_group(name, std::move(render_entities));
         }
@@ -522,7 +532,7 @@ namespace ufps
         _current_actor = _player_actor.get();
 
         // const auto enemy_transform = Transform{{0.f, 0.f, -10.f}, {.007f}, {{1.f, 0.f, 0.f}, -std::numbers::pi_v<float> / 2.f}};
-        const auto enemy_transform = Transform{{0.f, 0.f, -10.f}, {.007f}, {}};
+        const auto enemy_transform = Transform{{0.f, 0.f, -10.f}, {.1f}, {}};
         _enemy_manager.spawn(enemy_transform, 100.f, _player_actor.get(), *_scene, _window);
 
         _renderer = std::make_unique<DebugRenderer>(_window, *_player_actor);
