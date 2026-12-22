@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <concepts>
 #include <contracts>
 #include <cstring>
 #include <format>
@@ -165,6 +166,8 @@ namespace ufps
         }
 
         static constexpr auto invert(const Matrix4 &matrix) -> Matrix4;
+
+        static constexpr auto transpose(Matrix4 matrix) -> Matrix4;
 
         template <class Self>
         constexpr auto data(this Self &&self)
@@ -349,6 +352,18 @@ namespace ufps
         }
 
         return result;
+    }
+
+    constexpr auto Matrix4::transpose(Matrix4 matrix) -> Matrix4
+    {
+        std::ranges::swap(matrix._elements[1zu], matrix._elements[4zu]);
+        std::ranges::swap(matrix._elements[2zu], matrix._elements[8zu]);
+        std::ranges::swap(matrix._elements[3zu], matrix._elements[12zu]);
+        std::ranges::swap(matrix._elements[6zu], matrix._elements[9zu]);
+        std::ranges::swap(matrix._elements[7zu], matrix._elements[13zu]);
+        std::ranges::swap(matrix._elements[11zu], matrix._elements[14zu]);
+
+        return matrix;
     }
 
     inline auto Matrix4::to_string() const -> std::string
