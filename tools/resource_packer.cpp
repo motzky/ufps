@@ -176,7 +176,7 @@ auto main(int argc, char **argv) -> int
             {
                 if (const auto skeleton = sub_model.skeleton; skeleton)
                 {
-                    ufps::log::debug("skeleton {}", skeleton->name());
+                    // ufps::log::debug("skeleton {}", skeleton->name());
                     const auto nodes = skeleton->nodes();
                     skeleton_manifest.skeletons[std::string{skeleton->name()}] = ufps::SkeletonManifest{
                         .offset = std::ranges::size(skeleton_data),
@@ -219,7 +219,7 @@ auto main(int argc, char **argv) -> int
                         insert_name_if_not_emtpy(texture_names, normal_name);
                         insert_name_if_not_emtpy(texture_names, specular_name);
                         insert_name_if_not_emtpy(texture_names, roughness_name);
-                        if (ao_name.empty() && name == "Sci_Fi_Character_01_Mesh.fbx")
+                        if (ao_name.empty() && name == "Enemy1.fbx")
                         {
                             // if fbx was exported from Blender then AO name is empty, howerver
                             // <modelname>_AO.dds may yet exist on disk
@@ -234,6 +234,7 @@ auto main(int argc, char **argv) -> int
                         insert_name_if_not_emtpy(texture_names, emissive_name);
 
                         const auto res = ufps::ModelManifest{
+                            .mesh_name = model.name,
                             .mesh_view =
                                 {
                                     .vertex_offset = static_cast<std::uint32_t>(vertex_offset),
@@ -317,6 +318,9 @@ auto main(int argc, char **argv) -> int
         ufps::ensure(skeleton_data_str);
 
         write_blob(*skeleton_data_str, output_blobs_dir, "skeleton_data.bin");
+        // const auto data_path = output_blobs_dir / "skeleton_data.bin";
+        // auto data_file = std::ofstream{data_path, std::ios::binary};
+        // data_file.write(skeleton_data_str->data(), skeleton_data_str->size());
     }
     catch (const ufps::Exception &e)
     {

@@ -16,6 +16,7 @@
 
 struct ModelData
 {
+    std::string name;
     ufps::MeshData mesh_data;
     std::optional<std::string> albedo;
     std::optional<std::string> normal;
@@ -28,6 +29,6 @@ struct ModelData
     std::optional<ufps::Skeleton> skeleton;
 };
 
-using VertexBoneMap = std::unordered_map<std::size_t, std::inplace_vector<ufps::Weight, 8zu>>;
+using VertexBoneMap = std::unordered_map<std::size_t, std::inplace_vector<ufps::Weight, 4zu>>;
 
 auto load_model(std::string file_name, ufps::DataBufferView model_data, std::string format) -> std::tuple<std::string, std::vector<ModelData>>;

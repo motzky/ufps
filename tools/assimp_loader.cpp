@@ -1,6 +1,7 @@
 #include "assimp_loader.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <optional>
 #include <ranges>
@@ -58,7 +59,7 @@ namespace
 
     auto to_native_mat(const ::aiMatrix4x4 &m) -> ufps::Matrix4
     {
-        return std::bit_cast<ufps::Matrix4>(m);
+        return ufps::Matrix4::transpose(std::bit_cast<ufps::Matrix4>(m));
     }
 
     [[maybe_unused]] auto to_string(::aiTextureType type) -> std::string
@@ -179,12 +180,9 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
     auto nodes = std::vector<ufps::Skeleton::Node>{};
 
     ufps::log::debug("found {} bones", mesh->mNumBones);
-    if (mesh->mNumBones == 0u)
-    {
-        return std::nullopt;
-    }
 
-    const auto root_transform_mat = to_native_mat(scene->mRootNode->mTransformation);
+    const auto root_transform_mat = mesh->mNumBones == 0u ? ufps::Matrix4{} : to_native_mat(scene->mRootNode->mTransformation);
+    // const auto root_transform_mat = ufps::Matrix4{};
 
     const auto bone_lookup = std::span{mesh->mBones, mesh->mNumBones};
 
@@ -209,6 +207,7 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
         auto inverse_bind = ufps::Matrix4{};
         if (bone != std::ranges::cend(bone_lookup))
         {
+            const auto bone_name = std::string{(*bone)->mName.C_Str()};
             ufps::log::debug("Adding bone '{}'", (*bone)->mName.C_Str());
 
             inverse_bind = to_native_mat((*bone)->mOffsetMatrix);
@@ -221,8 +220,8 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
         }
 
         nodes.push_back({
-            .name = name,
-            .bind_local = root_transform_mat * to_native_mat(node->mTransformation),
+            .name = std::string{node_name},
+            .bind_local = (std::ranges::size(nodes) == 0 ? root_transform_mat : ufps::Matrix4{}) * to_native_mat(node->mTransformation),
             .inverse_bind = inverse_bind,
             .parent = parent,
         });
@@ -247,16 +246,18 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
 
             logger->attachStream(new AssimpLogStreamAdapter<ufps::log::Level::ERROR>{}, ::Assimp::Logger::Err);
             logger->attachStream(new AssimpLogStreamAdapter<ufps::log::Level::WARN>{}, ::Assimp::Logger::Warn);
+            // logger->attachStream(new AssimpLogStreamAdapter<ufps::log::Level::INFO>{}, ::Assimp::Logger::Info);
 
             return logger;
         }();
     }
 
-    auto flags = ::aiPostProcessSteps::aiProcess_Triangulate | ::aiPostProcessSteps::aiProcess_FlipUVs | ::aiPostProcessSteps::aiProcess_CalcTangentSpace;
+    auto flags = ::aiPostProcessSteps::aiProcess_Triangulate |
+                 ::aiPostProcessSteps::aiProcess_FlipUVs |
+                 ::aiPostProcessSteps::aiProcess_CalcTangentSpace |
+                 ::aiPostProcessSteps::aiProcess_LimitBoneWeights;
 
-    if (file_name == "SciFiRifle01_1.fbx" ||
-        file_name == "Sci_Fi_Character_01_Mesh.fbx" ||
-        file_name == "Sci_Fi_Character_03_Mesh.fbx")
+    if (file_name == "SciFiRifle01_1.fbx")
     {
         flags |= ::aiPostProcessSteps::aiProcess_PreTransformVertices;
     }
@@ -282,9 +283,19 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
 
     auto models = std::vector<ModelData>{};
 
+    auto sub_mesh_names = std::unordered_set<std::string>{};
+
     for (const auto &[index, mesh] : loaded_meshes | std::views::enumerate)
     {
         ufps::log::info("found mesh: {}", mesh->mName.C_Str());
+
+        auto mesh_name = std::string{mesh->mName.C_Str()};
+        if (sub_mesh_names.contains(mesh_name))
+        {
+            mesh_name = std::format("{}_{}", mesh_name, index);
+        }
+
+        sub_mesh_names.insert(mesh_name);
 
         if (mesh->mMaterialIndex >= scene->mNumMaterials)
         {
@@ -394,11 +405,24 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
             for (const auto &[vertex_index, bone_weights] : vertex_bone_map)
             {
                 contract_assert(vertex_index < std::ranges::size(weights));
-                std::ranges::copy(bone_weights, std::ranges::begin(weights[vertex_index]));
+
+                auto current_weights = std::span{std::ranges::data(weights[vertex_index]), std::ranges::size(weights[vertex_index])};
+
+                auto end = std::ranges::copy(bone_weights, std::ranges::begin(current_weights));
+                std::ranges::for_each(end.out, std::ranges::end(current_weights), [](auto &e)
+                                      { e.weight = 0.f; });
+
+                const auto total_weight = std::ranges::fold_left(
+                    current_weights,
+                    0.f,
+                    [](const auto a, const auto &b)
+                    { return a + b.weight; });
+                contract_assert(std::abs(total_weight - 1.f) <= 0.0002f);
             }
         }
 
         auto model = ModelData{
+            .name = std::move(mesh_name),
             .mesh_data = {.vertices = vertices(positions, normals, tangents, bitangents, uvs, weights),
                           .indices = std::move(indices)},
             .albedo = std::nullopt,
