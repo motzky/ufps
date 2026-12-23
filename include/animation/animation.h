@@ -36,8 +36,11 @@ namespace ufps
         auto keyframes(std::string_view name) const -> std::span<const Keyframe> //
             pre(_keyframe_data.contains(name));
 
+        auto node_names() const -> std::span<const std::string_view>;
+
     private:
         std::string _name;
         StringUnorderedMap<std::vector<Keyframe>> _keyframe_data;
+        std::vector<std::string_view> _node_names;
     };
 }

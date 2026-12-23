@@ -15,6 +15,7 @@
 #include "serialization/yaml_serializer.h"
 #include "utils/compress.h"
 #include "utils/ensure.h"
+#include "utils/string_unordered_map.h"
 
 #include "assimp_loader.h"
 
@@ -176,11 +177,46 @@ auto main(int argc, char **argv) -> int
             {
                 if (const auto skeleton = sub_model.skeleton; skeleton)
                 {
-                    // ufps::log::debug("skeleton {}", skeleton->name());
+                    auto animations =
+                        skeleton->animation_names() |
+                        std::views::transform(
+                            [&](const auto e)
+                            {
+                                ufps::log::debug("animation name {}", e);
+                                const auto &animation = skeleton->animation(e);
+                                auto keyframe_data =
+                                    animation.node_names() |
+                                    std::views::transform(
+                                        [&](const auto node_name)
+                                        {
+                                            return std::make_pair(
+                                                std::string{node_name},
+                                                animation.keyframes(node_name) |
+                                                    std::views::transform(
+                                                        [](const auto &kf)
+                                                        {
+                                                            return ufps::KeyframeManifest{
+                                                                .position = kf.transform.position,
+                                                                .rotation = kf.transform.rotation,
+                                                                .scale = kf.transform.scale,
+                                                            };
+                                                        }) |
+                                                    std::ranges::to<std::vector>());
+                                        }) |
+                                    std::ranges::to<ufps::StringUnorderedMap<std::vector<ufps::KeyframeManifest>>>();
+                                return std::make_pair(
+                                    std::string{e},
+                                    ufps::AnimationManifest{
+                                        .keyframes = std::move(keyframe_data),
+                                    });
+                            }) |
+                        std::ranges::to<ufps::StringUnorderedMap<ufps::AnimationManifest>>();
+
                     const auto nodes = skeleton->nodes();
                     skeleton_manifest.skeletons[std::string{skeleton->name()}] = ufps::SkeletonManifest{
                         .offset = std::ranges::size(skeleton_data),
                         .size = std::ranges::size(nodes),
+                        .animations = std::move(animations),
                     };
                     skeleton_data.append_range(nodes);
                 }

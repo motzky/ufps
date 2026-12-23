@@ -61,6 +61,7 @@ namespace ufps
     {
         std::size_t offset;
         std::size_t size;
+        StringUnorderedMap<AnimationManifest> animations;
     };
 
     struct SkeletonNodeManifest

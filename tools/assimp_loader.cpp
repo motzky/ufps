@@ -19,6 +19,8 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 
+#include "animation/animation.h"
+#include "animation/keyframe.h"
 #include "animation/skeleton.h"
 #include "graphics/mesh_data.h"
 #include "graphics/utils.h"
@@ -55,6 +57,11 @@ namespace
     auto to_native(const ::aiVector3D &v) -> ufps::Vector3
     {
         return std::bit_cast<ufps::Vector3>(v);
+    }
+
+    auto to_native_quat(const ::aiQuaternion &q) -> ufps::Quaternion
+    {
+        return {q.x, q.y, q.z, q.w};
     }
 
     auto to_native_mat(const ::aiMatrix4x4 &m) -> ufps::Matrix4
@@ -134,42 +141,6 @@ namespace
 
 auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string name) -> std::optional<std::tuple<ufps::Skeleton, VertexBoneMap>>;
 
-struct SkeletonBuilder
-{
-    std::vector<ufps::Skeleton::Node> nodes;
-    std::stack<std::size_t> parents;
-
-    ~SkeletonBuilder()
-    {
-        contract_assert(std::ranges::empty(parents));
-    }
-
-    auto push_parent()
-    {
-        parents.push(std::ranges::size(nodes));
-    }
-
-    auto pop_parent()
-    {
-        contract_assert(!std::ranges::empty(parents));
-        parents.pop();
-    }
-
-    auto insert(std::string_view name, const ufps::Matrix4 &bind_local, const ufps::Matrix4 &inverse_bind)
-    {
-        contract_assert(
-            (std::ranges::empty(nodes) && std::ranges::empty(parents)) ||
-            (!std::ranges::empty(nodes) && !std::ranges::empty(parents)));
-
-        nodes.push_back({
-            .name = std::string{name},
-            .bind_local = bind_local,
-            .inverse_bind = inverse_bind,
-            .parent = std::ranges::empty(parents) ? std::nullopt : std::make_optional(parents.top()),
-        });
-    }
-};
-
 auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string name) -> std::optional<std::tuple<ufps::Skeleton, VertexBoneMap>>
 {
     ufps::log::info("trying to load skeleton: {}", name);
@@ -232,7 +203,50 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
                                   { return std::make_tuple(e, index); }));
     } while (!std::ranges::empty(stack));
 
-    return std::ranges::empty(nodes) ? std::nullopt : std::make_optional(std::make_tuple(ufps::Skeleton{name, std::move(nodes)}, std::move(vertex_bone_map)));
+    auto animations = ufps::StringUnorderedMap<ufps::Animation>{};
+
+    const auto assimp_animations = std::span{scene->mAnimations, scene->mNumAnimations};
+    for (const auto *animation : assimp_animations)
+    {
+        const auto animation_name = std::string{animation->mName.C_Str()};
+        ufps::log::debug("animation: {}", animation_name);
+
+        auto keyframe_data = ufps::Animation::KeyframeData{};
+
+        const auto channels = std::span{animation->mChannels, animation->mNumChannels};
+        for (const auto *channel : channels)
+        {
+            const auto name = std::string_view{channel->mNodeName.C_Str()};
+            const auto node = std::ranges::find(nodes, name, &ufps::Skeleton::Node::name);
+            contract_assert(node != std::ranges::cend(nodes));
+
+            if (channel->mNumPositionKeys != channel->mNumRotationKeys ||
+                channel->mNumPositionKeys != channel->mNumScalingKeys)
+            {
+                ufps::log::debug("skipping channel due to key count mismatch: {}::{}", animation_name, name);
+                continue;
+            }
+
+            const auto keyframes =
+                std::views::zip_transform(
+                    [](const auto &pos, const auto &rot, const auto &scale)
+                    {
+                        return ufps::Keyframe{.transform = {to_native(pos.mValue), to_native(scale.mValue), to_native_quat(rot.mValue)}}; //
+                    },                                                                                                                    //
+                    std::span{channel->mPositionKeys, channel->mNumPositionKeys},                                                         //
+                    std::span{channel->mRotationKeys, channel->mNumRotationKeys},                                                         //
+                    std::span{channel->mScalingKeys, channel->mNumScalingKeys}) |
+                std::ranges::to<std::vector>();
+
+            keyframe_data[std::string{name}] = std::move(keyframes);
+        }
+
+        animations.emplace(animation_name, ufps::Animation{animation_name, std::move(keyframe_data)});
+    }
+
+    return std::ranges::empty(nodes)
+               ? std::nullopt
+               : std::make_optional(std::make_tuple(ufps::Skeleton{name, std::move(nodes), std::move(animations)}, std::move(vertex_bone_map)));
 }
 
 auto load_model(std::string file_name, ufps::DataBufferView model_data, std::string format) -> std::tuple<std::string, std::vector<ModelData>>

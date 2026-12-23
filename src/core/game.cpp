@@ -13,6 +13,7 @@
 
 #include <yaml-cpp/yaml.h>
 
+#include "animation/animation.h"
 #include "animation/skeleton.h"
 #include "animation/skeleton_manager.h"
 #include "audio/audio_manager.h"
@@ -298,10 +299,35 @@ namespace
 
         for (const auto &[name, manifest] : skeleton_manifest->skeletons)
         {
-            const auto &[offset, size] = manifest;
+            const auto &[offset, size, animation_manifest] = manifest;
             const auto current_nodes = std::span{std::ranges::data(skeleton_nodes->nodes) + offset, size};
 
-            sm.insert({name, current_nodes, {}});
+            auto animations = ufps::StringUnorderedMap<ufps::Animation>{};
+            for (const auto &[name, keyframe_manifest] : animation_manifest)
+            {
+                auto keyframes =
+                    keyframe_manifest.keyframes |
+                    std::views::transform(
+                        [](const auto &e)
+                        {
+                            return std::make_pair(
+                                e.first,
+                                e.second |
+                                    std::views::transform(
+                                        [](const auto &kf)
+                                        {
+                                            return ufps::Keyframe{
+                                                .transform = {kf.position, kf.scale, kf.rotation},
+                                            };
+                                        }) |
+                                    std::ranges::to<std::vector>());
+                        }) |
+                    std::ranges::to<ufps::StringUnorderedMap<std::vector<ufps::Keyframe>>>();
+
+                animations.emplace(name, ufps::Animation{name, std::move(keyframes)});
+            }
+
+            sm.insert({name, current_nodes, animations});
         }
     }
 
