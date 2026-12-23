@@ -22,139 +22,23 @@ namespace ufps
         struct Scale
         {
         };
+
         // initialize to identity
-        constexpr Matrix4()
-            : _elements({1.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         1.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         1.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         1.f})
-        {
-        }
+        constexpr Matrix4();
 
-        constexpr explicit Matrix4(std::initializer_list<float> il)
-            : Matrix4{std::span<const float>{std::move(il)}}
-        {
-        }
+        constexpr explicit Matrix4(std::initializer_list<float> il);
 
-        constexpr explicit Matrix4(const std::array<float, 16u> &elements)
-            : Matrix4{std::span<const float>{elements}}
-        {
-        }
+        constexpr explicit Matrix4(const std::array<float, 16u> &elements);
 
-        constexpr explicit Matrix4(std::span<const float> elements)
-            : Matrix4{}
-        {
-            ensure(elements.size() == 16u, "not enough elements");
-            std::ranges::copy(elements, std::ranges::begin(_elements));
-        }
+        constexpr explicit Matrix4(std::span<const float> elements);
 
-        constexpr Matrix4(const Vector3 &translation)
-            : _elements({1.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         1.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         1.f,
-                         0.f,
-                         translation.x,
-                         translation.y,
-                         translation.z,
-                         1.f})
-        {
-        }
+        constexpr Matrix4(const Vector3 &translation);
 
-        constexpr Matrix4(const Vector3 &translation, const Vector3 &scale)
-            : _elements({scale.x,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         scale.y,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         scale.z,
-                         0.f,
-                         translation.x,
-                         translation.y,
-                         translation.z,
-                         1.f})
-        {
-        }
+        constexpr Matrix4(const Vector3 &translation, const Vector3 &scale);
 
-        constexpr Matrix4(const Vector3 &scale, Scale)
-            : _elements({scale.x,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         scale.y,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         scale.z,
-                         0.f,
-                         0.f,
-                         0.f,
-                         0.f,
-                         1.f})
-        {
-        }
+        constexpr Matrix4(const Vector3 &scale, Scale);
 
-        constexpr Matrix4(const Quaternion &rotation)
-            : Matrix4{}
-        {
-            // Note default initalized to identity(mat4)
-            auto x = rotation.x;
-            auto y = rotation.y;
-            auto z = rotation.z;
-            auto w = rotation.w;
-
-            auto tx = x + x;
-            auto ty = y + y;
-            auto tz = z + z;
-
-            auto xx = tx * x;
-            auto yy = ty * y;
-            auto zz = tz * z;
-            auto xy = tx * y;
-            auto xz = tx * z;
-            auto xw = tx * w;
-            auto yz = ty * z;
-            auto yw = ty * w;
-            auto zw = tz * w;
-
-            _elements[0] = (1.f - yy) - zz;
-            _elements[1] = xy + zw;
-            _elements[2] = xz - yw;
-
-            _elements[4] = xy - zw,
-            _elements[5] = (1.f - zz) - xx;
-            _elements[6] = yz + xw;
-
-            _elements[8] = xz + yw;
-            _elements[9] = yz - xw;
-            _elements[10] = (1.f - xx) - yy;
-        }
+        constexpr Matrix4(const Quaternion &rotation);
 
         static constexpr auto look_at(const Vector3 &eye, const Vector3 &look_at, const Vector3 &up) -> Matrix4;
         static constexpr auto perspective(float fov, float width, float height, float near_plane, float far_plane) -> Matrix4;
@@ -198,6 +82,139 @@ namespace ufps
     private:
         std::array<float, 16u> _elements;
     };
+
+    constexpr Matrix4::Matrix4()
+        : _elements({1.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     1.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     1.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     1.f})
+    {
+    }
+
+    constexpr Matrix4::Matrix4(std::initializer_list<float> il)
+        : Matrix4{std::span<const float>{std::move(il)}}
+    {
+    }
+
+    constexpr Matrix4::Matrix4(const std::array<float, 16u> &elements)
+        : Matrix4{std::span<const float>{elements}}
+    {
+    }
+
+    constexpr Matrix4::Matrix4(std::span<const float> elements)
+        : Matrix4{}
+    {
+        ensure(elements.size() == 16u, "not enough elements");
+        std::ranges::copy(elements, std::ranges::begin(_elements));
+    }
+
+    constexpr Matrix4::Matrix4(const Vector3 &translation)
+        : _elements({1.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     1.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     1.f,
+                     0.f,
+                     translation.x,
+                     translation.y,
+                     translation.z,
+                     1.f})
+    {
+    }
+
+    constexpr Matrix4::Matrix4(const Vector3 &translation, const Vector3 &scale)
+        : _elements({scale.x,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     scale.y,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     scale.z,
+                     0.f,
+                     translation.x,
+                     translation.y,
+                     translation.z,
+                     1.f})
+    {
+    }
+
+    constexpr Matrix4::Matrix4(const Vector3 &scale, Scale)
+        : _elements({scale.x,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     scale.y,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     scale.z,
+                     0.f,
+                     0.f,
+                     0.f,
+                     0.f,
+                     1.f})
+    {
+    }
+
+    constexpr Matrix4::Matrix4(const Quaternion &rotation)
+        : Matrix4{}
+    {
+        // Note default initalized to identity(mat4)
+        auto x = rotation.x;
+        auto y = rotation.y;
+        auto z = rotation.z;
+        auto w = rotation.w;
+
+        auto tx = x + x;
+        auto ty = y + y;
+        auto tz = z + z;
+
+        auto xx = tx * x;
+        auto yy = ty * y;
+        auto zz = tz * z;
+        auto xy = tx * y;
+        auto xz = tx * z;
+        auto xw = tx * w;
+        auto yz = ty * z;
+        auto yw = ty * w;
+        auto zw = tz * w;
+
+        _elements[0] = (1.f - yy) - zz;
+        _elements[1] = xy + zw;
+        _elements[2] = xz - yw;
+
+        _elements[4] = xy - zw,
+        _elements[5] = (1.f - zz) - xx;
+        _elements[6] = yz + xw;
+
+        _elements[8] = xz + yw;
+        _elements[9] = yz - xw;
+        _elements[10] = (1.f - xx) - yy;
+    }
 
     constexpr auto operator*=(Matrix4 &m1, const Matrix4 &m2) -> Matrix4 &
     {
