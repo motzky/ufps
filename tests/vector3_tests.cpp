@@ -29,6 +29,12 @@ TEST(vector3, all_components_ctor)
     ASSERT_FLOAT_EQ(v.z, 3.3f);
 }
 
+TEST(vector3, length)
+{
+    const auto v = ufps::Vector3{2.f, 10.f, 11.f};
+    ASSERT_FLOAT_EQ(v.length(), 15.f);
+}
+
 TEST(vector3, negate)
 {
     const auto v1 = ufps::Vector3{1.f, 2.f, 3.f};
@@ -57,6 +63,15 @@ TEST(vector3, normalize_point)
     ASSERT_EQ(norm, expected);
 }
 
+TEST(vector3, is_zero)
+{
+    const auto v1 = ufps::Vector3{};
+    const auto v2 = ufps::Vector3{1.f, 2.f, 3.f};
+
+    ASSERT_TRUE(v1.is_zero());
+    ASSERT_FALSE(v2.is_zero());
+}
+
 TEST(vector3, cross_x_axis_cross_y_axis)
 {
     const auto v1 = ufps::Vector3{1.f, 0.f, 0.f};
@@ -79,6 +94,21 @@ TEST(vector3, cross)
     const auto c = ufps::Vector3::cross(v1, v2);
 
     ASSERT_EQ(c, expected);
+}
+
+TEST(vector3, dot)
+{
+    const auto v1 = ufps::Vector3{2.f, 3.f, 4.f};
+    const auto v2 = ufps::Vector3{3.f, 4.f, 5.f};
+    ASSERT_FLOAT_EQ(ufps::Vector3::dot(v1, v2), 38.f);
+}
+
+TEST(vector3, distance)
+{
+    const auto v1 = ufps::Vector3{3.f, 11.f, 12.f};
+    const auto v2 = ufps::Vector3{1.f};
+    ASSERT_FLOAT_EQ(ufps::Vector3::distance(v1, v2), 15.f);
+    ASSERT_FLOAT_EQ(ufps::Vector3::distance(v2, v1), 15.f);
 }
 
 TEST(vector3, multiply_assign_scalar)
