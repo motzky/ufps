@@ -4,8 +4,11 @@
 #include <string>
 #include <vector>
 
+#include "animation/animation.h"
 #include "animation/skeleton.h"
 #include "graphics/mesh_view.h"
+#include "math/quaternion.h"
+#include "math/vector3.h"
 #include "utils/string_unordered_map.h"
 
 namespace ufps
@@ -40,6 +43,18 @@ namespace ufps
     struct TextureManifestDescription
     {
         StringUnorderedMap<TextureManifest> textures;
+    };
+
+    struct KeyframeManifest
+    {
+        Vector3 position;
+        Quaternion rotation;
+        Vector3 scale;
+    };
+
+    struct AnimationManifest
+    {
+        StringUnorderedMap<std::vector<KeyframeManifest>> keyframes;
     };
 
     struct SkeletonManifest
