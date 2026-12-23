@@ -1,0 +1,43 @@
+#pragma once
+
+#include <ranges>
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "animation/keyframe.h"
+#include "utils/string_unordered_map.h"
+
+namespace impl
+{
+    auto all_keyframes_equal_length(const auto &keyframe_data) -> bool
+    {
+        const auto vec_lengths =
+            std::views::values(keyframe_data) |
+            std::views::transform([](const auto &e)
+                                  { return std::ranges::size(e); });
+
+        return std::ranges::adjacent_find(vec_lengths, std::ranges::not_equal_to()) == std::ranges::cend(vec_lengths);
+    }
+}
+
+namespace ufps
+{
+    class Animation
+    {
+    public:
+        using KeyframeData = StringUnorderedMap<std::vector<Keyframe>>;
+
+        Animation(std::string name, KeyframeData keyframe_data) //
+            pre(impl::all_keyframes_equal_length(keyframe_data));
+
+        auto name() const -> std::string_view;
+        auto keyframes(std::string_view name) const -> std::span<const Keyframe> //
+            pre(_keyframe_data.contains(name));
+
+    private:
+        std::string _name;
+        StringUnorderedMap<std::vector<Keyframe>> _keyframe_data;
+    };
+}
