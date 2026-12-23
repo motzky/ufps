@@ -173,9 +173,9 @@ auto main(int argc, char **argv) -> int
                 continue;
             }
 
-            for (const auto &sub_model : sub_models)
+            for (const auto &[_, _1, _2, _3, _4, _5, _6, _7, _8, _9, skeleton] : sub_models)
             {
-                if (const auto skeleton = sub_model.skeleton; skeleton)
+                if (skeleton)
                 {
                     auto animations =
                         skeleton->animation_names() |

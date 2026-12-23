@@ -411,10 +411,10 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
         auto weights = std::vector<std::array<ufps::Weight, 4zu>>(std::ranges::size(positions));
 
         auto skeleton = std::optional<ufps::Skeleton>{};
-        if (const auto skeleton_data = load_skeleton(scene, mesh, mesh->mName.C_Str()); skeleton_data)
+        if (auto skeleton_data = load_skeleton(scene, mesh, mesh->mName.C_Str()); skeleton_data)
         {
-            const auto &[loaded_skeleton, vertex_bone_map] = *skeleton_data;
-            skeleton = std::move(loaded_skeleton);
+            auto &[loaded_skeleton, vertex_bone_map] = *skeleton_data;
+            skeleton.emplace(std::move(loaded_skeleton));
 
             for (const auto &[vertex_index, bone_weights] : vertex_bone_map)
             {
@@ -475,8 +475,8 @@ auto load_model(std::string file_name, ufps::DataBufferView model_data, std::str
             model.emissive_color = *emissive_filename;
         }
 
-        models.push_back(model);
+        models.push_back(std::move(model));
     }
 
-    return {model_name, models};
+    return {model_name, std::move(models)};
 }
