@@ -7,8 +7,21 @@
 #include <string_view>
 #include <vector>
 
+#include "animation/animation.h"
 #include "math/matrix4.h"
 #include "utils/formatter.h"
+#include "utils/string_unordered_map.h"
+
+namespace
+{
+    auto extract_animation_names(ufps::StringUnorderedMap<ufps::Animation> animations) -> std::vector<std::string_view>
+    {
+        return std::views::keys(animations) |
+               std::views::transform([](const auto &e)
+                                     { return std::string_view(e); }) |
+               std::ranges::to<std::vector>();
+    }
+}
 
 namespace ufps
 {
@@ -20,20 +33,19 @@ namespace ufps
                                               .value_or("<no name>"));
     }
 
-    Skeleton::Skeleton(std::string_view name, std::vector<Node> nodes)
+    Skeleton::Skeleton(std::string_view name, std::vector<Node> nodes, StringUnorderedMap<Animation> animations)
         : _name{name},
-          _nodes{std::move(nodes)}
+          _nodes{std::move(nodes)},
+          _animations{std::move(animations)},
+          _animation_names{extract_animation_names(_animations)}
     {
     }
 
-    Skeleton::Skeleton(std::string_view name, std::span<Node> nodes)
+    Skeleton::Skeleton(std::string_view name, std::span<Node> nodes, StringUnorderedMap<Animation> animations)
         : _name{name},
-          _nodes{std::ranges::cbegin(nodes), std::ranges::cend(nodes)}
-    {
-    }
-
-    Skeleton::Skeleton(const Description &desc)
-        : Skeleton{desc.name, desc.nodes}
+          _nodes{std::ranges::cbegin(nodes), std::ranges::cend(nodes)},
+          _animations{std::move(animations)},
+          _animation_names{extract_animation_names(_animations)}
     {
     }
 
@@ -82,15 +94,20 @@ namespace ufps
         return ss.str();
     }
 
-    auto Skeleton::description() const -> Description
-    {
-        return {
-            .name = _name,
-            .nodes = _nodes};
-    }
-
     auto Skeleton::nodes() const -> std::span<const Node>
     {
         return _nodes;
     }
+
+    auto Skeleton::animation(std::string_view name) const -> const Animation &
+    {
+        auto animation = _animations.find(name);
+        return animation->second;
+    }
+
+    auto Skeleton::animation_names() const -> std::span<const std::string_view>
+    {
+        return _animation_names;
+    }
+
 }
