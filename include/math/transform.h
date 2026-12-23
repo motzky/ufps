@@ -103,6 +103,8 @@ namespace ufps
             return Matrix4{position} * Matrix4{rotation} * Matrix4{scale, Matrix4::Scale{}};
         }
 
+        constexpr auto operator==(const Transform &) const -> bool = default;
+
         Vector3 position;
         Vector3 scale;
         Quaternion rotation;
