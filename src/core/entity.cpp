@@ -264,4 +264,17 @@ namespace ufps
     {
         _camera = handle;
     }
+
+    auto Entity::play_animation(std::string_view animation_name) -> void
+    {
+        log::debug("play_animation: {}", animation_name);
+        const auto &[rem] = services<RenderEntityManager>();
+
+        for (auto handle : _render_entities)
+        {
+            log::debug("setting animation for child");
+            const auto render_entity = rem[handle];
+            render_entity->play_animation(animation_name);
+        }
+    }
 }

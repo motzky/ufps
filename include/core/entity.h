@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "animation/animation.h"
 #include "core/camera_manager.h"
 #include "core/light_manager.h"
 #include "core/render_entity.h"
@@ -95,6 +96,8 @@ namespace ufps
 
         auto camera() const -> CameraHandle;
         auto set_camera(CameraHandle handle) -> void;
+
+        auto play_animation(std::string_view animation_name) -> void;
 
     private:
         auto update_transforms(const Transform &local, const Transform &parent) -> void;
