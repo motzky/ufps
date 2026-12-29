@@ -36,7 +36,7 @@ namespace ufps
     auto Animation::keyframes(std::string_view name) const -> std::span<const Keyframe>
     {
         auto keyframes = _keyframe_data.find(name);
-        return keyframes->second;
+        return keyframes == std::ranges::cend(_keyframe_data) ? std::span<const Keyframe>{} : keyframes->second;
     }
 
     auto Animation::node_names() const -> std::span<const std::string_view>

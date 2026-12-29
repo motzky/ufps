@@ -33,8 +33,7 @@ namespace ufps
             pre(impl::all_keyframes_equal_length(keyframe_data));
 
         auto name() const -> std::string_view;
-        auto keyframes(std::string_view name) const -> std::span<const Keyframe> //
-            pre(_keyframe_data.contains(name));
+        auto keyframes(std::string_view name) const -> std::span<const Keyframe>;
 
         auto node_names() const -> std::span<const std::string_view>;
 
