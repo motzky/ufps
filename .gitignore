@@ -14,6 +14,7 @@ log
 
 include/config.h
 imgui.ini
+resource_log.txt
 
 .vs
 
