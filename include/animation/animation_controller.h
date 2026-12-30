@@ -7,6 +7,7 @@
 #include "animation/animation.h"
 #include "animation/skeleton.h"
 #include "core/clock.h"
+#include "log.h"
 #include "math/matrix4.h"
 
 namespace ufps
@@ -50,22 +51,37 @@ namespace ufps
 
         auto keyframes_total = static_cast<std::size_t>(_animation->frame_count());
 
+        const auto frame_duration = _animation->frame_duration().count();
+
         for (const auto &[index, node] : std::views::enumerate(_skeleton->nodes()) | std::views::drop(1zu))
         {
             auto animation_transform = node.bind_local;
 
             const auto keyframes = _animation->keyframes(node.name);
-            if (!std::ranges::empty(keyframes) && _current_keyframe < std::ranges::size(keyframes))
+            if (!std::ranges::empty(keyframes))
             {
-                animation_transform = keyframes[_current_keyframe].transform;
-                keyframes_total = std::max(std::ranges::size(keyframes), keyframes_total);
+                const auto num_frames = std::ranges::size(keyframes);
+                if (_current_keyframe < num_frames)
+                {
+                    animation_transform = keyframes[_current_keyframe].transform;
+                }
+                else
+                {
+                    const auto pct = _current_keyframe / static_cast<float>(keyframes_total);
+                    const auto current_frame = static_cast<std::size_t>(std::floor(num_frames * pct));
+                    animation_transform = keyframes[current_frame].transform;
+                }
             }
 
             _parent_transforms[index] = _parent_transforms[*node.parent] * animation_transform;
             _bone_data[index] = _parent_transforms[index] * node.inverse_bind;
         }
 
-        _current_keyframe = (_current_keyframe + 1zu) % keyframes_total;
+        while (_accumulated.count() >= frame_duration)
+        {
+            _current_keyframe = (_current_keyframe + 1zu) % keyframes_total;
+            _accumulated -= _animation->frame_duration();
+        }
     }
 
     constexpr auto AnimationController::bone_data() const -> std::span<const Matrix4>
