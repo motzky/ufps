@@ -18,6 +18,8 @@ namespace ufps
 
         constexpr Transform(const Matrix4 &matrix);
 
+        constexpr Transform(const Quaternion &rotation);
+
         static constexpr auto interpolate(float t, const Transform &a, const Transform &b) -> Transform //
             pre(t >= 0.f);
 
@@ -109,6 +111,11 @@ namespace ufps
                 rotation.z = 0.25f * s;
             }
         }
+    }
+
+    constexpr Transform::Transform(const Quaternion &rotation)
+        : Transform{{}, {1.f}, rotation}
+    {
     }
 
     constexpr auto Transform::interpolate(float t, const Transform &a, const Transform &b) -> Transform
