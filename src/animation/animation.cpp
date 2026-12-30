@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "animation/keyframe.h"
+#include "core/clock.h"
 
 namespace
 {
@@ -21,10 +22,11 @@ namespace
 
 namespace ufps
 {
-    Animation::Animation(std::string name, KeyframeData keyframe_data)
+    Animation::Animation(std::string name, KeyframeData keyframe_data, Duration frame_duration)
         : _name{name},
           _keyframe_data{std::move(keyframe_data)},
-          _node_names{extract_node_names(_keyframe_data)}
+          _node_names{extract_node_names(_keyframe_data)},
+          _frame_duration{frame_duration}
     {
     }
 
@@ -42,5 +44,10 @@ namespace ufps
     auto Animation::node_names() const -> std::span<const std::string>
     {
         return _node_names;
+    }
+
+    auto Animation::frame_duration() const -> Duration
+    {
+        return _frame_duration;
     }
 }

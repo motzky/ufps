@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "animation/keyframe.h"
+#include "core/clock.h"
 #include "utils/string_unordered_map.h"
 
 namespace ufps
@@ -29,8 +30,9 @@ namespace ufps
     public:
         using KeyframeData = StringUnorderedMap<std::vector<Keyframe>>;
 
-        Animation(std::string name, KeyframeData keyframe_data) //
-                                                                // pre(impl::all_keyframes_equal_length(keyframe_data));
+        Animation(std::string name, KeyframeData keyframe_data, Duration frame_duration) //
+            pre(frame_duration.count() > 0)
+            // pre(impl::all_keyframes_equal_length(keyframe_data));
             ;
 
         auto name() const -> std::string_view;
@@ -38,9 +40,12 @@ namespace ufps
 
         auto node_names() const -> std::span<const std::string>;
 
+        auto frame_duration() const -> Duration;
+
     private:
         std::string _name;
         StringUnorderedMap<std::vector<Keyframe>> _keyframe_data;
         std::vector<std::string> _node_names;
+        Duration _frame_duration;
     };
 }

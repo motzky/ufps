@@ -207,6 +207,7 @@ auto main(int argc, char **argv) -> int
                                 return std::make_pair(
                                     std::string{e},
                                     ufps::AnimationManifest{
+                                        .frame_duration = animation.frame_duration(),
                                         .keyframes = std::move(keyframe_data),
                                     });
                             }) |

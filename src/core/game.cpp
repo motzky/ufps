@@ -326,7 +326,7 @@ namespace
                         }) |
                     std::ranges::to<ufps::StringUnorderedMap<std::vector<ufps::Keyframe>>>();
 
-                animations.emplace(name, ufps::Animation{name, std::move(keyframes)});
+                animations.emplace(name, ufps::Animation{name, std::move(keyframes), keyframe_manifest.frame_duration});
             }
 
             sm.insert({name, current_nodes, animations});
@@ -418,7 +418,6 @@ namespace
             co_await awaitable;
         }
     }
-
 }
 
 namespace ufps

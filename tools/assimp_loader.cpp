@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdint>
 #include <optional>
 #include <ranges>
@@ -22,6 +23,7 @@
 #include "animation/animation.h"
 #include "animation/keyframe.h"
 #include "animation/skeleton.h"
+#include "core/clock.h"
 #include "graphics/mesh_data.h"
 #include "graphics/utils.h"
 #include "graphics/vertex_data.h"
@@ -209,7 +211,9 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
     for (const auto *animation : assimp_animations)
     {
         const auto animation_name = std::string{animation->mName.C_Str()};
-        ufps::log::debug("animation: {}", animation_name);
+        const auto frame_duration = std::chrono::duration<float>(1.f / animation->mTicksPerSecond);
+
+        ufps::log::debug("animation: {}, frame duration: {}", animation_name, frame_duration);
 
         auto keyframe_data = ufps::Animation::KeyframeData{};
 
@@ -241,7 +245,9 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
             keyframe_data[std::string{name}] = std::move(keyframes);
         }
 
-        animations.emplace(animation_name, ufps::Animation{animation_name, std::move(keyframe_data)});
+        animations.emplace(
+            animation_name,
+            ufps::Animation{animation_name, std::move(keyframe_data), std::chrono::duration_cast<ufps::Duration>(frame_duration)});
     }
 
     return std::ranges::empty(nodes)

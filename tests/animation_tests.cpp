@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <ranges>
 #include <string_view>
 
@@ -25,7 +26,7 @@ namespace
 
 TEST(animation, ctor)
 {
-    auto a = ufps::Animation{"animation", {}};
+    auto a = ufps::Animation{"animation", {}, 1ms};
 
     ASSERT_EQ(a.name(), "animation");
     ASSERT_TRUE(std::ranges::empty(a.node_names()));
@@ -36,7 +37,8 @@ TEST(animation, keyframes)
     auto a = ufps::Animation{
         "animation",
         {{"walk", {build_keyframe(1.f), build_keyframe(2.f)}},
-         {"run", {build_keyframe(3.f), build_keyframe(4.f)}}}};
+         {"run", {build_keyframe(3.f), build_keyframe(4.f)}}},
+        1ms};
 
     const auto node_names = a.node_names();
     ASSERT_EQ(std::ranges::size(node_names), 2zu);
