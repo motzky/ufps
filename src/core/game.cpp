@@ -436,7 +436,8 @@ namespace ufps
           _renderer{},
           _player_actor{},
           _flycam_actor{},
-          _current_actor{},
+          _view_actor{},
+          _update_actor{},
           _show_debug_ui{false},
           _update_game{true},
           // _allocation_tracker{},
@@ -557,7 +558,8 @@ namespace ufps
 
         _flycam_actor = std::make_unique<FlyCamActor>(*flycam_entity_handle, _input_map);
 
-        _current_actor = _player_actor.get();
+        _view_actor = _player_actor.get();
+        _update_actor = _player_actor.get();
 
         // const auto enemy_transform = Transform{{0.f, 0.f, -10.f}, {.007f}, {{1.f, 0.f, 0.f}, -std::numbers::pi_v<float> / 2.f}};
         const auto enemy_transform = Transform{{0.f, 0.f, -10.f}, {.1f}, {}};
@@ -632,14 +634,31 @@ namespace ufps
                             _renderer->set_enabled(_show_debug_ui);
                             // the debug UI needs a visible, free cursor; first-person view uses the locked one
                             _window.set_cursor_mode(_show_debug_ui ? CursorMode::NORMAL : CursorMode::LOCKED);
-                            _current_actor = _show_debug_ui ? static_cast<Actor *>(_flycam_actor.get()) : _player_actor.get();
+                            if (_show_debug_ui)
+                            {
+                                _view_actor = static_cast<Actor *>(_flycam_actor.get());
+                                _update_actor = static_cast<Actor *>(_flycam_actor.get());
+                            }
+                            else
+                            {
+                                _view_actor = static_cast<Actor *>(_player_actor.get());
+                                _update_actor = static_cast<Actor *>(_player_actor.get());
+                            }
 
-                            service<CameraHandle>() = _current_actor->camera();
+                            service<CameraHandle>() = _view_actor->camera();
 
                             auto &cm = service<CameraManager>();
 
                             cm[_flycam_actor->camera()]->set_transform(cm[_player_actor->camera()]->local_transform());
                             _flycam_actor->set_transform(_player_actor->transform());
+                        }
+
+                        if (_show_debug_ui)
+                        {
+                            if (arg.key() == Key::C && arg.state() == ufps::KeyState::DOWN)
+                            {
+                                _update_actor = _update_actor == _player_actor.get() ? static_cast<Actor *>(_flycam_actor.get()) : static_cast<Actor *>(_player_actor.get());
+                            }
                         }
 
                         _input_map.set(arg);
@@ -685,10 +704,10 @@ namespace ufps
 
         if (_show_debug_ui)
         {
-            ps.draw_debug(_current_actor->transform().position);
+            ps.draw_debug(_view_actor->transform().position);
         }
 
-        _current_actor->update(_delta);
+        _update_actor->update(_delta);
 
         auto fire_cone = _player_actor->gun().fire_cone();
         auto fire_cone_color = Color::white();
