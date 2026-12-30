@@ -80,6 +80,10 @@ FetchContent_Declare(
 
   FetchContent_MakeAvailable(yaml-cpp)
 
+if(NOT MSVC)
+    target_compile_options(yaml-cpp PRIVATE -O3)
+endif()
+
 set(ZSTD_BUILD_STATIC ON)
 set(ZSTD_BUILD_SHARED OFF)
 
