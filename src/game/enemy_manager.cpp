@@ -31,7 +31,7 @@ namespace ufps
              100.f});
         const auto enemy_entity = em.insert({"enemy", EntityType::DYNAMIC, rem["Enemy1.fbx"], transform});
         em[enemy_entity]->set_camera(enemy_camera_handle);
-
+        em[enemy_entity]->play_animation("Armature|Idle");
         em[enemy_entity]->set_ray_intersect_rigid_bodies(ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::ENEMIES, enemy_entity));
 
         scene.add(enemy_entity);
