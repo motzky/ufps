@@ -164,7 +164,7 @@ namespace
         auto texture_blob = ufps::DataBuffer{};
 
         {
-            const auto decompress_time_logger = ufps::TimeLogger{};
+            // const auto decompress_time_logger = ufps::TimeLogger{};
             texture_blob = ufps::decompress(rl.load_data_buffer("blobs/texture_data.bin"));
         }
 
@@ -286,6 +286,8 @@ namespace
 
     auto load_skeleton_manager() -> void
     {
+        const auto time_logger = ufps::TimeLogger{};
+
         const auto &[rl, sm] = ufps::services<ufps::ResourceLoader, ufps::SkeletonManager>();
 
         const auto skeleton_manifest_str = rl.load_string("configs/skeleton_manifest.yaml");
@@ -629,7 +631,13 @@ namespace ufps
                             // the debug UI needs a visible, free cursor; first-person view uses the locked one
                             _window.set_cursor_mode(_show_debug_ui ? CursorMode::NORMAL : CursorMode::LOCKED);
                             _current_actor = _show_debug_ui ? static_cast<Actor *>(_flycam_actor.get()) : _player_actor.get();
+
                             service<CameraHandle>() = _current_actor->camera();
+
+                            auto &cm = service<CameraManager>();
+
+                            cm[_flycam_actor->camera()]->set_transform(cm[_player_actor->camera()]->local_transform());
+                            _flycam_actor->set_transform(_player_actor->transform());
                         }
 
                         _input_map.set(arg);
