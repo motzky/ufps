@@ -38,11 +38,15 @@ namespace ufps
 
         scene.add(enemy_entity);
 
+        log::debug("emplacing new enemy");
+
         return _enemies.emplace(enemy_entity, health, ps.create_virtual_character_controller(), player);
     }
 
     auto EnemyManager::despawn(EnemyHandle handle, Scene &scene) -> void
     {
+        log::debug("DESPAWN!!!");
+
         const auto enemy = _enemies[handle];
         contract_assert(enemy);
 
@@ -71,6 +75,11 @@ namespace ufps
         {
             if (const auto enemy = _enemies[enemy_handle]; enemy)
             {
+                if (enemy->health() <= 0.f && !enemy->is_dead())
+                {
+                    _dead_enemies.push_back(enemy_handle);
+                }
+
                 enemy->update(delta);
 
                 if (const auto entity = em[enemy->entity()]; entity)
@@ -92,7 +101,7 @@ namespace ufps
                         }
 
                         const auto nodes = skeleton->nodes();
-                        auto parent_transforms = render_entity->parent_bone_transforms();
+                        auto parent_transforms = entity->parent_bone_transforms(render_entity_handle);
 
                         for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
                         {
@@ -105,11 +114,6 @@ namespace ufps
                             dl.push_cone(bone_cone, Color::grey(), false, DebugLayerType::DEBUG);
                         }
                     }
-                }
-
-                if (enemy->health() <= 0.f)
-                {
-                    _dead_enemies.push_back(enemy_handle);
                 }
             }
         }

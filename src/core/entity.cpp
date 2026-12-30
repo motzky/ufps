@@ -2,6 +2,7 @@
 
 #include <ranges>
 
+#include "animation/skeleton_manager.h"
 #include "core/camera_manager.h"
 #include "core/entity_manager.h"
 #include "core/light_manager.h"
@@ -268,24 +269,41 @@ namespace ufps
     auto Entity::play_animation(std::string_view animation_name) -> void
     {
         log::debug("play_animation: {}", animation_name);
-        const auto &[rem] = services<RenderEntityManager>();
+        const auto &[rem, sm] = services<RenderEntityManager, SkeletonManager>();
 
         for (auto handle : _render_entities)
         {
             log::debug("setting animation for child");
             const auto render_entity = rem[handle];
-            render_entity->play_animation(animation_name);
+            contract_assert(render_entity);
+
+            const auto skeleton = sm[render_entity->skeleton_handle()];
+            contract_assert(skeleton);
+
+            _animation_controllers.insert_or_assign(
+                handle,
+                AnimationController{std::addressof(*skeleton), std::addressof(skeleton->animation(animation_name))});
         }
     }
 
     auto Entity::update(Duration delta) -> void
     {
-        const auto &[rem] = services<RenderEntityManager>();
-
-        for (auto handle : _render_entities)
+        for (auto &animation_controller : std::views::values(_animation_controllers))
         {
-            const auto render_entity = rem[handle];
-            render_entity->update(delta);
+            animation_controller.update(delta);
         }
     }
+
+    auto Entity::bone_data(RenderEntityHandle handle) const -> std::span<const Transform>
+    {
+        auto ac = _animation_controllers.find(handle);
+        return ac != std::ranges::cend(_animation_controllers) ? ac->second.bone_data() : std::span<const Transform>{};
+    }
+
+    auto Entity::parent_bone_transforms(RenderEntityHandle handle) const -> std::span<const Transform>
+    {
+        auto ac = _animation_controllers.find(handle);
+        return ac != std::ranges::cend(_animation_controllers) ? ac->second.parent_transform() : std::span<const Transform>{};
+    }
+
 }

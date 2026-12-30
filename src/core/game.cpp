@@ -798,9 +798,9 @@ namespace ufps
 
         const auto dead_enemies = _enemy_manager.yield_dead_enemies();
 
-        for (const auto enemy_handle : dead_enemies)
+        for ([[maybe_unused]] const auto enemy_handle : dead_enemies)
         {
-            _enemy_manager.despawn(enemy_handle, *_scene);
+            //_enemy_manager.despawn(enemy_handle, *_scene);
 
             for (auto i = 0; i < 1; ++i)
             {

@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "animation/animation.h"
+#include "animation/animation_controller.h"
 #include "core/camera_manager.h"
 #include "core/clock.h"
 #include "core/light_manager.h"
@@ -102,6 +103,10 @@ namespace ufps
 
         auto update(Duration delta) -> void;
 
+        auto bone_data(RenderEntityHandle handle) const -> std::span<const Transform>;
+
+        auto parent_bone_transforms(RenderEntityHandle handle) const -> std::span<const Transform>;
+
     private:
         auto update_transforms(const Transform &local, const Transform &parent) -> void;
         auto set_parent_transform(const Transform &transform) -> void;
@@ -119,6 +124,7 @@ namespace ufps
         float _emissive_strength;
         std::vector<EntityHandle> _children;
         CameraHandle _camera;
+        std::unordered_map<RenderEntityHandle, AnimationController, SparseSet<RenderEntity>::HandleHash> _animation_controllers;
     };
 
 }

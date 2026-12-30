@@ -86,7 +86,7 @@ namespace ufps
 
     auto Enemy::update(Duration /*delta*/) -> void
     {
-        const auto &[ps, dl] = services<PhysicsSystem, DebugLayer>();
+        const auto &[ps, dl, em] = services<PhysicsSystem, DebugLayer, EntityManager>();
         auto controller = ps[_character_controller_handle];
         contract_assert(controller);
 
@@ -132,6 +132,8 @@ namespace ufps
 
             break;
         }
+        case DEAD:
+            return;
         }
 
         const auto current_walk_direction = controller->walk_direction();
@@ -145,6 +147,13 @@ namespace ufps
         {
             _state = State::FLEE;
         }
+
+        if (_state != State::DEAD && _health <= 0.f)
+        {
+            log::debug("is dead");
+            em[_entity]->play_animation("Armature|Falling_Back_Death");
+            _state = State::DEAD;
+        }
     }
 
     auto Enemy::hit(const Ray &, const IntersectionResult &) -> void
@@ -155,6 +164,11 @@ namespace ufps
         {
             _state = State::AGGRO;
         }
+    }
+
+    auto Enemy::is_dead() const -> bool
+    {
+        return _state == State::DEAD;
     }
 
     Enemy::operator bool() const

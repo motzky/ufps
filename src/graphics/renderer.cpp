@@ -460,7 +460,7 @@ namespace ufps
                             contract_assert(sub_entity);
 
                             auto bone_offset = 0u;
-                            if (const auto bone_data = sub_entity->bone_data(); !std::ranges::empty(bone_data))
+                            if (const auto bone_data = entity->bone_data(e); !std::ranges::empty(bone_data))
                             {
                                 bone_offset = current_frame_bone_offset;
                                 current_frame_bone_offset += std::ranges::size(bone_data);

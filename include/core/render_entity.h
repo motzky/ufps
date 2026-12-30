@@ -81,13 +81,7 @@ namespace ufps
         constexpr auto aabb() const -> const AABB &;
         constexpr auto skeleton_handle() const -> SkeletonHandle;
 
-        constexpr auto play_animation(std::string_view animation_name) -> void //
-            post(_animation_controller);
-
         constexpr auto update(Duration delta) -> void;
-
-        constexpr auto bone_data() const -> std::span<const Transform>;
-        constexpr auto parent_bone_transforms() const -> std::span<const Transform>;
 
     private:
         std::string _group_name;
@@ -103,7 +97,6 @@ namespace ufps
         float _emissive_intensity;
         AABB _aabb;
         SkeletonHandle _skeleton_handle;
-        std::optional<AnimationController> _animation_controller;
     };
 
     constexpr RenderEntity::RenderEntity(
@@ -131,9 +124,7 @@ namespace ufps
           _opacity{opacity},
           _emissive_intensity{emissive_intensity},
           _aabb{impl::calculate_aabb(mesh_view)},
-          _skeleton_handle{skeleton_handle},
-          _animation_controller{}
-
+          _skeleton_handle{skeleton_handle}
     {
     }
 
@@ -200,36 +191,6 @@ namespace ufps
     constexpr auto RenderEntity::skeleton_handle() const -> SkeletonHandle
     {
         return _skeleton_handle;
-    }
-
-    constexpr auto RenderEntity::play_animation(std::string_view animation_name) -> void
-    {
-        const auto &[sm] = services<SkeletonManager>();
-
-        const auto skeleton = sm[_skeleton_handle];
-        contract_assert(skeleton);
-
-        _animation_controller = std::make_optional<AnimationController>(std::addressof(*skeleton), std::addressof(skeleton->animation(animation_name)));
-    }
-
-    constexpr auto RenderEntity::update(Duration delta) -> void
-    {
-        if (!_animation_controller)
-        {
-            return;
-        }
-
-        _animation_controller->update(delta);
-    }
-
-    constexpr auto RenderEntity::bone_data() const -> std::span<const Transform>
-    {
-        return _animation_controller ? _animation_controller->bone_data() : std::span<const Transform>{};
-    }
-
-    constexpr auto RenderEntity::parent_bone_transforms() const -> std::span<const Transform>
-    {
-        return _animation_controller ? _animation_controller->parent_transform() : std::span<Transform>{};
     }
 
 }

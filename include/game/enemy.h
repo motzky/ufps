@@ -24,6 +24,7 @@ namespace ufps
             ROAMING,
             AGGRO,
             FLEE,
+            DEAD
         };
 
     public:
@@ -36,6 +37,8 @@ namespace ufps
         auto hit(const Ray &bullet, const IntersectionResult &intersection) -> void;
         explicit operator bool() const;
         auto character_controller() -> VirtualCharacterControllerHandle;
+
+        auto is_dead() const -> bool;
 
     private:
         float _max_health;
