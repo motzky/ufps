@@ -129,7 +129,8 @@ namespace ufps
           _highlight_render_entity{},
           _highlight_entity{},
           _highlight_rigid_body{},
-          _player_actor{player_actor}
+          _player_actor{player_actor},
+          _update_game{}
     {
         IMGUI_CHECKVERSION();
         ::ImGui::CreateContext();
@@ -382,6 +383,11 @@ namespace ufps
         _enable_post_processing = !enabled;
     }
 
+    auto DebugRenderer::set_update_game_flag(bool *update_game) -> void
+    {
+        _update_game = update_game;
+    }
+
     auto DebugRenderer::draw_post_processing_window(Scene &scene) -> void
     {
         auto &options = scene.post_processing_options();
@@ -505,6 +511,11 @@ namespace ufps
             {
                 gravity.y = gravity_y;
                 ps.set_gravity(gravity);
+            }
+
+            if (_update_game)
+            {
+                ::ImGui::Checkbox("Run game", _update_game);
             }
 
             if (::ImGui::Button("Add Entity"))

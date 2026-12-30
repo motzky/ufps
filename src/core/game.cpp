@@ -564,6 +564,7 @@ namespace ufps
         _enemy_manager.spawn(enemy_transform, 100.f, _player_actor.get(), *_scene, _window);
 
         _renderer = std::make_unique<DebugRenderer>(_window, *_player_actor);
+        _renderer->set_update_game_flag(&_update_game);
 
         am.play("bgm.wav", PlayMode::LOOP);
 

@@ -32,6 +32,8 @@ namespace ufps
 
         auto set_enabled(bool enabled) -> void;
 
+        auto set_update_game_flag(bool *update_game) -> void;
+
     protected:
         auto post_render(Scene &scene, const Camera &camera) -> void override;
 
@@ -55,6 +57,7 @@ namespace ufps
         EntityHandle _highlight_entity;
         RigidBodyHandle _highlight_rigid_body;
         PlayerActor &_player_actor;
+        bool *_update_game;
 
         auto init_platform(const Window &window) const -> void;
         auto new_frame() const -> void;
