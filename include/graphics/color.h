@@ -16,6 +16,7 @@ namespace ufps
         static constexpr auto blue() -> Color;
         static constexpr auto dark_pink() -> Color;
         static constexpr auto green() -> Color;
+        static constexpr auto grey() -> Color;
         static constexpr auto hot_pink() -> Color;
         static constexpr auto magenta() -> Color;
         static constexpr auto red() -> Color;
@@ -29,6 +30,7 @@ namespace ufps
     inline constexpr auto Color::dark_pink() -> Color { return {.r = 1.f, .g = 0.312f, .b = 0.706f}; }
     inline constexpr auto Color::hot_pink() -> Color { return {.r = 1.f, .g = 0.66f, .b = 0.f}; }
     inline constexpr auto Color::green() -> Color { return {.r = 0.f, .g = 1.f, .b = 0.f}; }
+    inline constexpr auto Color::grey() -> Color { return {.r = .5f, .g = .5f, .b = .5f}; }
     inline constexpr auto Color::magenta() -> Color { return {.r = 1.f, .g = 0.f, .b = 1.f}; }
     inline constexpr auto Color::red() -> Color { return {.r = 1.f, .g = 0.f, .b = 0.f}; }
     inline constexpr auto Color::yellow() -> Color { return {.r = 1.f, .g = 1.f, .b = 0.f}; }
