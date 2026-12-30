@@ -1,8 +1,11 @@
 #pragma once
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <ranges>
+#include <span>
+#include <string>
 
 #include "animation/skeleton_manager.h"
 #include "core/service_locator.h"
@@ -79,6 +82,10 @@ namespace ufps
             post(_current_animation);
 
         constexpr auto update_bones() -> std::span<const Matrix4>;
+
+        constexpr auto bone_data() const -> std::span<const Matrix4>;
+        constexpr auto current_animation() const -> Animation const *;
+        constexpr auto current_keyframe() const -> std::size_t;
 
     private:
         std::string _group_name;
@@ -249,6 +256,21 @@ namespace ufps
         _current_keyframe = (_current_keyframe + 1zu) % keyframes_total;
 
         return _bone_data;
+    }
+
+    constexpr auto RenderEntity::bone_data() const -> std::span<const Matrix4>
+    {
+        return _bone_data;
+    }
+
+    constexpr auto RenderEntity::current_animation() const -> Animation const *
+    {
+        return _current_animation;
+    }
+
+    constexpr auto RenderEntity::current_keyframe() const -> std::size_t
+    {
+        return _current_keyframe;
     }
 
 }
