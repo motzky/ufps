@@ -678,7 +678,15 @@ namespace ufps
 
     auto Game::update() -> bool
     {
-        const auto &[ps, pm, am, dl] = services<PhysicsSystem, ParticleManager, AudioManager, DebugLayer>();
+        const auto &[em, ps, pm, am, dl] = services<EntityManager, PhysicsSystem, ParticleManager, AudioManager, DebugLayer>();
+
+        for (auto &handle : _scene->all_entities())
+        {
+            const auto entity = em[handle];
+            contract_assert(entity);
+
+            entity->update(_delta);
+        }
 
         _current_actor->update(_delta);
         if (!_show_debug_ui)

@@ -3,11 +3,14 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <ranges>
 #include <span>
 #include <string>
 
+#include "animation/animation_controller.h"
 #include "animation/skeleton_manager.h"
+#include "core/clock.h"
 #include "core/service_locator.h"
 #include "graphics/mesh_manager.h"
 #include "graphics/mesh_view.h"
@@ -79,13 +82,12 @@ namespace ufps
         constexpr auto skeleton_handle() const -> SkeletonHandle;
 
         constexpr auto play_animation(std::string_view animation_name) -> void //
-            post(_current_animation);
+            post(_animation_controller);
 
-        constexpr auto update_bones() -> std::span<const Matrix4>;
+        constexpr auto update(Duration delta) -> void;
 
         constexpr auto bone_data() const -> std::span<const Matrix4>;
-        constexpr auto current_animation() const -> Animation const *;
-        constexpr auto current_keyframe() const -> std::size_t;
+        constexpr auto parent_bone_transforms() const -> std::span<const Matrix4>;
 
     private:
         std::string _group_name;
@@ -101,9 +103,7 @@ namespace ufps
         float _emissive_intensity;
         AABB _aabb;
         SkeletonHandle _skeleton_handle;
-        std::vector<Matrix4> _bone_data;
-        Animation const *_current_animation;
-        std::size_t _current_keyframe;
+        std::optional<AnimationController> _animation_controller;
     };
 
     constexpr RenderEntity::RenderEntity(
@@ -132,8 +132,7 @@ namespace ufps
           _emissive_intensity{emissive_intensity},
           _aabb{impl::calculate_aabb(mesh_view)},
           _skeleton_handle{skeleton_handle},
-          _current_animation{},
-          _current_keyframe{}
+          _animation_controller{}
 
     {
     }
@@ -210,67 +209,27 @@ namespace ufps
         const auto skeleton = sm[_skeleton_handle];
         contract_assert(skeleton);
 
-        _current_animation = std::addressof(skeleton->animation(animation_name));
+        _animation_controller = std::make_optional<AnimationController>(std::addressof(*skeleton), std::addressof(skeleton->animation(animation_name)));
     }
 
-    constexpr auto RenderEntity::update_bones() -> std::span<const Matrix4>
+    constexpr auto RenderEntity::update(Duration delta) -> void
     {
-        if (!_skeleton_handle)
+        if (!_animation_controller)
         {
-            return {};
+            return;
         }
 
-        const auto &[sm] = services<SkeletonManager>();
-
-        const auto skeleton = sm[_skeleton_handle];
-        contract_assert(skeleton);
-
-        if (std::ranges::size(_bone_data) != std::ranges::size(skeleton->nodes()))
-        {
-            _bone_data.resize(std::ranges::size(skeleton->nodes()));
-        }
-
-        auto parent_transforms = std::vector<Matrix4>(std::ranges::size(_bone_data));
-        parent_transforms.front() = skeleton->nodes()[0zu].bind_local;
-        _bone_data[0zu] = parent_transforms[0zu] * skeleton->nodes()[0zu].inverse_bind;
-
-        [[maybe_unused]] auto keyframes_total = 1zu;
-
-        for (const auto &[index, node] : std::views::enumerate(skeleton->nodes()) | std::views::drop(1zu))
-        {
-            auto animation_transform = node.bind_local;
-            if (_current_animation)
-            {
-                const auto keyframes = _current_animation->keyframes(node.name);
-                if (!std::ranges::empty(keyframes) && _current_keyframe < std::ranges::size(keyframes))
-                {
-                    animation_transform = keyframes[_current_keyframe].transform;
-                    keyframes_total = std::max(std::ranges::size(keyframes), keyframes_total);
-                }
-            }
-
-            parent_transforms[index] = parent_transforms[*node.parent] * animation_transform;
-            _bone_data[index] = parent_transforms[index] * node.inverse_bind;
-        }
-
-        _current_keyframe = (_current_keyframe + 1zu) % keyframes_total;
-
-        return _bone_data;
+        _animation_controller->update(delta);
     }
 
     constexpr auto RenderEntity::bone_data() const -> std::span<const Matrix4>
     {
-        return _bone_data;
+        return _animation_controller ? _animation_controller->bone_data() : std::span<const Matrix4>{};
     }
 
-    constexpr auto RenderEntity::current_animation() const -> Animation const *
+    constexpr auto RenderEntity::parent_bone_transforms() const -> std::span<const Matrix4>
     {
-        return _current_animation;
-    }
-
-    constexpr auto RenderEntity::current_keyframe() const -> std::size_t
-    {
-        return _current_keyframe;
+        return _animation_controller ? _animation_controller->parent_transform() : std::span<Matrix4>{};
     }
 
 }

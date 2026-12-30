@@ -28,8 +28,8 @@ namespace ufps
         Skeleton const *_skeleton;
         Animation const *_animation;
         std::vector<Matrix4> _bone_data;
-        std::vector<Matrix4> _parent_transform;
-        std::size_t _current_key_frame;
+        std::vector<Matrix4> _parent_transforms;
+        std::size_t _current_keyframe;
     };
 
     constexpr AnimationController::AnimationController(Skeleton const *skeleton, Animation const *animation)
@@ -37,20 +37,20 @@ namespace ufps
           _skeleton{skeleton},
           _animation{animation},
           _bone_data(std::ranges::size(_skeleton->nodes())),
-          _parent_transform(std::range::size(_skeleton->nodes())),
+          _parent_transforms(std::ranges::size(_skeleton->nodes())),
           _current_keyframe{}
     {
-        _parent_transform.front() = _skeleton->nodes()[0zu].bind_local;
-        _bone_data[0zu] = _parent_transform.front() * _skeleton->nodes()[0zu].inverse_bind;
+        _parent_transforms.front() = _skeleton->nodes()[0zu].bind_local;
+        _bone_data[0zu] = _parent_transforms.front() * _skeleton->nodes()[0zu].inverse_bind;
     }
 
     constexpr auto AnimationController::update(Duration delta) -> void
     {
         _accumulated += delta;
 
-        auto keyframes_total = _animation->frame_count();
+        auto keyframes_total = static_cast<std::size_t>(_animation->frame_count());
 
-        for (const auto &[index, node] : std::views::enumerate(_skeleton->nodes()) | std::views::dropt(1zu))
+        for (const auto &[index, node] : std::views::enumerate(_skeleton->nodes()) | std::views::drop(1zu))
         {
             auto animation_transform = node.bind_local;
 
@@ -61,8 +61,8 @@ namespace ufps
                 keyframes_total = std::max(std::ranges::size(keyframes), keyframes_total);
             }
 
-            parent_transforms[index] = parent_transforms[*node.parent] * animation_transform;
-            _bone_data[index] = parent_transforms[index] * node.inverse_bind;
+            _parent_transforms[index] = _parent_transforms[*node.parent] * animation_transform;
+            _bone_data[index] = _parent_transforms[index] * node.inverse_bind;
         }
 
         _current_keyframe = (_current_keyframe + 1zu) % keyframes_total;

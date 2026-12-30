@@ -92,27 +92,11 @@ namespace ufps
                         }
 
                         const auto nodes = skeleton->nodes();
-                        auto parent_transforms = std::vector<Matrix4>(std::ranges::size(nodes));
-                        parent_transforms.front() = nodes[0zu].bind_local;
-
-                        const auto *current_animation = render_entity->current_animation();
+                        auto parent_transforms = render_entity->parent_bone_transforms();
 
                         for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
                         {
-                            auto animation_transform = node.bind_local;
-
-                            if (current_animation)
-                            {
-                                const auto keyframes = current_animation->keyframes(node.name);
-                                const auto current_keyframe = render_entity->current_keyframe();
-                                if (!std::ranges::empty(keyframes) && current_keyframe < std::ranges::size(keyframes))
-                                {
-                                    animation_transform = keyframes[current_keyframe].transform;
-                                }
-                            }
-
                             const auto &parent = parent_transforms[*node.parent];
-                            parent_transforms[index] = parent * animation_transform;
 
                             const auto end = Transform{model * parent}.position;
                             const auto start = Transform{model * parent_transforms[index]}.position;

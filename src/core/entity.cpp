@@ -277,4 +277,15 @@ namespace ufps
             render_entity->play_animation(animation_name);
         }
     }
+
+    auto Entity::update(Duration delta) -> void
+    {
+        const auto &[rem] = services<RenderEntityManager>();
+
+        for (auto handle : _render_entities)
+        {
+            const auto render_entity = rem[handle];
+            render_entity->update(delta);
+        }
+    }
 }
