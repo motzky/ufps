@@ -212,8 +212,9 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
     {
         const auto animation_name = std::string{animation->mName.C_Str()};
         const auto frame_duration = std::chrono::duration<float>(1.f / animation->mTicksPerSecond);
+        const auto frame_count = static_cast<std::uint32_t>(std::ceil(animation->mDuration));
 
-        ufps::log::debug("animation: {}, frame duration: {}", animation_name, frame_duration);
+        ufps::log::debug("animation: {}, frame duration: {}, duration: {}", animation_name, frame_duration, frame_count);
 
         auto keyframe_data = ufps::Animation::KeyframeData{};
 
@@ -247,7 +248,7 @@ auto load_skeleton(const ::aiScene *scene, const ::aiMesh *mesh, std::string nam
 
         animations.emplace(
             animation_name,
-            ufps::Animation{animation_name, std::move(keyframe_data), std::chrono::duration_cast<ufps::Duration>(frame_duration)});
+            ufps::Animation{animation_name, std::move(keyframe_data), std::chrono::duration_cast<ufps::Duration>(frame_duration), frame_count});
     }
 
     return std::ranges::empty(nodes)

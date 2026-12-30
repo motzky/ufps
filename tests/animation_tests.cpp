@@ -26,7 +26,7 @@ namespace
 
 TEST(animation, ctor)
 {
-    auto a = ufps::Animation{"animation", {}, 1ms};
+    auto a = ufps::Animation{"animation", {}, 1ms, 2u};
 
     ASSERT_EQ(a.name(), "animation");
     ASSERT_TRUE(std::ranges::empty(a.node_names()));
@@ -38,7 +38,8 @@ TEST(animation, keyframes)
         "animation",
         {{"walk", {build_keyframe(1.f), build_keyframe(2.f)}},
          {"run", {build_keyframe(3.f), build_keyframe(4.f)}}},
-        1ms};
+        1ms,
+        2u};
 
     const auto node_names = a.node_names();
     ASSERT_EQ(std::ranges::size(node_names), 2zu);

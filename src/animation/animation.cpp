@@ -22,11 +22,12 @@ namespace
 
 namespace ufps
 {
-    Animation::Animation(std::string name, KeyframeData keyframe_data, Duration frame_duration)
+    Animation::Animation(std::string name, KeyframeData keyframe_data, Duration frame_duration, std::uint32_t frame_count)
         : _name{name},
           _keyframe_data{std::move(keyframe_data)},
           _node_names{extract_node_names(_keyframe_data)},
-          _frame_duration{frame_duration}
+          _frame_duration{frame_duration},
+          _frame_count{frame_count}
     {
     }
 
@@ -49,5 +50,10 @@ namespace ufps
     auto Animation::frame_duration() const -> Duration
     {
         return _frame_duration;
+    }
+
+    auto Animation::frame_count() const -> std::uint32_t
+    {
+        return _frame_count;
     }
 }

@@ -208,6 +208,7 @@ auto main(int argc, char **argv) -> int
                                     std::string{e},
                                     ufps::AnimationManifest{
                                         .frame_duration = animation.frame_duration(),
+                                        .frame_count = animation.frame_count(),
                                         .keyframes = std::move(keyframe_data),
                                     });
                             }) |

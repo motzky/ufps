@@ -55,6 +55,7 @@ namespace ufps
     struct AnimationManifest
     {
         Duration frame_duration;
+        std::uint32_t frame_count;
         StringUnorderedMap<std::vector<KeyframeManifest>> keyframes;
     };
 
