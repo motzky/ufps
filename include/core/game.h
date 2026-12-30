@@ -45,6 +45,7 @@ namespace ufps
         std::unique_ptr<FlyCamActor> _flycam_actor;
         Actor *_current_actor;
         bool _show_debug_ui;
+        bool _update_game;
         // std::size_t _allocation_tracker;
         std::unique_ptr<Services> _services;
         EnemyManager _enemy_manager;
