@@ -5,6 +5,7 @@
 #include <memory>
 #include <ranges>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "utils/ensure.h"
@@ -14,6 +15,7 @@ namespace ufps
     template <class T, class Allocator = std::allocator<T>>
     class SparseSet
     {
+    public:
         class Handle
         {
             inline static constexpr auto Invalid = std::numeric_limits<std::uint16_t>::max();
@@ -44,7 +46,15 @@ namespace ufps
             friend SparseSet;
         };
 
-    public:
+        struct HandleHash
+        {
+            auto operator()(const Handle &h) const noexcept -> std::size_t
+            {
+                std::uint32_t c = (h._index << 16) + h._version;
+                return std::hash<std::uint32_t>{}(c);
+            }
+        };
+
         using value_type = T;
         using handle_type = Handle;
 
