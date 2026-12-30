@@ -34,7 +34,7 @@ namespace ufps
 
         static auto distance(const Vector3 &v1, const Vector3 &v2) -> float;
 
-        constexpr auto lerp(float t, const Vector3 &target) -> void //
+        static constexpr auto lerp(float t, const Vector3 &a, const Vector3 &b) -> Vector3 //
             pre(t >= 0.f);
 
         constexpr auto operator==(const Vector3 &) const -> bool = default;
@@ -99,12 +99,11 @@ namespace ufps
         return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
     }
 
-    constexpr auto Vector3::lerp(float t, const Vector3 &target) -> void
+    constexpr auto Vector3::lerp(float t, const Vector3 &a, const Vector3 &b) -> Vector3
     {
         t = std::clamp(t, 0.f, 1.f);
-        x = std::lerp(x, target.x, t);
-        y = std::lerp(y, target.y, t);
-        z = std::lerp(z, target.z, t);
+
+        return {std::lerp(a.x, b.x, t), std::lerp(a.y, b.y, t), std::lerp(a.z, b.z, t)};
     }
 
     constexpr auto operator-=(Vector3 &v1, const Vector3 &v2) -> Vector3 &
