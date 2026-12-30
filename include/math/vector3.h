@@ -132,23 +132,20 @@ namespace ufps
         auto tmp = v1;
         return tmp += v2;
     }
-    constexpr auto operator*=(Vector3 &v1, const float scale) -> Vector3 &
+
+    constexpr auto operator*=(Vector3 &v1, const Vector3 &v2) -> Vector3 &
     {
-        v1.x *= scale;
-        v1.y *= scale;
-        v1.z *= scale;
+        v1.x *= v2.x;
+        v1.y *= v2.y;
+        v1.z *= v2.z;
 
         return v1;
     }
-    constexpr auto operator*(const Vector3 &v1, const float scale) -> Vector3
+
+    constexpr auto operator*(const Vector3 &v1, const Vector3 &v2) -> Vector3
     {
         auto tmp = v1;
-        return tmp *= scale;
-    }
-
-    constexpr auto operator*(const float scale, const Vector3 &v) -> Vector3
-    {
-        return v * scale;
+        return tmp *= v2;
     }
 
     constexpr auto operator/=(Vector3 &v1, const float scale) -> Vector3 &

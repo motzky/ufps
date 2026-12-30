@@ -27,6 +27,13 @@ namespace
             EXPECT_NEAR(actual_data[i], expected_data[i], tolerance);
         }
     }
+
+    void expect_transform_near(const ufps::Transform &acutal, const ufps::Transform &expected, float tolerance = 1.0e-5f)
+    {
+        expect_vector_near(acutal.position, expected.position, tolerance);
+        expect_vector_near(acutal.scale, expected.scale, tolerance);
+        expect_matrix_near(ufps::Matrix4{acutal}, ufps::Matrix4{expected}, tolerance);
+    }
 }
 
 TEST(transform, default_ctor)
@@ -93,13 +100,49 @@ TEST(transform, matrix_ctor_handles_half_turns_about_each_axis)
     }
 }
 
+TEST(transform, interpolate_endpoints_and_clamps_t)
+{
+    const auto start = ufps::Transform{
+        {1.f, -2.f, 3.f}, {2.f, 4.f, 6.f}, ufps::Quaternion{{1.f, 0.f, 0.f}, pi / 3.f}};
+    const auto end = ufps::Transform{
+        {5.f, 6.f, -1.f}, {4.f, 2.f, 10.f}, ufps::Quaternion{{0.f, 0.f, 1.f}, pi / 2.f}};
+
+    expect_transform_near(ufps::Transform::interpolate(0.f, start, end), start);
+    expect_transform_near(ufps::Transform::interpolate(1.f, start, end), end);
+    expect_transform_near(ufps::Transform::interpolate(2.f, start, end), end);
+}
+
+TEST(transform, interpolate_midpoint)
+{
+    const auto start = ufps::Transform{{1.f, -2.f, 3.f}, {2.f, 4.f, 6.f}, {}};
+    const auto end = ufps::Transform{{5.f, 6.f, -1.f}, {4.f, 2.f, 10.f}, ufps::Quaternion{{0.f, 0.f, 1.f}, pi / 2.f}};
+    const auto expected = ufps::Transform{{3.f, 2.f, 1.f}, {3.f, 3.f, 8.f}, ufps::Quaternion{{0.f, 0.f, 1.f}, pi / 4.f}};
+
+    expect_transform_near(ufps::Transform::interpolate(0.5f, start, end), expected);
+}
+
 TEST(transform, multiply_composes_parent_and_local_transforms)
 {
-    const auto parent = ufps::Transform{{}, {1.0f}, ufps::Quaternion{{0.0f, 0.0f, 1.0f}, pi / 2.0f}};
-    const auto local = ufps::Transform{{1.0f, 0.0f, 0.0f}, {1.0f}, {}};
+    const auto parent = ufps::Transform{{}, {2.f, 3.f, 4.f}, ufps::Quaternion{{0.0f, 0.0f, 1.0f}, pi / 2.0f}};
+    const auto local = ufps::Transform{{1.0f, 0.0f, 0.0f}, {5.f, 2.f, 1.f}, {}};
     const auto world = parent * local;
 
-    expect_vector_near(world.position, {0.0f, 1.0f, 0.0f});
-    expect_vector_near(world.scale, {1.0f});
+    expect_vector_near(world.position, {0.0f, 2.0f, 0.0f});
+    expect_vector_near(world.scale, {10.f, 6.f, 4.f});
     expect_matrix_near(ufps::Matrix4{world}, ufps::Matrix4{parent} * ufps::Matrix4{local});
+}
+
+TEST(transform, multiply_assign_updates_and_returns_left_operand)
+{
+    const auto parent =
+        ufps::Transform{{}, {2.0f, 3.0f, 4.0f}, ufps::Quaternion{{0.0f, 0.0f, 1.0f}, pi / 2.0f}};
+    const auto local = ufps::Transform{{1.0f, 0.0f, 0.0f}, {5.0f, 2.0f, 1.0f}, {}};
+    auto result = parent;
+
+    auto &returned = result *= local;
+
+    EXPECT_EQ(&returned, &result);
+    expect_vector_near(result.position, {0.0f, 2.0f, 0.0f});
+    expect_vector_near(result.scale, {10.0f, 6.0f, 4.0f});
+    expect_matrix_near(ufps::Matrix4{result}, ufps::Matrix4{parent} * ufps::Matrix4{local});
 }
