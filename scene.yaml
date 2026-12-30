@@ -29,7 +29,7 @@ Description:
               r: 0
               g: 0
               b: 0
-          density: 0.054
+          density: 0.016
       chromatic_aberration_options:
         ChromaticAberrationOptions:
           red_offset: 0.009
@@ -594,9 +594,9 @@ Description:
                 - 0
                 - 6
                 - 0
-                - 3.0
+                - 3
                 - 1.5
-                - 6.0
+                - 6
                 - 1
               applied_scale:
                 Vector3:
@@ -2003,9 +2003,9 @@ Description:
                 - 0
                 - 6
                 - 0
-                - -6.0
+                - -6
                 - 1.5
-                - 6.0
+                - 6
                 - 1
               applied_scale:
                 Vector3:
@@ -3412,9 +3412,9 @@ Description:
                 - 0
                 - 6
                 - 0
-                - 3.0
+                - 3
                 - 1.5
-                - -3.0
+                - -3
                 - 1
               applied_scale:
                 Vector3:
@@ -4821,9 +4821,9 @@ Description:
                 - 0
                 - 6
                 - 0
-                - -6.0
+                - -6
                 - 1.5
-                - -3.0
+                - -3
                 - 1
               applied_scale:
                 Vector3:
@@ -6189,9 +6189,9 @@ Description:
           Transform:
             position:
               Vector3:
-                x: 21.383657
-                y: 14.806626
-                z: 41.18452
+                x: 4.952525
+                y: 1.0212412
+                z: 2.2366343
             scale:
               Vector3:
                 x: 1
@@ -6199,10 +6199,10 @@ Description:
                 z: 1
             rotation:
               Quaternion:
-                x: -0.0014908431
-                y: 0.968647
-                z: -0.24836864
-                w: -0.005814344
+                x: 0.00294283
+                y: 0.9927358
+                z: -0.11768955
+                w: 0.024823384
         aabb:
           AABB:
             min:
@@ -6253,9 +6253,9 @@ Description:
           Transform:
             position:
               Vector3:
-                x: 15.91728
-                y: 2
-                z: 16.34123
+                x: 4.952525
+                y: 1.0212412
+                z: 2.2366343
             scale:
               Vector3:
                 x: 1
@@ -6263,10 +6263,10 @@ Description:
                 z: 1
             rotation:
               Quaternion:
-                x: 0.0005482999
-                y: 0.9903472
-                z: 0.003919143
-                w: -0.13855255
+                x: -0.00037420006
+                y: 0.794758
+                z: -0.0004900077
+                w: -0.60692614
         aabb:
           AABB:
             min:
@@ -6422,15 +6422,15 @@ Description:
               object_layer: WORLD_COLLIDERS
           - Description:
               local_transform:
-                - -0.17058197
+                - -0.17058195
                 - 0
-                - 30.676224
+                - 30.676222
                 - 0
                 - 0
                 - 7.3588133
                 - 0
                 - 0
-                - -0.99983746
+                - -0.9998374
                 - 0
                 - -0.0055598184
                 - 0
@@ -6447,17 +6447,17 @@ Description:
               object_layer: WORLD_COLLIDERS
           - Description:
               local_transform:
-                - -0.17053725
+                - -0.17053723
                 - 0
-                - 30.668182
+                - 30.66818
                 - 0
                 - 0
                 - 7.3588133
                 - 0
                 - 0
-                - -0.99958616
+                - -0.9995861
                 - 0
-                - -0.0055584214
+                - -0.005558421
                 - 0
                 - 30.942013
                 - 0
@@ -11844,7 +11844,23 @@ Description:
           - SM_FloorPanel15_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: 1.5
+                  y: 2.25
+                  z: -10.5
+              color:
+                Color:
+                  r: 1
+                  g: 0.291
+                  b: 0.599
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor131
@@ -12541,7 +12557,23 @@ Description:
           - SM_FloorPanel15_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: -7.5
+                  y: 2.25
+                  z: -7.5
+              color:
+                Color:
+                  r: 0.303
+                  g: 1
+                  b: 0.553
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor148
@@ -13566,7 +13598,23 @@ Description:
           - SM_FloorPanel15_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: 7.5
+                  y: 2.25
+                  z: -4.5
+              color:
+                Color:
+                  r: 1
+                  g: 0.141
+                  b: 0.524
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor173
@@ -14263,7 +14311,23 @@ Description:
           - SM_FloorPanel15_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: -1.5
+                  y: 2.25
+                  z: -1.5
+              color:
+                Color:
+                  r: 0.186
+                  g: 1
+                  b: 0.63
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor190
@@ -15124,7 +15188,23 @@ Description:
           - SM_FloorPanel15_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: 1.5
+                  y: 2.25
+                  z: 1.5
+              color:
+                Color:
+                  r: 0.549
+                  g: 0.147
+                  b: 1
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor211
@@ -15821,7 +15901,23 @@ Description:
           - SM_FloorPanel11_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: -7.5
+                  y: 2.25
+                  z: 4.5
+              color:
+                Color:
+                  r: 1
+                  g: 0.123
+                  b: 0.365
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor228
@@ -16846,7 +16942,23 @@ Description:
           - SM_FloorPanel11_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: 7.5
+                  y: 2.25
+                  z: 7.5
+              color:
+                Color:
+                  r: 0.193
+                  g: 0.531
+                  b: 1
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor253
@@ -17543,7 +17655,23 @@ Description:
           - SM_FloorPanel11_03_03.fbx
         children: ~
         camera: ~
-        light: ~
+        light:
+          - PointLight:
+              position:
+                Vector3:
+                  x: -1.5
+                  y: 2.25
+                  z: 10.5
+              color:
+                Color:
+                  r: 1
+                  g: 0.31
+                  b: 0.249
+              constant_attenuation: 1
+              linear_attenuation: 0.2
+              quadratic_attenuation: 0.28
+              specular_power: 32
+              intensity: 10
         can_intersect_ray: true
     - Description:
         name: floor270
