@@ -235,10 +235,10 @@ namespace ufps
             if (_current_animation)
             {
                 const auto keyframes = _current_animation->keyframes(node.name);
-                if (!std::ranges::empty(keyframes))
+                if (!std::ranges::empty(keyframes) && _current_keyframe < std::ranges::size(keyframes))
                 {
                     animation_transform = keyframes[_current_keyframe].transform;
-                    keyframes_total = std::ranges::size(keyframes);
+                    keyframes_total = std::max(std::ranges::size(keyframes), keyframes_total);
                 }
             }
 
@@ -246,7 +246,7 @@ namespace ufps
             _bone_data[index] = parent_transforms[index] * node.inverse_bind;
         }
 
-        // _current_keyframe = (_current_keyframe + 1zu) % keyframes_total;
+        _current_keyframe = (_current_keyframe + 1zu) % keyframes_total;
 
         return _bone_data;
     }
