@@ -20,6 +20,7 @@ add_executable(unit_tests
     task_tests.cpp
     thread_tests.cpp
     thread_pool_tests.cpp
+    transform_test.cpp
     quaternion_tests.cpp
     vector3_tests.cpp
     yaml_serializer_tests.cpp
