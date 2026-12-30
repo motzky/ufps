@@ -44,11 +44,14 @@ namespace ufps
 
         auto frame_count() const -> std::uint32_t;
 
+        auto keyframes_count() const -> std::size_t;
+
     private:
         std::string _name;
         StringUnorderedMap<std::vector<Keyframe>> _keyframe_data;
         std::vector<std::string> _node_names;
         Duration _frame_duration;
         std::uint32_t _frame_count;
+        std::size_t _keyframes_count;
     };
 }

@@ -18,6 +18,13 @@ namespace
                                      { return std::string{e}; }) |
                std::ranges::to<std::vector>();
     }
+
+    auto get_keyframes_count(const auto &keyframe_data) -> std::size_t
+    {
+        const auto values = std::views::values(keyframe_data);
+        const auto first = std::ranges::cbegin(values);
+        return first == std::ranges::cend(values) ? 0zu : std::ranges::size(*first);
+    }
 }
 
 namespace ufps
@@ -27,7 +34,8 @@ namespace ufps
           _keyframe_data{std::move(keyframe_data)},
           _node_names{extract_node_names(_keyframe_data)},
           _frame_duration{frame_duration},
-          _frame_count{frame_count}
+          _frame_count{frame_count},
+          _keyframes_count{get_keyframes_count(_keyframe_data)}
     {
     }
 
@@ -55,5 +63,10 @@ namespace ufps
     auto Animation::frame_count() const -> std::uint32_t
     {
         return _frame_count;
+    }
+
+    auto Animation::keyframes_count() const -> std::size_t
+    {
+        return _keyframes_count;
     }
 }
