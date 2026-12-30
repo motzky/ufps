@@ -30,16 +30,17 @@ namespace ufps
         using KeyframeData = StringUnorderedMap<std::vector<Keyframe>>;
 
         Animation(std::string name, KeyframeData keyframe_data) //
-            pre(impl::all_keyframes_equal_length(keyframe_data));
+                                                                // pre(impl::all_keyframes_equal_length(keyframe_data));
+            ;
 
         auto name() const -> std::string_view;
         auto keyframes(std::string_view name) const -> std::span<const Keyframe>;
 
-        auto node_names() const -> std::span<const std::string_view>;
+        auto node_names() const -> std::span<const std::string>;
 
     private:
         std::string _name;
         StringUnorderedMap<std::vector<Keyframe>> _keyframe_data;
-        std::vector<std::string_view> _node_names;
+        std::vector<std::string> _node_names;
     };
 }

@@ -51,12 +51,12 @@ namespace ufps
         auto animation(std::string_view name) const -> const Animation & //
             pre(_animations.contains(name));
 
-        auto animation_names() const -> std::span<const std::string_view>;
+        auto animation_names() const -> std::span<const std::string>;
 
     private:
         std::string _name;
         std::vector<Node> _nodes;
         StringUnorderedMap<Animation> _animations;
-        std::vector<std::string_view> _animation_names;
+        std::vector<std::string> _animation_names;
     };
 }

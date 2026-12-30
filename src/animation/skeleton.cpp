@@ -14,11 +14,11 @@
 
 namespace
 {
-    auto extract_animation_names(ufps::StringUnorderedMap<ufps::Animation> animations) -> std::vector<std::string_view>
+    auto extract_animation_names(ufps::StringUnorderedMap<ufps::Animation> animations) -> std::vector<std::string>
     {
         return std::views::keys(animations) |
                std::views::transform([](const auto &e)
-                                     { return std::string_view(e); }) |
+                                     { return std::string{e}; }) |
                std::ranges::to<std::vector>();
     }
 }
@@ -105,7 +105,7 @@ namespace ufps
         return animation->second;
     }
 
-    auto Skeleton::animation_names() const -> std::span<const std::string_view>
+    auto Skeleton::animation_names() const -> std::span<const std::string>
     {
         return _animation_names;
     }

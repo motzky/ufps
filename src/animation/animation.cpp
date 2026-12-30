@@ -10,11 +10,11 @@
 
 namespace
 {
-    auto extract_node_names(const auto &keyframe_data) -> std::vector<std::string_view>
+    auto extract_node_names(const auto &keyframe_data) -> std::vector<std::string>
     {
         return std::views::keys(keyframe_data) |
                std::views::transform([](const auto &e)
-                                     { return std::string_view{e}; }) |
+                                     { return std::string{e}; }) |
                std::ranges::to<std::vector>();
     }
 }
@@ -39,7 +39,7 @@ namespace ufps
         return keyframes == std::ranges::cend(_keyframe_data) ? std::span<const Keyframe>{} : keyframes->second;
     }
 
-    auto Animation::node_names() const -> std::span<const std::string_view>
+    auto Animation::node_names() const -> std::span<const std::string>
     {
         return _node_names;
     }
