@@ -15,8 +15,8 @@
 #include "graphics/mesh_manager.h"
 #include "graphics/mesh_view.h"
 #include "math/aabb.h"
-#include "math/matrix4.h"
 #include "math/quaternion.h"
+#include "math/transform.h"
 
 namespace ufps
 {
@@ -86,8 +86,8 @@ namespace ufps
 
         constexpr auto update(Duration delta) -> void;
 
-        constexpr auto bone_data() const -> std::span<const Matrix4>;
-        constexpr auto parent_bone_transforms() const -> std::span<const Matrix4>;
+        constexpr auto bone_data() const -> std::span<const Transform>;
+        constexpr auto parent_bone_transforms() const -> std::span<const Transform>;
 
     private:
         std::string _group_name;
@@ -222,14 +222,14 @@ namespace ufps
         _animation_controller->update(delta);
     }
 
-    constexpr auto RenderEntity::bone_data() const -> std::span<const Matrix4>
+    constexpr auto RenderEntity::bone_data() const -> std::span<const Transform>
     {
-        return _animation_controller ? _animation_controller->bone_data() : std::span<const Matrix4>{};
+        return _animation_controller ? _animation_controller->bone_data() : std::span<const Transform>{};
     }
 
-    constexpr auto RenderEntity::parent_bone_transforms() const -> std::span<const Matrix4>
+    constexpr auto RenderEntity::parent_bone_transforms() const -> std::span<const Transform>
     {
-        return _animation_controller ? _animation_controller->parent_transform() : std::span<Matrix4>{};
+        return _animation_controller ? _animation_controller->parent_transform() : std::span<Transform>{};
     }
 
 }

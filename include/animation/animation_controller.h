@@ -8,7 +8,7 @@
 #include "animation/skeleton.h"
 #include "core/clock.h"
 #include "log.h"
-#include "math/matrix4.h"
+#include "math/transform.h"
 
 namespace ufps
 {
@@ -20,16 +20,16 @@ namespace ufps
 
         constexpr auto update(Duration delta) -> void;
 
-        constexpr auto bone_data() const -> std::span<const Matrix4>;
+        constexpr auto bone_data() const -> std::span<const Transform>;
 
-        constexpr auto parent_transform() const -> std::span<const Matrix4>;
+        constexpr auto parent_transform() const -> std::span<const Transform>;
 
     private:
         Duration _accumulated;
         Skeleton const *_skeleton;
         Animation const *_animation;
-        std::vector<Matrix4> _bone_data;
-        std::vector<Matrix4> _parent_transforms;
+        std::vector<Transform> _bone_data;
+        std::vector<Transform> _parent_transforms;
         std::size_t _current_keyframe;
     };
 
@@ -84,12 +84,12 @@ namespace ufps
         }
     }
 
-    constexpr auto AnimationController::bone_data() const -> std::span<const Matrix4>
+    constexpr auto AnimationController::bone_data() const -> std::span<const Transform>
     {
         return _bone_data;
     }
 
-    constexpr auto AnimationController::parent_transform() const -> std::span<const Matrix4>
+    constexpr auto AnimationController::parent_transform() const -> std::span<const Transform>
     {
         return _parent_transforms;
     }

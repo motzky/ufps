@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "animation/animation.h"
-#include "math/matrix4.h"
+#include "math/transform.h"
 #include "utils/string_unordered_map.h"
 
 namespace ufps
@@ -19,8 +19,8 @@ namespace ufps
         struct Node
         {
             std::string name;
-            Matrix4 bind_local;
-            Matrix4 inverse_bind;
+            Transform bind_local;
+            Transform inverse_bind;
             std::optional<std::size_t> parent;
 
             auto to_string() const -> std::string;
