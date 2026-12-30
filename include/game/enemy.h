@@ -20,10 +20,10 @@ namespace ufps
     {
         enum class State
         {
+            IDLE,
             ROAMING,
             AGGRO,
             FLEE,
-            IDLE,
         };
 
     public:

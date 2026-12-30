@@ -9,9 +9,12 @@
 #include "core/entity_manager.h"
 #include "core/player_actor.h"
 #include "game/nav_mesh.h"
+
 #include "graphics/debug_layer.h"
 #include "log.h"
+#include "math/quaternion.h"
 #include "math/random.h"
+#include "math/transform.h"
 #include "math/vector3.h"
 #include "physics/virtual_character_controller.h"
 #include "utils/ensure.h"
@@ -95,6 +98,8 @@ namespace ufps
         switch (_state)
         {
             using enum State;
+        case IDLE:
+            break;
         case FLEE:
         case ROAMING:
         {
@@ -127,8 +132,13 @@ namespace ufps
 
             break;
         }
-        case IDLE:
-            break;
+        }
+
+        const auto current_walk_direction = controller->walk_direction();
+        if (std::hypot(current_walk_direction.x, current_walk_direction.z) > 0.001f)
+        {
+            const auto yaw = std::atan2(current_walk_direction.x, current_walk_direction.z);
+            transform.rotation = Quaternion(yaw, 0.f, 0.f);
         }
 
         if (_health < .25f * _max_health)
