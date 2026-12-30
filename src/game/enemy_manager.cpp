@@ -9,6 +9,8 @@
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "game/enemy.h"
+#include "graphics/debug_layer.h"
+#include "math/transform.h"
 #include "window.h"
 
 namespace ufps
@@ -63,11 +65,63 @@ namespace ufps
 
     auto EnemyManager::update(Duration delta) -> void
     {
+        const auto &[em, sm, rem, dl] = services<EntityManager, SkeletonManager, RenderEntityManager, DebugLayer>();
+
         for (const auto enemy_handle : _enemies.handles())
         {
             if (const auto enemy = _enemies[enemy_handle]; enemy)
             {
                 enemy->update(delta);
+
+                if (const auto entity = em[enemy->entity()]; entity)
+                {
+                    const auto model = Matrix4{entity->transform()};
+
+                    for (const auto &render_entity_handle : entity->render_entities())
+                    {
+                        const auto render_entity = rem[render_entity_handle];
+                        if (!render_entity)
+                        {
+                            continue;
+                        }
+
+                        const auto skeleton = sm[render_entity->skeleton_handle()];
+                        if (!skeleton)
+                        {
+                            continue;
+                        }
+
+                        const auto nodes = skeleton->nodes();
+                        auto parent_transforms = std::vector<Matrix4>(std::ranges::size(nodes));
+                        parent_transforms.front() = nodes[0zu].bind_local;
+
+                        const auto *current_animation = render_entity->current_animation();
+
+                        for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
+                        {
+                            auto animation_transform = node.bind_local;
+
+                            if (current_animation)
+                            {
+                                const auto keyframes = current_animation->keyframes(node.name);
+                                const auto current_keyframe = render_entity->current_keyframe();
+                                if (!std::ranges::empty(keyframes) && current_keyframe < std::ranges::size(keyframes))
+                                {
+                                    animation_transform = keyframes[current_keyframe].transform;
+                                }
+                            }
+
+                            const auto &parent = parent_transforms[*node.parent];
+                            parent_transforms[index] = parent * animation_transform;
+
+                            const auto end = Transform{model * parent}.position;
+                            const auto start = Transform{model * parent_transforms[index]}.position;
+                            const auto bone_cone = Cone{.origin = end, .extent = start - end, .theta = .2f};
+
+                            dl.push_cone(bone_cone, Color::grey(), false, DebugLayerType::DEBUG);
+                        }
+                    }
+                }
 
                 if (enemy->health() <= 0.f)
                 {
