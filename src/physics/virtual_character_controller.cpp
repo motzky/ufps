@@ -68,22 +68,22 @@ namespace ufps
 
         const auto jolt_delta = std::chrono::duration_cast<std::chrono::duration<float>>(delta).count();
 
-        constexpr auto speed = 2.f;
+        constexpr auto speed = 4.5f;
 
         auto new_velocity = _walk_direction * speed;
 
-        auto velocity_y_adj = 0.f;
-        if (std::exchange(_do_jump, false))
+        const auto jump = std::exchange(_do_jump, false);
+        new_velocity.y = jump ? _jump_strength : _character->GetLinearVelocity().GetY();
+
+        if (!jump && on_ground() && new_velocity.y < 0.f)
         {
-            velocity_y_adj = _jump_strength;
+            new_velocity.y = 0.f;
         }
 
-        const auto current_linear_velocity = _character->GetLinearVelocity();
-
-        new_velocity.y = current_linear_velocity.GetY() + velocity_y_adj;
         if (in_air())
         {
-            new_velocity += gravity * jolt_delta;
+            const auto gravity_scale = new_velocity.y >= 0.f ? 1.5f : 1.0f;
+            new_velocity.y += gravity.y * gravity_scale * jolt_delta;
         }
 
         _character->SetLinearVelocity(to_jolt(new_velocity));
