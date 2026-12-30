@@ -24,6 +24,15 @@ namespace ufps
 
         static constexpr auto normalize(const Quaternion &q) -> Quaternion;
 
+        constexpr auto is_normalized() const -> bool;
+
+        constexpr auto slerp(float t, const Quaternion &q1, const Quaternion &q2) -> Quaternion //
+            pre(t >= 0.f)                                                                       //
+            pre(q1.is_normalized())                                                             //
+            pre(q2.is_normalized());
+
+        constexpr auto dot(const Quaternion &q1, const Quaternion &q2) -> float;
+
         constexpr auto operator==(const Quaternion &) const -> bool = default;
 
         auto to_string() const -> std::string;
@@ -50,6 +59,44 @@ namespace ufps
     {
         auto tmp{q1};
         return tmp *= q2;
+    }
+
+    constexpr auto operator*(const Quaternion &q, float s) -> Quaternion
+    {
+        return {q.x * s, q.y * s, q.z * s, q.w * s};
+    }
+
+    constexpr auto operator*=(Quaternion &q, float s) -> Quaternion &
+    {
+        q = q * s;
+        return q;
+    }
+
+    constexpr auto operator*(float s, const Quaternion &q) -> Quaternion
+    {
+        return {q.x * s, q.y * s, q.z * s, q.w * s};
+    }
+
+    constexpr auto operator*=(float s, Quaternion &q) -> Quaternion &
+    {
+        q = q * s;
+        return q;
+    }
+
+    constexpr auto operator+(const Quaternion &q1, const Quaternion &q2) -> Quaternion
+    {
+        return {q1.x + q2.x, q1.y + q2.y, q1.z + q2.z, q1.w + q2.w};
+    }
+
+    constexpr auto operator+=(Quaternion &a, const Quaternion &b) -> Quaternion &
+    {
+        a = a + b;
+        return a;
+    }
+
+    constexpr auto operator-(const Quaternion &q) -> Quaternion
+    {
+        return {-q.x, -q.y, -q.z, -q.w};
     }
 
     constexpr Quaternion::Quaternion()
@@ -121,6 +168,44 @@ namespace ufps
             q.y / det,
             q.z / det,
             q.w / det};
+    }
+
+    constexpr auto Quaternion::is_normalized() const -> bool
+    {
+        static constexpr auto epsilon = 1e-4f;
+        const auto squared_magnitude = std::pow(x, 2.f) + std::pow(y, 2.f) + std::pow(z, 2.f) + std::pow(w, 2.f);
+
+        return std::abs(squared_magnitude - 1.f) < epsilon;
+    }
+
+    constexpr auto Quaternion::slerp(float t, const Quaternion &q1, const Quaternion &q2) -> Quaternion
+    {
+        t = std::clamp(t, 0.f, 1.f);
+
+        auto q = q2;
+        auto d = std::clamp(dot(q1, q), -1.f, 1.f);
+
+        if (d < 0.f)
+        {
+            q = -q;
+            d = -d;
+        }
+
+        const auto theta = std::acos(d);
+
+        static constexpr auto epsilon = 1e-4f;
+
+        if (std::abs(theta) < epsilon)
+        {
+            return {std::lerp(q1.x, q.x, t), std::lerp(q1.y, q.y, t), std::lerp(q1.z, q.z, t), std::lerp(q1.w, q.w, t)};
+        }
+
+        return ((std::sin((1.f - t) * theta) / std::sin(theta)) * q1) + ((std::sin(t * theta) / std::sin(theta)) * q);
+    }
+
+    constexpr auto Quaternion::dot(const Quaternion &q1, const Quaternion &q2) -> float
+    {
+        return q1.x * q2.x + q1.y * q2.y + q1.z * q2.z + q1.w * q2.w;
     }
 
     inline auto Quaternion::to_string() const -> std::string
