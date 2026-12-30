@@ -15,7 +15,10 @@ namespace
     constexpr auto pi = std::numbers::pi_v<float>;
     constexpr auto half_sqrt_two = 0.70710678118654752440f;
 
-    void expect_quaternion_near(const ufps::Quaternion &actual, const ufps::Quaternion &expected, float tolerance = 1.0e-5f)
+    void expect_quaternion_near(const ufps::Quaternion &actual, const ufps::Quaternion &expected, float tolerance = 1.0e-5f);
+    void expect_vector_near(const ufps::Vector3 &actual, const ufps::Vector3 &expected, float tolerance = 1.0e-5f);
+
+    void expect_quaternion_near(const ufps::Quaternion &actual, const ufps::Quaternion &expected, float tolerance)
     {
         EXPECT_NEAR(actual.x, expected.x, tolerance);
         EXPECT_NEAR(actual.y, expected.y, tolerance);
@@ -23,7 +26,7 @@ namespace
         EXPECT_NEAR(actual.w, expected.w, tolerance);
     }
 
-    void expect_vector_near(const ufps::Vector3 &actual, const ufps::Vector3 &expected, float tolerance = 1.0e-5f)
+    void expect_vector_near(const ufps::Vector3 &actual, const ufps::Vector3 &expected, float tolerance)
     {
         EXPECT_NEAR(actual.x, expected.x, tolerance);
         EXPECT_NEAR(actual.y, expected.y, tolerance);
@@ -62,6 +65,15 @@ TEST(quaternion, axis_angle_ctor)
 
     expect_quaternion_near(q, {0.0f, 0.0f, half_sqrt_two, half_sqrt_two});
     expect_vector_near(rotate(q, {1.0f, 0.0f, 0.0f}), {0.0f, 1.0f, 0.0f});
+}
+
+TEST(quaternion, rotate_vector)
+{
+    const auto rotation = ufps::Quaternion{{0.f, 0.f, 1.f}, pi / 2.f};
+    const auto vector = ufps::Vector3{2.f, 3.f, 4.f};
+
+    expect_vector_near(ufps::Quaternion::rotate(rotation, vector), {-3.f, 2.f, 4.f});
+    expect_vector_near(ufps::Quaternion::rotate(ufps::Quaternion{}, vector), vector);
 }
 
 TEST(quaternion, vector_to_vector_ctor)

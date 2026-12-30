@@ -146,6 +146,12 @@ namespace ufps
         auto tmp = v1;
         return tmp *= scale;
     }
+
+    constexpr auto operator*(const float scale, const Vector3 &v) -> Vector3
+    {
+        return v * scale;
+    }
+
     constexpr auto operator/=(Vector3 &v1, const float scale) -> Vector3 &
     {
         v1.x /= scale;
