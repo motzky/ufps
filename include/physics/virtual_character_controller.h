@@ -23,6 +23,7 @@ namespace ufps
 
         auto update(Duration delta, const Vector3 &gravity) -> void;
 
+        auto walk_direction() const -> Vector3;
         auto set_walk_direction(const Vector3 &walk_direction) -> void;
 
         auto jump() -> void;

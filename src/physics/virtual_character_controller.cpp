@@ -98,6 +98,11 @@ namespace ufps
             temp_allocator);
     }
 
+    auto VirtualCharacterController::walk_direction() const -> Vector3
+    {
+        return _walk_direction;
+    }
+
     auto VirtualCharacterController::set_walk_direction(const Vector3 &walk_direction) -> void
     {
         _walk_direction = walk_direction;
