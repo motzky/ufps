@@ -34,6 +34,7 @@ namespace ufps
         CAMERA,
         CHARACTER_CONTROLLER,
         SKELETON,
+        PROP,
     };
 
     struct CubeData

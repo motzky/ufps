@@ -59,6 +59,11 @@ namespace ufps
         return _parent_transform;
     }
 
+    auto RigidBody::apply_impulse(const Vector3 &impulse, const Vector3 &point) -> void
+    {
+        _body_interface->AddImpulse(_body_id, to_jolt(impulse), to_jolt(point));
+    }
+
     auto RigidBody::set_local_transform(const Transform &transform) -> void
     {
         update_transforms(transform, _parent_transform);

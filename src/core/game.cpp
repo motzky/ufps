@@ -62,6 +62,7 @@
 #include "math/ray.h"
 #include "math/transform.h"
 #include "math/vector3.h"
+#include "physics/physics_layers.h"
 #include "physics/physics_system.h"
 #include "physics/rigid_body.h"
 #include "resources/embedded_resource_loader.h"
@@ -540,6 +541,20 @@ namespace ufps
             }
         }
 
+        for (auto x = 0zu; x < 10zu; ++x)
+        {
+            for (auto y = 0zu; y < 10zu; ++y)
+            {
+                ps.create_box(
+                    {.min = {-.1f}, .max = {.1f}},
+                    {x * .2f + 1.f, y * .2f + .1f, -5.f},
+                    BroadPhaseLayer::DYNAMIC,
+                    ObjectLayer::PROP,
+                    MotionType::DYNAMIC,
+                    {});
+            }
+        }
+
         pulse_light(alert_light);
 
         auto gun = Gun{load_gun_description()};
@@ -764,22 +779,36 @@ namespace ufps
                 if (intersection->distance < max_distance)
                 {
                     const auto rb = ps[intersection->body];
-                    const auto hit_enemy = rb && rb->object_layer() == ObjectLayer::HIT_BOX;
+                    if (!rb)
+                    {
+                        continue;
+                    }
 
-                    if (!hit_enemy)
+                    switch (rb->object_layer())
+                    {
+                        using enum ObjectLayer;
+                    case HIT_BOX:
+                    {
+                        if (const auto enemy = _enemy_manager[intersection->entity]; enemy)
+                        {
+                            enemy->hit(bullet_ray, *intersection);
+                        }
+                        break;
+                    }
+                    case PROP:
+                    {
+                        rb->apply_impulse(bullet_ray.direction * 3.f, intersection->position);
+                        break;
+                    }
+                    default:
                     {
                         _scene->add_decal(
                             {intersection->position,
                              {.05f, .01f, .05f},
                              Quaternion{{0.f, 1.f, 0.f}, intersection->normal} * Quaternion{{0.f, 1.f, 0.f}, random::rand_real(0.f, 2.f * std::numbers::pi_v<float>)}},
                             random::rand_element(textures));
+                        break;
                     }
-                    else
-                    {
-                        if (const auto enemy = _enemy_manager[intersection->entity]; enemy)
-                        {
-                            enemy->hit(bullet_ray, *intersection);
-                        }
                     }
 
                     pm.spawn_sparks(

@@ -394,6 +394,16 @@ namespace ufps
                     std::addressof(filter));
             }
 
+            if (should_draw(DebugType::PROP))
+            {
+                auto filter = SelectLayerDrawFilter{ObjectLayer::PROP};
+                _debug_renderer->debug_type = DebugType::PROP;
+                _physics_system.DrawBodies(
+                    settings,
+                    std::addressof(*_debug_renderer),
+                    std::addressof(filter));
+            }
+
             for (auto &controller : _character_controllers.data())
             {
                 controller.debug_draw(*_debug_renderer);

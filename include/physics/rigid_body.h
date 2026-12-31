@@ -38,6 +38,8 @@ namespace ufps
         auto local_transform() const -> Transform;
         auto parent_transform() const -> Transform;
 
+        auto apply_impulse(const Vector3 &impulse, const Vector3 &point) -> void;
+
         auto set_local_transform(const Transform &transform) -> void;
         auto set_parent_transform(const Transform &transform) -> void;
 

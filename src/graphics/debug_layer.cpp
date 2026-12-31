@@ -27,6 +27,7 @@ namespace ufps
 
         _type_map[DebugType::GUN_CONE] = DebugLayerType::ALL;
         _type_map[DebugType::NAV_MESH] = DebugLayerType::ALL;
+        _type_map[DebugType::PROP] = DebugLayerType::ALL;
     }
 
     auto DebugLayer::push_line(const Vector3 &start, const Vector3 &end, const Color &color, DebugType type) -> void
