@@ -28,6 +28,10 @@ clean:
 resources: build
 	./build/tools/Debug/resource_packer ./build/ ./assets
 
+# resources:
+# 	cmake --build build --config RelWithDebInfo --target resource_packer
+# 	./build/tools/RelWithDebInfo/resource_packer ./build/ ./assets
+
 test: build
 	cmake --build build --config Debug --target unit_tests
 # 	ctest --test-dir ./build -C Debug --progress -j
