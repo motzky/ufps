@@ -45,20 +45,6 @@ namespace
         throw ufps::Exception("unknown layer type: {}", layer);
     }
 
-    auto to_jolt(ufps::MotionType &layer) -> ::JPH::EMotionType
-    {
-        switch (layer)
-        {
-            using enum ufps::MotionType;
-        case STATIC:
-            return ::JPH::EMotionType::Static;
-        case DYNAMIC:
-            return ::JPH::EMotionType::Dynamic;
-        }
-
-        throw ufps::Exception("unknown layer type: {}", layer);
-    }
-
     auto jolt_trace(const char *fmt, ...) -> void
     {
         ::va_list list;
@@ -110,8 +96,8 @@ namespace ufps
     {
         constexpr auto max_bodies = 4096u;
         constexpr auto max_body_mutexes = 0u;
-        constexpr auto max_body_pairs = 1024u;
-        constexpr auto max_contact_constraints = 1024u;
+        constexpr auto max_body_pairs = 10240u;
+        constexpr auto max_contact_constraints = 10240u;
 
         _physics_system.Init(
             max_bodies,
@@ -152,7 +138,7 @@ namespace ufps
             box,
             to_jolt(position),
             ::JPH::Quat::sIdentity(),
-            ::to_jolt(motion_type),
+            to_jolt(motion_type),
             static_cast<::JPH::ObjectLayer>(object_layer)};
         body_settings.mAllowDynamicOrKinematic = true;
 
@@ -232,7 +218,7 @@ namespace ufps
                 shape,
                 to_jolt(entity->transform().position),
                 ::JPH::Quat::sIdentity(),
-                ::to_jolt(motion_type),
+                to_jolt(motion_type),
                 static_cast<::JPH::ObjectLayer>(object_layer)};
 
             auto &interface = _physics_system.GetBodyInterface();

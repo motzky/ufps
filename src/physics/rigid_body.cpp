@@ -74,6 +74,15 @@ namespace ufps
         update_transforms(_local_transform, transform);
     }
 
+    auto RigidBody::set_state(ObjectLayer object_layer, MotionType motion_type) -> void
+    {
+        _object_layer = object_layer;
+        _motion_type = motion_type;
+
+        _body_interface->SetObjectLayer(_body_id, static_cast<::JPH::ObjectLayer>(object_layer));
+        _body_interface->SetMotionType(_body_id, to_jolt(motion_type), ::JPH::EActivation::Activate);
+    }
+
     auto RigidBody::update_transforms(const Transform &local, const Transform &parent) -> void
     {
         const auto world_transform = parent * local;

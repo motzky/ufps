@@ -53,6 +53,8 @@
 #include "math/quaternion.h"
 #include "math/ray.h"
 #include "math/vector3.h"
+#include "physics/physics_layers.h"
+#include "utils/formatter.h"
 
 namespace ufps
 {
@@ -95,4 +97,19 @@ namespace ufps
     {
         return {to_jolt(ray.origin), to_jolt(ray.direction * distance)};
     }
+
+    constexpr auto to_jolt(ufps::MotionType &layer) -> ::JPH::EMotionType
+    {
+        switch (layer)
+        {
+            using enum ufps::MotionType;
+        case STATIC:
+            return ::JPH::EMotionType::Static;
+        case DYNAMIC:
+            return ::JPH::EMotionType::Dynamic;
+        }
+
+        throw ufps::Exception("unknown layer type: {}", layer);
+    }
+
 }
