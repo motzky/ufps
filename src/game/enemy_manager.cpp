@@ -2,6 +2,7 @@
 
 #include <ranges>
 
+#include "animation/skeleton_manager.h"
 #include "core/camera_manager.h"
 #include "core/clock.h"
 #include "core/entity_manager.h"
@@ -11,6 +12,9 @@
 #include "game/enemy.h"
 #include "graphics/debug_layer.h"
 #include "math/transform.h"
+#include "physics/physics_layers.h"
+#include "physics/physics_system.h"
+#include "physics/rigid_body.h"
 #include "window.h"
 
 namespace ufps
@@ -22,7 +26,7 @@ namespace ufps
         Scene &scene,
         const Window &window) -> EnemyHandle
     {
-        const auto &[ps, cm, em, rem] = services<PhysicsSystem, CameraManager, EntityManager, RenderEntityManager>();
+        const auto &[ps, cm, em, rem, sm] = services<PhysicsSystem, CameraManager, EntityManager, RenderEntityManager, SkeletonManager>();
 
         const auto enemy_camera_handle = cm.insert(
             {{},
@@ -31,16 +35,44 @@ namespace ufps
              static_cast<float>(window.height()),
              .1f,
              100.f});
-        const auto enemy_entity = em.insert({"enemy", EntityType::DYNAMIC, rem["Enemy1.fbx"], transform});
-        em[enemy_entity]->set_camera(enemy_camera_handle);
-        em[enemy_entity]->play_animation("Armature|Idle", AnimationController::PlayMode::LOOP);
-        em[enemy_entity]->set_ray_intersect_rigid_bodies(ps.create_meshes(BroadPhaseLayer::STATIC, ObjectLayer::ENEMIES, enemy_entity));
 
-        scene.add(enemy_entity);
+        const auto enemy_entity_handle = em.insert({"enemy", EntityType::DYNAMIC, rem["Enemy1.fbx"], transform});
+        auto enemy_entity = em[enemy_entity_handle];
+        contract_assert(enemy_entity);
+
+        enemy_entity->set_camera(enemy_camera_handle);
+        enemy_entity->play_animation("Armature|Idle", AnimationController::PlayMode::LOOP);
+
+        for (const auto render_entity_handle : enemy_entity->render_entities())
+        {
+            const auto render_entity = rem[render_entity_handle];
+            contract_assert(render_entity);
+
+            const auto skeleton_handle = render_entity->skeleton_handle();
+            const auto skeleton = sm[skeleton_handle];
+            contract_assert(skeleton);
+
+            auto hit_boxes = std::vector<RigidBodyHandle>{};
+
+            for (const auto &node : skeleton->nodes())
+            {
+                log::debug("adding hit box for node: {}", node.name);
+                hit_boxes.push_back(ps.create_box(
+                    {.min = {-.1f}, .max = {.1f}},
+                    node.bind_local.position + enemy_entity->transform().position,
+                    BroadPhaseLayer::STATIC,
+                    ObjectLayer::ENEMIES,
+                    enemy_entity_handle));
+            }
+
+            enemy_entity->set_ray_intersect_rigid_bodies_for_bones(render_entity_handle, std::move(hit_boxes));
+        }
+
+        scene.add(enemy_entity_handle);
 
         log::debug("emplacing new enemy");
 
-        return _enemies.emplace(enemy_entity, health, ps.create_virtual_character_controller(), player);
+        return _enemies.emplace(enemy_entity_handle, health, ps.create_virtual_character_controller(), player);
     }
 
     auto EnemyManager::despawn(EnemyHandle handle, Scene &scene) -> void
