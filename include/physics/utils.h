@@ -136,6 +136,23 @@ namespace ufps
         ::JPH::ObjectLayer _object_layer;
     };
 
+    class SelectLayerDrawFilter : public ::JPH::BodyDrawFilter
+    {
+    public:
+        SelectLayerDrawFilter(ObjectLayer object_layer)
+            : _object_layer{static_cast<::JPH::ObjectLayer>(object_layer)}
+        {
+        }
+
+        auto ShouldDraw(const ::JPH::Body &body) const -> bool override
+        {
+            return body.GetObjectLayer() == _object_layer;
+        }
+
+    private:
+        ::JPH::ObjectLayer _object_layer;
+    };
+
     class CharacterControllerCollisionObjectLayerFilter : public ::JPH::ObjectLayerFilter
     {
     public:
