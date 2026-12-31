@@ -65,7 +65,7 @@ namespace ufps
                     enemy_entity_handle));
             }
 
-            enemy_entity->set_ray_intersect_rigid_bodies_for_bones(render_entity_handle, std::move(hit_boxes));
+            enemy_entity->set_hit_boxes(render_entity_handle, std::move(hit_boxes));
         }
 
         scene.add(enemy_entity_handle);

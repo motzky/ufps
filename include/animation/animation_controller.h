@@ -28,7 +28,7 @@ namespace ufps
 
         constexpr auto bone_data() const -> std::span<const Transform>;
 
-        constexpr auto parent_transform() const -> std::span<const Transform>;
+        constexpr auto parent_transforms() const -> std::span<const Transform>;
 
     private:
         Duration _accumulated;
@@ -127,7 +127,7 @@ namespace ufps
         return _bone_data;
     }
 
-    constexpr auto AnimationController::parent_transform() const -> std::span<const Transform>
+    constexpr auto AnimationController::parent_transforms() const -> std::span<const Transform>
     {
         return _parent_transforms;
     }

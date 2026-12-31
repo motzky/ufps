@@ -9,6 +9,7 @@
 #include "core/light_manager.h"
 #include "core/service_locator.h"
 #include "math/transform.h"
+#include "math/utils.h"
 #include "physics/physics_system.h"
 
 namespace ufps
@@ -104,9 +105,9 @@ namespace ufps
         _ray_intersect_rigid_bodies = std::move(handles);
     }
 
-    auto Entity::set_ray_intersect_rigid_bodies_for_bones(RenderEntityHandle handle, std::vector<RigidBodyHandle> handles) -> void
+    auto Entity::set_hit_boxes(RenderEntityHandle handle, std::vector<RigidBodyHandle> handles) -> void
     {
-        _bone_ray_intersect_rigid_bodies[handle] = std::move(handles);
+        _hit_boxes[handle] = std::move(handles);
     }
 
     auto Entity::rigid_bodies() -> std::span<RigidBodyHandle>
@@ -241,7 +242,7 @@ namespace ufps
             child->set_parent_transform(_transform);
         }
 
-        for (auto rb_handle : std::views::concat(_rigid_bodies, _ray_intersect_rigid_bodies))
+        for (auto rb_handle : std::views::concat(_rigid_bodies, _ray_intersect_rigid_bodies, std::views::join(std::views::values(_hit_boxes))))
         {
             if (const auto &rb = ps[rb_handle]; rb)
             {
@@ -294,9 +295,51 @@ namespace ufps
 
     auto Entity::update(Duration delta) -> void
     {
-        for (auto &animation_controller : std::views::values(_animation_controllers))
+        const auto &[ps, rem, sm] = services<PhysicsSystem, RenderEntityManager, SkeletonManager>();
+
+        for (auto &[render_entity_handle, animation_controller] : _animation_controllers)
         {
             animation_controller.update(delta);
+
+            const auto render_entity = rem[render_entity_handle];
+            if (!render_entity)
+            {
+                continue;
+            }
+
+            const auto skeleton = sm[render_entity->skeleton_handle()];
+            if (!skeleton)
+            {
+                continue;
+            }
+
+            const auto boxes = _hit_boxes.find(render_entity_handle);
+            if (boxes == std::ranges::cend(_hit_boxes))
+            {
+                continue;
+            }
+
+            const auto nodes = skeleton->nodes();
+            const auto parent_transforms = animation_controller.parent_transforms();
+
+            for (const auto &[index, rb_handle] : std::views::enumerate(boxes->second))
+            {
+                const auto child_index = index + 1zu;
+                if (child_index >= std::ranges::size(parent_transforms) && child_index >= std::ranges::size(nodes))
+                {
+                    break;
+                }
+
+                if (const auto rb = ps[rb_handle]; rb)
+                {
+                    const auto parent = *nodes[child_index].parent;
+
+                    rb->set_local_transform(bone_hitbox(
+                        parent_transforms[parent].position,
+                        parent_transforms[child_index].position,
+                        rb->local_transform().rotation));
+                }
+            }
         }
     }
 
@@ -309,7 +352,7 @@ namespace ufps
     auto Entity::parent_bone_transforms(RenderEntityHandle handle) const -> std::span<const Transform>
     {
         auto ac = _animation_controllers.find(handle);
-        return ac != std::ranges::cend(_animation_controllers) ? ac->second.parent_transform() : std::span<const Transform>{};
+        return ac != std::ranges::cend(_animation_controllers) ? ac->second.parent_transforms() : std::span<const Transform>{};
     }
 
 }
