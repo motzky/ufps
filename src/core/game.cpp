@@ -804,8 +804,8 @@ namespace ufps
 
             for (auto i = 0; i < 1; ++i)
             {
-                auto enemy_transform = Transform{
-                    {random::rand_real(-30.f, 30.f), 2.f, random::rand_real(-30.f, 30.f)}, {.5f, 2.f, .5f}, {}};
+                auto enemy_transform =
+                    Transform{{random::rand_real(-30.f, 30.f), 0.f, random::rand_real(-30.f, 30.f)}, {.1f}, {}};
 
                 while (Vector3::distance(enemy_transform.position, _player_actor->transform().position) < 5.f)
                 {
