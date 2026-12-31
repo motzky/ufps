@@ -99,6 +99,11 @@ namespace ufps
         {
             using enum State;
         case IDLE:
+            if (_health < _max_health)
+            {
+                em[_entity]->play_animation("Armature|Running");
+                _state = ROAMING;
+            }
             break;
         case FLEE:
         case ROAMING:
@@ -133,6 +138,7 @@ namespace ufps
             break;
         }
         case DEAD:
+            controller->set_walk_direction({});
             return;
         }
 
