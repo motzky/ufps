@@ -16,7 +16,7 @@ namespace ufps
 
         auto compressed_buffer = DataBuffer(compressed_buffer_size);
 
-        const auto compressed_size = ::ZSTD_compress(compressed_buffer.data(), compressed_buffer.size(), data.data(), data.size_bytes(), 1);
+        const auto compressed_size = ::ZSTD_compress(compressed_buffer.data(), compressed_buffer.size(), data.data(), data.size_bytes(), 3);
 
         if (::ZSTD_isError(compressed_size) == 1)
         {
