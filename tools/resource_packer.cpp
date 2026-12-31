@@ -53,13 +53,42 @@ namespace
             num = fsize / (base * base * base * base);
         }
 
-        auto str = std::format("{:.1f}", num);
-
-        return std::format("{}{}", str, prefix);
+        return std::format("{:.1f} {}", num, prefix);
     }
     auto format_file_size(std::size_t size) -> std::string
     {
-        return format_size(size, 1024);
+        auto num = 0.f;
+        auto postfix = "Bytes";
+        auto base = std::uint16_t{1024};
+
+        auto fsize = static_cast<float>(size);
+
+        if (fsize < base)
+        {
+            num = fsize;
+        }
+        else if (fsize < base * base)
+        {
+            postfix = "KiB";
+            num = fsize / base;
+        }
+        else if (fsize < base * base * base)
+        {
+            postfix = "MiB";
+            num = fsize / (base * base);
+        }
+        else if (fsize < base * base * base * base)
+        {
+            postfix = "GiB";
+            num = fsize / (base * base * base);
+        }
+        else if (fsize < base * base * base * base * base)
+        {
+            postfix = "TiB";
+            num = fsize / (base * base * base * base);
+        }
+
+        return std::format("{:.1f} {}", num, postfix);
     }
 
     auto get_real_texture_file_name(ufps::ResourceLoader &resource_loader, std::string t) -> std::string
@@ -101,11 +130,12 @@ namespace
         data_file.write(reinterpret_cast<const char *>(compressed_data->data()), compressed_data->size());
 
         ufps::log::info(
-            "wrote {}, data: {} objects: {} bytes, compression ratio: {:.2f}%",
+            "wrote {}, data: {}, compressed: {}, filesize: {}, compression ratio: {:.2f}%",
             data_path,
+            format_size(std::ranges::size(data) * sizeof(T)),
             format_size(compressed_data->size()),
             format_file_size(compressed_data->size()),
-            100.f * compressed_data->size() / (data.size() * sizeof(T)));
+            100.f * compressed_data->size() / (std::ranges::size(data) * sizeof(T)));
     }
 }
 
