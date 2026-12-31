@@ -2,6 +2,7 @@
 
 #include <ranges>
 
+#include "animation/animation_controller.h"
 #include "animation/skeleton_manager.h"
 #include "core/camera_manager.h"
 #include "core/entity_manager.h"
@@ -266,7 +267,7 @@ namespace ufps
         _camera = handle;
     }
 
-    auto Entity::play_animation(std::string_view animation_name) -> void
+    auto Entity::play_animation(std::string_view animation_name, AnimationController::PlayMode play_mode) -> void
     {
         log::debug("play_animation: {}", animation_name);
         const auto &[rem, sm] = services<RenderEntityManager, SkeletonManager>();
@@ -282,7 +283,7 @@ namespace ufps
 
             _animation_controllers.insert_or_assign(
                 handle,
-                AnimationController{std::addressof(*skeleton), std::addressof(skeleton->animation(animation_name))});
+                AnimationController{std::addressof(*skeleton), std::addressof(skeleton->animation(animation_name)), play_mode});
         }
     }
 

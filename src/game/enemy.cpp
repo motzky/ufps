@@ -10,6 +10,7 @@
 #include "core/player_actor.h"
 #include "game/nav_mesh.h"
 
+#include "animation/animation_controller.h"
 #include "graphics/debug_layer.h"
 #include "log.h"
 #include "math/quaternion.h"
@@ -101,7 +102,7 @@ namespace ufps
         case IDLE:
             if (_health < _max_health)
             {
-                em[_entity]->play_animation("Armature|Running");
+                em[_entity]->play_animation("Armature|Running", AnimationController::PlayMode::LOOP);
                 _state = ROAMING;
             }
             break;
@@ -157,7 +158,7 @@ namespace ufps
         if (_state != State::DEAD && _health <= 0.f)
         {
             log::debug("is dead");
-            em[_entity]->play_animation("Armature|Falling_Back_Death");
+            em[_entity]->play_animation("Armature|Falling_Back_Death", AnimationController::PlayMode::SINGLE);
             _state = State::DEAD;
         }
     }
