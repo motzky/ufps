@@ -42,7 +42,7 @@ namespace ufps
         auto settings = ::JPH::Ref{new ::JPH::CharacterVirtualSettings{}};
         settings->mShape = _shape;
         settings->mInnerBodyShape = _inner_shape;
-        settings->mInnerBodyLayer = static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER);
+        settings->mInnerBodyLayer = static_cast<::JPH::ObjectLayer>(ObjectLayer::CHARACTER_CONTROLLER);
 
         _character = new ::JPH::CharacterVirtual(settings, ::JPH::Vec3::sZero(), ::JPH::Quat::sIdentity(), 0, _ps);
 
@@ -91,7 +91,7 @@ namespace ufps
         _character->Update(
             jolt_delta,
             -_character->GetUp() * _ps->GetGravity().Length(),
-            _ps->GetDefaultBroadPhaseLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::PLAYER)),
+            _ps->GetDefaultBroadPhaseLayerFilter(static_cast<::JPH::ObjectLayer>(ObjectLayer::CHARACTER_CONTROLLER)),
             _object_layer_filter,
             {},
             {},

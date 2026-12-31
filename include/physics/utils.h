@@ -33,9 +33,9 @@ namespace ufps
                 [[fallthrough]];
             case LEVEL_GEOMETRY:
                 return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(BroadPhaseLayer::STATIC)};
-            case PLAYER:
+            case CHARACTER_CONTROLLER:
                 [[fallthrough]];
-            case ENEMIES:
+            case HIT_BOX:
                 return ::JPH::BroadPhaseLayer{static_cast<::JPH::BroadPhaseLayer::Type>(BroadPhaseLayer::DYNAMIC)};
             }
 
@@ -81,9 +81,9 @@ namespace ufps
                 return true;
             case LEVEL_GEOMETRY:
                 return false;
-            case PLAYER:
+            case CHARACTER_CONTROLLER:
                 return true;
-            case ENEMIES:
+            case HIT_BOX:
                 return false;
             }
 
@@ -115,7 +115,7 @@ namespace ufps
         {
             const auto object_layer = ObjectLayer{layer};
 
-            return object_layer == ObjectLayer::LEVEL_GEOMETRY || object_layer == ObjectLayer::ENEMIES;
+            return object_layer == ObjectLayer::LEVEL_GEOMETRY || object_layer == ObjectLayer::HIT_BOX;
         }
     };
 
@@ -160,7 +160,7 @@ namespace ufps
         {
             const auto object_layer = ObjectLayer{layer};
 
-            return object_layer != ObjectLayer::LEVEL_GEOMETRY && object_layer != ObjectLayer::ENEMIES;
+            return object_layer != ObjectLayer::LEVEL_GEOMETRY && object_layer != ObjectLayer::HIT_BOX;
         }
     };
 

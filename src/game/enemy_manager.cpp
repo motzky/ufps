@@ -61,7 +61,7 @@ namespace ufps
                     {.min = {-1.f}, .max = {1.f}},
                     node.bind_local.position + enemy_entity->transform().position,
                     BroadPhaseLayer::STATIC,
-                    ObjectLayer::ENEMIES,
+                    ObjectLayer::HIT_BOX,
                     MotionType::STATIC,
                     enemy_entity_handle));
             }
