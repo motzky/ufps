@@ -3,7 +3,9 @@
 #include <optional>
 
 #include "math/aabb.h"
+#include "math/quaternion.h"
 #include "math/ray.h"
+#include "math/transform.h"
 #include "math/vector3.h"
 
 namespace ufps
@@ -60,5 +62,15 @@ namespace ufps
         }
 
         return std::make_optional(tmin);
+    }
+
+    constexpr auto bone_hitbox(const Vector3 &parent, const Vector3 &child, Quaternion fallback = {}) -> Transform
+    {
+        const auto dir = child - parent;
+        const auto length = dir.length();
+
+        const auto rotation = length > .001f ? Quaternion{Vector3{1.f, 0.f, 0.f}, dir / length} : fallback;
+
+        return {parent + (dir * .5f), {1.f}, rotation};
     }
 }
