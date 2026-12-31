@@ -46,6 +46,7 @@ namespace ufps
         auto draw_inspector(Scene &scene) -> void;
         auto draw_gizmo(Scene &scene, const Camera &camera) -> void;
         auto draw_player_info() -> void;
+        auto draw_debug_controls() -> void;
 
         using SelectedType = std::variant<std::monostate, EntityHandle, LightHandle, RigidBodyHandle, CameraHandle>;
 

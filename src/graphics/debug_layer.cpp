@@ -3,7 +3,9 @@
 #include <cmath>
 #include <inplace_vector>
 #include <memory>
+#include <meta>
 #include <ranges>
+#include <shared_mutex>
 
 #include "concurrency/concurrent_queue.h"
 #include "graphics/color.h"
@@ -16,12 +18,29 @@
 
 namespace ufps
 {
-    auto DebugLayer::push_line(const Vector3 &start, const Vector3 &end, const Color &color, DebugLayerType type) -> void
+    DebugLayer::DebugLayer()
     {
-        switch (type)
+        template for (constexpr auto type : std::define_static_array(std::meta::enumerators_of(^^DebugType)))
+        {
+            _type_map[[:type:]] = DebugLayerType::DEBUG;
+        }
+
+        _type_map[DebugType::GUN_CONE] = DebugLayerType::ALL;
+        _type_map[DebugType::NAV_MESH] = DebugLayerType::ALL;
+    }
+
+    auto DebugLayer::push_line(const Vector3 &start, const Vector3 &end, const Color &color, DebugType type) -> void
+    {
+        const auto layer_type = _type_map[type];
+
+        switch (layer_type)
         {
             using enum DebugLayerType;
 
+        case NONE:
+            break;
+        case ALL:
+            [[fallthrough]];
         case DEFAULT:
             _default_lines_queue.push(LineData{start, color}, LineData{end, color});
             break;
@@ -31,25 +50,38 @@ namespace ufps
         }
     }
 
-    auto DebugLayer::push_cube(const Transform &transform, const Color &color, DebugLayerType type) -> void
+    auto DebugLayer::push_cube(const Transform &transform, const Color &color, DebugType type) -> void
     {
-        switch (type)
+        const auto layer_type = _type_map[type];
+
+        switch (layer_type)
         {
             using enum DebugLayerType;
 
+        case NONE:
+            break;
+        case ALL:
+            [[fallthrough]];
         case DEFAULT:
-            _default_cube_queue.push({transform, color});
+            _default_cubes_queue.push({transform, color});
             break;
         case DEBUG:
-            _debug_cube_queue.push({transform, color});
+            _debug_cubes_queue.push({transform, color});
             break;
         }
     }
 
-    auto DebugLayer::push_aabb(const AABB &aabb, const Transform &transform, const Color &color, DebugLayerType type) -> void
+    auto DebugLayer::push_aabb(const AABB &aabb, const Transform &transform, const Color &color, DebugType type) -> void
     {
+        const auto layer_type = _type_map[type];
+
+        if (layer_type == DebugLayerType::NONE)
+        {
+            return;
+        }
+
         const auto mat = Matrix4{transform};
-        auto *q = type == DebugLayerType::DEBUG ? std::addressof(_debug_lines_queue) : std::addressof(_default_lines_queue);
+        auto *q = layer_type == DebugLayerType::DEBUG || layer_type == DebugLayerType::ALL ? std::addressof(_debug_lines_queue) : std::addressof(_default_lines_queue);
 
         q->push(
             LineData{mat * Vector4{aabb.max.x, aabb.max.y, aabb.max.z, 1.f}, color}, LineData{mat * Vector4{aabb.min.x, aabb.max.y, aabb.max.z, 1.f}, color},
@@ -66,8 +98,15 @@ namespace ufps
             LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.min.z, 1.f}, color}, LineData{mat * Vector4{aabb.max.x, aabb.min.y, aabb.max.z, 1.f}, color});
     }
 
-    auto DebugLayer::push_frustrum(const Camera &camera, const Color &color, DebugLayerType type) -> void
+    auto DebugLayer::push_frustrum(const Camera &camera, const Color &color, DebugType type) -> void
     {
+        const auto layer_type = _type_map[type];
+
+        if (layer_type == DebugLayerType::NONE)
+        {
+            return;
+        }
+
         const auto &proj = camera.data().projection;
         const auto &view = camera.data().view;
         const auto &cam_pos = camera.data().position;
@@ -102,8 +141,15 @@ namespace ufps
         }
     }
 
-    auto DebugLayer::push_cone(const Cone &cone, const Color &color, bool cap_only, DebugLayerType type) -> void
+    auto DebugLayer::push_cone(const Cone &cone, const Color &color, DebugType type, bool cap_only) -> void
     {
+        const auto layer_type = _type_map[type];
+
+        if (layer_type == DebugLayerType::NONE)
+        {
+            return;
+        }
+
         static constexpr auto segments = 20zu;
 
         const auto distance = cone.extent.length();
@@ -142,8 +188,15 @@ namespace ufps
         }
     }
 
-    auto DebugLayer::push_nav_mesh(const NavMesh &nav_mesh, DebugLayerType type) -> void
+    auto DebugLayer::push_nav_mesh(const NavMesh &nav_mesh, DebugType type) -> void
     {
+        const auto layer_type = _type_map[type];
+
+        if (layer_type == DebugLayerType::NONE)
+        {
+            return;
+        }
+
         constexpr static auto line_offset = Vector3{0.f, .5f, 0.f};
 
         const auto nodes = nav_mesh.nodes();
@@ -162,18 +215,25 @@ namespace ufps
             }
         }
 
-        if (type == DebugLayerType::DEBUG)
-        {
-            _debug_lines_queue.push_range(edge_lines);
-        }
-        else
+        if (layer_type == DebugLayerType::DEFAULT || layer_type == DebugLayerType::ALL)
         {
             _default_lines_queue.push_range(edge_lines);
         }
+        else
+        {
+            _debug_lines_queue.push_range(edge_lines);
+        }
     }
 
-    auto DebugLayer::push_route(std::span<const NavMesh::Node> nodes, float y_offset, DebugLayerType type) -> void
+    auto DebugLayer::push_route(std::span<const NavMesh::Node> nodes, float y_offset, DebugType type) -> void
     {
+        const auto layer_type = _type_map[type];
+
+        if (layer_type == DebugLayerType::NONE)
+        {
+            return;
+        }
+
         auto edge_lines = std::vector<LineData>{};
         edge_lines.reserve(std::ranges::size(nodes) * 2zu);
 
@@ -185,14 +245,24 @@ namespace ufps
             edge_lines.emplace_back(nodes[i + 1zu].position + offset, Color::red());
         }
 
-        if (type == DebugLayerType::DEBUG)
-        {
-            _debug_lines_queue.push_range(edge_lines);
-        }
-        else
+        if (layer_type == DebugLayerType::DEFAULT || layer_type == DebugLayerType::ALL)
         {
             _default_lines_queue.push_range(edge_lines);
         }
+        else
+        {
+            _debug_lines_queue.push_range(edge_lines);
+        }
+    }
+
+    auto DebugLayer::layer_type(DebugType type) -> DebugLayerType
+    {
+        return _type_map[type];
+    }
+
+    auto DebugLayer::set_layer_type(DebugType type, DebugLayerType layer_type) -> void
+    {
+        _type_map[type] = layer_type;
     }
 
     auto DebugLayer::yield_lines(DebugLayerType type) -> std::queue<LineData>
@@ -201,6 +271,10 @@ namespace ufps
         {
             using enum DebugLayerType;
 
+        case NONE:
+            return {};
+        case ALL:
+            [[fallthrough]];
         case DEFAULT:
             return _default_lines_queue.yield();
         case DEBUG:
@@ -216,12 +290,24 @@ namespace ufps
         {
             using enum DebugLayerType;
 
+        case NONE:
+            return {};
+        case ALL:
+            [[fallthrough]];
         case DEFAULT:
-            return _default_cube_queue.yield();
+            return _default_cubes_queue.yield();
         case DEBUG:
-            return _debug_cube_queue.yield();
+            return _debug_cubes_queue.yield();
         }
 
         throw Exception("unknown type: {}", type);
+    }
+
+    auto DebugLayer::clear() -> void
+    {
+        _debug_lines_queue.yield();
+        _default_lines_queue.yield();
+        _default_cubes_queue.yield();
+        _debug_cubes_queue.yield();
     }
 }

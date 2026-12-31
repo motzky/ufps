@@ -134,6 +134,7 @@ namespace ufps
 
     auto VirtualCharacterController::debug_draw(PhysicsDebugRenderer &renderer) -> void
     {
+        renderer.debug_type = DebugType::CHARACTER_CONTROLLER;
         _character->GetShape()->Draw(
             std::addressof(renderer),
             _character->GetCenterOfMassTransform(),

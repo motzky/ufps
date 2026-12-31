@@ -12,7 +12,7 @@ namespace ufps
 {
     auto PhysicsDebugRenderer::DrawLine(::JPH::RVec3Arg from, ::JPH::RVec3Arg to, ::JPH::ColorArg color) -> void
     {
-        service<DebugLayer>().push_line(to_native(from), to_native(to), to_native(color), DebugLayerType::DEBUG);
+        service<DebugLayer>().push_line(to_native(from), to_native(to), to_native(color), debug_type);
     }
 
     auto PhysicsDebugRenderer::DrawTriangle(::JPH::RVec3Arg v1, ::JPH::RVec3Arg v2, ::JPH::RVec3Arg v3, ::JPH::ColorArg color, ECastShadow) -> void

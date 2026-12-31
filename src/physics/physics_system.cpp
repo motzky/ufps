@@ -333,17 +333,66 @@ namespace ufps
         }
     }
 
-    auto PhysicsSystem::draw_debug(const Vector3 &position) -> void
+    auto PhysicsSystem::draw_debug(const Vector3 &position, bool debug_mode) -> void
     {
+        auto &dl = service<DebugLayer>();
+
+        const auto should_draw = [&](DebugType type)
+        {
+            const auto layer_type = dl.layer_type(type);
+
+            switch (layer_type)
+            {
+                using enum DebugLayerType;
+
+            case NONE:
+                return false;
+            case ALL:
+                return true;
+            case DEFAULT:
+                return !debug_mode;
+            case DEBUG:
+                return debug_mode;
+            }
+
+            return false;
+        };
+
         if (_debug_renderer)
         {
             _debug_renderer->SetCameraPos(to_jolt(position));
 
             static const auto settings = ::JPH::BodyManager::DrawSettings{};
-            _physics_system.DrawBodies(
-                settings,
-                std::addressof(*_debug_renderer),
-                std::addressof(_ignore_layer_draw_filter));
+
+            if (should_draw(DebugType::PHYSICS))
+            {
+                auto filter = SelectLayerDrawFilter{ObjectLayer::WORLD_COLLIDERS};
+                _debug_renderer->debug_type = DebugType::PHYSICS;
+                _physics_system.DrawBodies(
+                    settings,
+                    std::addressof(*_debug_renderer),
+                    std::addressof(filter));
+            }
+
+            if (should_draw(DebugType::CHARACTER_CONTROLLER))
+            {
+                auto filter = SelectLayerDrawFilter{ObjectLayer::PLAYER};
+                _debug_renderer->debug_type = DebugType::CHARACTER_CONTROLLER;
+                _physics_system.DrawBodies(
+                    settings,
+                    std::addressof(*_debug_renderer),
+                    std::addressof(filter));
+            }
+
+            if (should_draw(DebugType::HIT_BOX))
+            {
+                auto filter = SelectLayerDrawFilter{ObjectLayer::ENEMIES};
+                _debug_renderer->debug_type = DebugType::HIT_BOX;
+                _physics_system.DrawBodies(
+                    settings,
+                    std::addressof(*_debug_renderer),
+                    std::addressof(filter));
+            }
 
             for (auto &controller : _character_controllers.data())
             {

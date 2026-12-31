@@ -176,19 +176,19 @@ namespace ufps
                 contract_assert(render_entity);
 
                 const auto color = e == _highlight_render_entity ? Color::magenta() : Color{0.f, 0.2f, 0.f};
-                dl.push_aabb(render_entity->aabb(), entity->transform(), color);
+                dl.push_aabb(render_entity->aabb(), entity->transform(), color, DebugType::ENTITY);
             }
 
             const auto color = selected_entity == _highlight_entity ? Color::magenta() : Color::green();
 
-            dl.push_aabb(entity->aabb(), entity->transform(), color);
+            dl.push_aabb(entity->aabb(), entity->transform(), color, DebugType::ENTITY);
         }
 
         if (_highlight_entity)
         {
             auto entity = em[_highlight_entity];
             contract_assert(entity);
-            dl.push_aabb(entity->aabb(), entity->transform(), Color::magenta());
+            dl.push_aabb(entity->aabb(), entity->transform(), Color::magenta(), DebugType::ENTITY);
         }
 
         if (_highlight_rigid_body)
@@ -196,13 +196,13 @@ namespace ufps
             const auto rb = ps[_highlight_rigid_body];
             contract_assert(rb);
 
-            dl.push_aabb({.min = {-1.f}, .max = {1.f}}, rb->transform(), Color::magenta());
+            dl.push_aabb({.min = {-1.f}, .max = {1.f}}, rb->transform(), Color::magenta(), DebugType::PHYSICS);
         }
 
         for (const auto &light : lm.data())
         {
             const auto light_transform = Transform{light.position, {debug_light_scale}, {}};
-            dl.push_cube(light_transform, light.color);
+            dl.push_cube(light_transform, light.color, DebugType::LIGHT);
         }
 
         for (const auto entity_handle : scene.all_entities())
@@ -214,14 +214,14 @@ namespace ufps
             }
 
             const auto light_transform = Transform{entity->transform().position, {debug_light_scale / 4.f}, {}};
-            dl.push_cube(light_transform, Color::yellow());
+            dl.push_cube(light_transform, Color::yellow(), DebugType::LIGHT);
 
             const auto camera = cm[entity->camera()];
             if (camera)
             {
                 const auto camera_transform = Transform{camera->transform().position, {debug_light_scale / 4.f}, camera->transform().rotation};
-                dl.push_cube(camera_transform, Color::azure());
-                dl.push_frustrum(*camera, Color::azure());
+                dl.push_cube(camera_transform, Color::azure(), DebugType::CAMERA);
+                dl.push_frustrum(*camera, Color::azure(), DebugType::CAMERA);
             }
         }
 
@@ -249,6 +249,7 @@ namespace ufps
         draw_inspector(scene);
         draw_gizmo(scene, camera);
         draw_player_info();
+        draw_debug_controls();
 
         static auto first = true;
         if (first)
@@ -1558,6 +1559,59 @@ namespace ufps
 
             ::ImGui::PopID();
         }
+        ::ImGui::End();
+    }
+
+    auto DebugRenderer::draw_debug_controls() -> void
+    {
+        const auto &[dl] = services<DebugLayer>();
+
+        if (::ImGui::Begin("Debug Controls"))
+        {
+            ::ImGui::PushID("debug_controls");
+
+            template for (constexpr auto type : std::define_static_array(std::meta::enumerators_of(^^DebugType)))
+            {
+                const auto layer_type = dl.layer_type([:type:]);
+
+                const auto label = std::string{std::meta::display_string_of(type)};
+                ::ImGui::PushID(label.c_str());
+
+                ::ImGui::Text(label.c_str());
+                ::ImGui::SameLine();
+
+                auto is_default = layer_type == DebugLayerType::DEFAULT || layer_type == DebugLayerType::ALL;
+                ::ImGui::Checkbox("default", &is_default);
+                ::ImGui::SameLine();
+
+                auto is_debug = layer_type == DebugLayerType::DEBUG || layer_type == DebugLayerType::ALL;
+                ::ImGui::Checkbox("debug", &is_default);
+
+                auto new_layer_type = DebugLayerType::NONE;
+                if (is_default && is_debug)
+                {
+                    new_layer_type = DebugLayerType::ALL;
+                }
+                else if (is_default)
+                {
+                    new_layer_type = DebugLayerType::DEFAULT;
+                }
+                else if (is_debug)
+                {
+                    new_layer_type = DebugLayerType::DEBUG;
+                }
+
+                if (new_layer_type != layer_type)
+                {
+                    dl.set_layer_type([:type:], new_layer_type);
+                }
+
+                ::ImGui::PopID();
+            }
+
+            ::ImGui::PopID();
+        }
+
         ::ImGui::End();
     }
 }

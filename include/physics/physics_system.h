@@ -70,7 +70,7 @@ namespace ufps
 
         auto update(Duration delta) -> void;
 
-        auto draw_debug(const Vector3 &position) -> void;
+        auto draw_debug(const Vector3 &position, bool debug_mode) -> void;
 
         auto cast_ray(const Ray &ray) const -> std::optional<IntersectionResult>;
 

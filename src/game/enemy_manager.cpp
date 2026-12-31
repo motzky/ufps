@@ -144,7 +144,7 @@ namespace ufps
                             const auto start = Transform{model * parent_transforms[index]}.position;
                             const auto bone_cone = Cone{.origin = end, .extent = start - end, .theta = .2f};
 
-                            dl.push_cone(bone_cone, Color::grey(), false, DebugLayerType::DEBUG);
+                            dl.push_cone(bone_cone, Color::grey(), DebugType::SKELETON, false);
                         }
                     }
                 }

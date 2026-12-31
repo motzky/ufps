@@ -121,8 +121,7 @@ namespace ufps
             walk_direction.y = 0.f;
             controller->set_walk_direction(walk_direction);
 
-            dl.push_route(_route, transform.position.y, DebugLayerType::DEBUG);
-            dl.push_route(_route, transform.position.y, DebugLayerType::DEFAULT);
+            dl.push_route(_route, transform.position.y, DebugType::NAV_MESH);
 
             if (Vector3::distance(transform.position, _current_route.front().position) < .1f)
             {

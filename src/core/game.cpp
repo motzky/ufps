@@ -702,10 +702,7 @@ namespace ufps
     {
         const auto &[em, ps, pm, am, dl] = services<EntityManager, PhysicsSystem, ParticleManager, AudioManager, DebugLayer>();
 
-        if (_show_debug_ui)
-        {
-            ps.draw_debug(_view_actor->transform().position);
-        }
+        ps.draw_debug(_view_actor->transform().position, _show_debug_ui);
 
         _update_actor->update(_delta);
 
@@ -731,10 +728,8 @@ namespace ufps
             }
         }
 
-        dl.push_cone(fire_cone, fire_cone_color, true, DebugLayerType::DEFAULT);
-        dl.push_cone(fire_cone, fire_cone_color, false, DebugLayerType::DEBUG);
-        dl.push_cone(max_fire_cone, Color::magenta(), true, DebugLayerType::DEFAULT);
-        dl.push_cone(max_fire_cone, Color::magenta(), false, DebugLayerType::DEBUG);
+        dl.push_cone(fire_cone, fire_cone_color, DebugType::GUN_CONE, true);
+        dl.push_cone(max_fire_cone, Color::magenta(), DebugType::GUN_CONE, false);
 
         if (!_update_game)
         {
@@ -850,6 +845,8 @@ namespace ufps
 
         _delta = std::chrono::duration_cast<Duration>(Clock::now() - _start_time);
         _start_time = Clock::now();
+
+        service<DebugLayer>().clear();
 
         return true;
     }
