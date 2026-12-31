@@ -58,7 +58,7 @@ namespace ufps
             {
                 log::debug("adding hit box for node: {}", node.name);
                 hit_boxes.push_back(ps.create_box(
-                    {.min = {-.1f}, .max = {.1f}},
+                    {.min = {-1.f}, .max = {1.f}},
                     node.bind_local.position + enemy_entity->transform().position,
                     BroadPhaseLayer::STATIC,
                     ObjectLayer::ENEMIES,
