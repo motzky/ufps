@@ -104,6 +104,11 @@ namespace ufps
         _ray_intersect_rigid_bodies = std::move(handles);
     }
 
+    auto Entity::set_ray_intersect_rigid_bodies_for_bones(RenderEntityHandle handle, std::vector<RigidBodyHandle> handles) -> void
+    {
+        _bone_ray_intersect_rigid_bodies[handle] = std::move(handles);
+    }
+
     auto Entity::rigid_bodies() -> std::span<RigidBodyHandle>
     {
         return _rigid_bodies;

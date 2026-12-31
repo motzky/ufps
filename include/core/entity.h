@@ -4,6 +4,7 @@
 #include <ranges>
 #include <span>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "animation/animation.h"
@@ -83,6 +84,7 @@ namespace ufps
         auto add_rigid_body(RigidBodyHandle handle) -> void;
 
         auto set_ray_intersect_rigid_bodies(std::vector<RigidBodyHandle> handles) -> void;
+        auto set_ray_intersect_rigid_bodies_for_bones(RenderEntityHandle handle, std::vector<RigidBodyHandle> handles) -> void;
 
         auto rigid_bodies() -> std::span<RigidBodyHandle>;
 
@@ -125,6 +127,7 @@ namespace ufps
         std::vector<EntityHandle> _children;
         CameraHandle _camera;
         std::unordered_map<RenderEntityHandle, AnimationController, SparseSet<RenderEntity>::HandleHash> _animation_controllers;
+        std::unordered_map<RenderEntityHandle, std::vector<RigidBodyHandle>, SparseSet<RenderEntity>::HandleHash> _bone_ray_intersect_rigid_bodies;
     };
 
 }
