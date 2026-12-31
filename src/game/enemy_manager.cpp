@@ -62,6 +62,7 @@ namespace ufps
                     node.bind_local.position + enemy_entity->transform().position,
                     BroadPhaseLayer::STATIC,
                     ObjectLayer::ENEMIES,
+                    MotionType::STATIC,
                     enemy_entity_handle));
             }
 

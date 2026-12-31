@@ -605,6 +605,7 @@ Description:
                   z: 6
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
         render_entities: ~
         children:
           - block0_cap0
@@ -2014,6 +2015,7 @@ Description:
                   z: 6
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
         render_entities: ~
         children:
           - block1_cap0
@@ -3423,6 +3425,7 @@ Description:
                   z: 6
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
         render_entities: ~
         children:
           - block2_cap0
@@ -4832,6 +4835,7 @@ Description:
                   z: 6
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
         render_entities: ~
         children:
           - block3_cap0
@@ -6370,6 +6374,7 @@ Description:
                   z: 146.28583
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
           - Description:
               local_transform:
                 - 30.682669
@@ -6395,6 +6400,7 @@ Description:
                   z: 1
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
           - Description:
               local_transform:
                 - 30.682669
@@ -6420,6 +6426,7 @@ Description:
                   z: 1
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
           - Description:
               local_transform:
                 - -0.17058195
@@ -6445,6 +6452,7 @@ Description:
                   z: 0.99985284
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
           - Description:
               local_transform:
                 - -0.17053723
@@ -6470,6 +6478,7 @@ Description:
                   z: 0.99960154
               broad_phase_layer: STATIC
               object_layer: WORLD_COLLIDERS
+              motion_type: STATIC
         render_entities: ~
         children: ~
         camera: ~

@@ -42,9 +42,19 @@ namespace ufps
         PhysicsSystem(PhysicsSystem &&) = delete;
         auto operator=(PhysicsSystem &&) -> PhysicsSystem & = delete;
 
-        auto create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, EntityHandle entity) -> RigidBodyHandle;
+        auto create_box(
+            const AABB &aabb,
+            const Vector3 &position,
+            BroadPhaseLayer broad_phase_layer,
+            ObjectLayer object_layer,
+            MotionType motion_type,
+            EntityHandle entity) -> RigidBodyHandle;
 
-        auto create_meshes(BroadPhaseLayer borad_phase_layer, ObjectLayer object_layer, EntityHandle entity_hanlde) -> std::vector<RigidBodyHandle>;
+        auto create_meshes(
+            BroadPhaseLayer borad_phase_layer,
+            ObjectLayer object_layer,
+            MotionType motion_type,
+            EntityHandle entity_hanlde) -> std::vector<RigidBodyHandle>;
 
         auto create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle;
         auto remove(RigidBodyHandle handle) -> void;

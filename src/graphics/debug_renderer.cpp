@@ -1058,6 +1058,7 @@ namespace ufps
                             entity->transform().position,
                             BroadPhaseLayer::STATIC,
                             ObjectLayer::WORLD_COLLIDERS,
+                            MotionType::STATIC,
                             *selected_entity);
                         entity->add_rigid_body(body);
                         _selected = body;

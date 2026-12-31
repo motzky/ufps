@@ -45,11 +45,11 @@ namespace
         throw ufps::Exception("unknown layer type: {}", layer);
     }
 
-    auto to_motion(ufps::BroadPhaseLayer layer) -> ::JPH::EMotionType
+    auto to_jolt(ufps::MotionType &layer) -> ::JPH::EMotionType
     {
         switch (layer)
         {
-            using enum ufps::BroadPhaseLayer;
+            using enum ufps::MotionType;
         case STATIC:
             return ::JPH::EMotionType::Static;
         case DYNAMIC:
@@ -126,7 +126,13 @@ namespace ufps
         _physics_system.SetContactListener(this);
     }
 
-    auto PhysicsSystem::create_box(const AABB &aabb, const Vector3 &position, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, EntityHandle entity) -> RigidBodyHandle
+    auto PhysicsSystem::create_box(
+        const AABB &aabb,
+        const Vector3 &position,
+        BroadPhaseLayer broad_phase_layer,
+        ObjectLayer object_layer,
+        MotionType motion_type,
+        EntityHandle entity) -> RigidBodyHandle
     {
         const auto half_extents =
             Vector3{(aabb.max.x - aabb.min.x) / 2.f, (aabb.max.y - aabb.min.y) / 2.f, (aabb.max.z - aabb.min.z) / 2.f};
@@ -146,7 +152,7 @@ namespace ufps
             box,
             to_jolt(position),
             ::JPH::Quat::sIdentity(),
-            to_motion(broad_phase_layer),
+            ::to_jolt(motion_type),
             static_cast<::JPH::ObjectLayer>(object_layer)};
         body_settings.mAllowDynamicOrKinematic = true;
 
@@ -155,7 +161,7 @@ namespace ufps
         const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
         contract_assert(!body_id.IsInvalid());
 
-        auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer);
+        auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer, motion_type);
 
         static_assert(sizeof(HandlePair) == sizeof(std::uint64_t));
 
@@ -167,7 +173,11 @@ namespace ufps
         return rb;
     }
 
-    auto PhysicsSystem::create_meshes(BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, EntityHandle entity_handle) -> std::vector<RigidBodyHandle>
+    auto PhysicsSystem::create_meshes(
+        BroadPhaseLayer broad_phase_layer,
+        ObjectLayer object_layer,
+        MotionType motion_type,
+        EntityHandle entity_handle) -> std::vector<RigidBodyHandle>
     {
         auto handles = std::vector<RigidBodyHandle>{};
 
@@ -222,7 +232,7 @@ namespace ufps
                 shape,
                 to_jolt(entity->transform().position),
                 ::JPH::Quat::sIdentity(),
-                to_motion(broad_phase_layer),
+                ::to_jolt(motion_type),
                 static_cast<::JPH::ObjectLayer>(object_layer)};
 
             auto &interface = _physics_system.GetBodyInterface();
@@ -230,7 +240,7 @@ namespace ufps
             const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
             contract_assert(!body_id.IsInvalid());
 
-            auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer);
+            auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer, motion_type);
 
             static_assert(sizeof(HandlePair) == sizeof(std::uint64_t));
 
@@ -250,7 +260,13 @@ namespace ufps
     auto PhysicsSystem::create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle
     {
         const auto transform = Transform{description.local_transform};
-        const auto handle = create_box({{-1.f}, {1.f}}, transform.position, description.broad_phase_layer, description.object_layer, entity);
+        const auto handle = create_box(
+            {{-1.f}, {1.f}},
+            transform.position,
+            description.broad_phase_layer,
+            description.object_layer,
+            description.motion_type,
+            entity);
         _rigid_bodies[handle]->set_local_transform(transform);
 
         return handle;

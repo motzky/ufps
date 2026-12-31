@@ -15,4 +15,10 @@ namespace ufps
         PLAYER,
         ENEMIES,
     };
+
+    enum class MotionType
+    {
+        STATIC,
+        DYNAMIC,
+    };
 }

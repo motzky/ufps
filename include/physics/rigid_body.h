@@ -18,9 +18,10 @@ namespace ufps
             Vector3 applied_scale;
             BroadPhaseLayer broad_phase_layer;
             ObjectLayer object_layer;
+            MotionType motion_type;
         };
 
-        RigidBody(::JPH::BodyID body_id, ::JPH::BodyInterface *body_interface, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer);
+        RigidBody(::JPH::BodyID body_id, ::JPH::BodyInterface *body_interface, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, MotionType motion_type);
 
         RigidBody(const RigidBody &) = delete;
         auto operator=(const RigidBody &) -> RigidBody & = delete;
@@ -30,6 +31,7 @@ namespace ufps
         auto native_handle() const -> ::JPH::BodyID;
         auto user_data() const -> std::uint64_t;
         auto object_layer() const -> ObjectLayer;
+        auto motion_type() const -> MotionType;
 
         auto position() const -> Vector3;
         auto transform() const -> Transform;
@@ -52,6 +54,7 @@ namespace ufps
         Vector3 _applied_scale;
         BroadPhaseLayer _broad_phase_layer;
         ObjectLayer _object_layer;
+        MotionType _motion_type;
     };
 
     using RigidBodyHandle = SparseSet<RigidBody>::handle_type;
