@@ -1057,7 +1057,6 @@ namespace ufps
                         const auto body = ps.create_box(
                             {{-1.f}, {1.f}},
                             entity->transform().position,
-                            BroadPhaseLayer::STATIC,
                             ObjectLayer::WORLD_COLLIDERS,
                             MotionType::STATIC,
                             *selected_entity);

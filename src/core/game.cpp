@@ -548,7 +548,6 @@ namespace ufps
                 ps.create_box(
                     {.min = {-.1f}, .max = {.1f}},
                     {x * .2f + 1.f, y * .2f + .1f, -5.f},
-                    BroadPhaseLayer::DYNAMIC,
                     ObjectLayer::PROP,
                     MotionType::DYNAMIC,
                     {});

@@ -6,14 +6,13 @@
 
 namespace ufps
 {
-    RigidBody::RigidBody(::JPH::BodyID body_id, ::JPH::BodyInterface *body_interface, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, MotionType motion_type)
+    RigidBody::RigidBody(::JPH::BodyID body_id, ::JPH::BodyInterface *body_interface, ObjectLayer object_layer, MotionType motion_type)
         : _body_id{body_id},
           _body_interface{body_interface},
           _original_shape{body_interface->GetShape(_body_id)},
           _local_transform{{}, {1.f}, {}},
           _parent_transform{{}, {1.f}, {}},
           _applied_scale{1.f},
-          _broad_phase_layer{broad_phase_layer},
           _object_layer{object_layer},
           _motion_type{motion_type}
     {
@@ -118,7 +117,6 @@ namespace ufps
         return {
             .local_transform = _local_transform,
             .applied_scale = _applied_scale,
-            .broad_phase_layer = _broad_phase_layer,
             .object_layer = _object_layer,
             .motion_type = _motion_type};
     }

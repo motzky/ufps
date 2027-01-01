@@ -31,18 +31,18 @@ namespace
         ufps::RigidBodyHandle body;
     };
 
-    auto to_activation(ufps::BroadPhaseLayer layer) -> ::JPH::EActivation
+    auto to_activation(ufps::MotionType motion_type) -> ::JPH::EActivation
     {
-        switch (layer)
+        switch (motion_type)
         {
-            using enum ufps::BroadPhaseLayer;
+            using enum ufps::MotionType;
         case STATIC:
             return ::JPH::EActivation::DontActivate;
         case DYNAMIC:
             return ::JPH::EActivation::Activate;
         }
 
-        throw ufps::Exception("unknown layer type: {}", layer);
+        throw ufps::Exception("unknown motion type: {}", motion_type);
     }
 
     auto jolt_trace(const char *fmt, ...) -> void
@@ -115,7 +115,6 @@ namespace ufps
     auto PhysicsSystem::create_box(
         const AABB &aabb,
         const Vector3 &position,
-        BroadPhaseLayer broad_phase_layer,
         ObjectLayer object_layer,
         MotionType motion_type,
         EntityHandle entity) -> RigidBodyHandle
@@ -144,10 +143,10 @@ namespace ufps
 
         auto &interface = _physics_system.GetBodyInterface();
 
-        const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
+        const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(motion_type));
         contract_assert(!body_id.IsInvalid());
 
-        auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer, motion_type);
+        auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), object_layer, motion_type);
 
         static_assert(sizeof(HandlePair) == sizeof(std::uint64_t));
 
@@ -160,7 +159,6 @@ namespace ufps
     }
 
     auto PhysicsSystem::create_meshes(
-        BroadPhaseLayer broad_phase_layer,
         ObjectLayer object_layer,
         MotionType motion_type,
         EntityHandle entity_handle) -> std::vector<RigidBodyHandle>
@@ -223,10 +221,10 @@ namespace ufps
 
             auto &interface = _physics_system.GetBodyInterface();
 
-            const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(broad_phase_layer));
+            const auto body_id = interface.CreateAndAddBody(body_settings, to_activation(motion_type));
             contract_assert(!body_id.IsInvalid());
 
-            auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), broad_phase_layer, object_layer, motion_type);
+            auto rb = _rigid_bodies.emplace(body_id, std::addressof(interface), object_layer, motion_type);
 
             static_assert(sizeof(HandlePair) == sizeof(std::uint64_t));
 
@@ -249,7 +247,6 @@ namespace ufps
         const auto handle = create_box(
             {{-1.f}, {1.f}},
             transform.position,
-            description.broad_phase_layer,
             description.object_layer,
             description.motion_type,
             entity);

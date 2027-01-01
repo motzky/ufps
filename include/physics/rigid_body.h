@@ -16,12 +16,11 @@ namespace ufps
         {
             Matrix4 local_transform;
             Vector3 applied_scale;
-            BroadPhaseLayer broad_phase_layer;
             ObjectLayer object_layer;
             MotionType motion_type;
         };
 
-        RigidBody(::JPH::BodyID body_id, ::JPH::BodyInterface *body_interface, BroadPhaseLayer broad_phase_layer, ObjectLayer object_layer, MotionType motion_type);
+        RigidBody(::JPH::BodyID body_id, ::JPH::BodyInterface *body_interface, ObjectLayer object_layer, MotionType motion_type);
 
         RigidBody(const RigidBody &) = delete;
         auto operator=(const RigidBody &) -> RigidBody & = delete;
@@ -55,7 +54,6 @@ namespace ufps
         Transform _local_transform;
         Transform _parent_transform;
         Vector3 _applied_scale;
-        BroadPhaseLayer _broad_phase_layer;
         ObjectLayer _object_layer;
         MotionType _motion_type;
     };
