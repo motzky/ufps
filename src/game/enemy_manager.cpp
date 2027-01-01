@@ -1,5 +1,6 @@
 #include "game/enemy_manager.h"
 
+#include <chrono>
 #include <ranges>
 
 #include "animation/skeleton_manager.h"
@@ -12,10 +13,14 @@
 #include "game/enemy.h"
 #include "graphics/debug_layer.h"
 #include "math/transform.h"
+#include "math/utils.h"
+#include "math/vector3.h"
 #include "physics/physics_layers.h"
 #include "physics/physics_system.h"
 #include "physics/rigid_body.h"
 #include "window.h"
+
+using namespace std::literals;
 
 namespace ufps
 {
@@ -42,6 +47,7 @@ namespace ufps
 
         enemy_entity->set_camera(enemy_camera_handle);
         enemy_entity->play_animation("Armature|Idle", AnimationController::PlayMode::LOOP);
+        enemy_entity->update(0ms);
 
         for (const auto render_entity_handle : enemy_entity->render_entities())
         {
@@ -52,18 +58,33 @@ namespace ufps
             const auto skeleton = sm[skeleton_handle];
             contract_assert(skeleton);
 
-            auto hit_boxes = std::vector<RigidBodyHandle>{};
+            const auto nodes = skeleton->nodes();
+            const auto parent_transforms = enemy_entity->parent_bone_transforms(render_entity_handle);
+            const auto &model = enemy_entity->transform();
 
-            for (const auto &node : skeleton->nodes())
+            auto hit_boxes = std::vector<RigidBodyHandle>{};
+            auto bind_poses = std::vector<Transform>(std::ranges::size(nodes));
+            bind_poses.front() = nodes.front().bind_local;
+
+            for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
             {
-                log::debug("adding hit box for node: {}", node.name);
-                hit_boxes.push_back(ps.create_box(
-                    {.min = {-1.f}, .max = {1.f}},
-                    node.bind_local.position + enemy_entity->transform().position,
+                const auto parent_index = *node.parent;
+                const auto &parent = parent_transforms[parent_index];
+                bind_poses[index] = parent * node.bind_local;
+
+                const auto length = Vector3::distance(parent.position, parent_transforms[index].position);
+                const auto half = Vector3{.5f * std::max(length, .1f), .5f, .5f};
+                const auto local = bone_hitbox(parent.position, parent_transforms[index].position);
+
+                const auto rb_handle = ps.create_box(
+                    {.min = -half, .max = half},
+                    (model * local).position,
                     BroadPhaseLayer::STATIC,
                     ObjectLayer::HIT_BOX,
                     MotionType::STATIC,
-                    enemy_entity_handle));
+                    enemy_entity_handle);
+
+                hit_boxes.push_back(rb_handle);
             }
 
             enemy_entity->set_hit_boxes(render_entity_handle, std::move(hit_boxes));
