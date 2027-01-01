@@ -49,6 +49,57 @@ namespace ufps
         enemy_entity->play_animation("Armature|Idle", AnimationController::PlayMode::LOOP);
         enemy_entity->update(0ms);
 
+        static const auto hit_boxes = StringUnorderedMap<Vector3>{
+            {"mixamorig:Hips", {1.f}},
+            {"mixamorig:Spine", {2.f}},
+            {"mixamorig:Spine1", {2.f}},
+            {"mixamorig:Spine2", {2.f}},
+            {"mixamorig:LeftShoulder", {1.f}},
+            {"mixamorig:RightShoulder", {1.f}},
+            {"mixamorig:LeftArm", {1.f}},
+            {"mixamorig:RightArm", {1.f}},
+            {"mixamorig:LeftForeArm", {1.f}},
+            {"mixamorig:RightForeArm", {1.f}},
+            {"mixamorig:LeftHand", {1.f}},
+            {"mixamorig:RightHand", {1.f}},
+            {"mixamorig:LeftUpLeg", {1.f}},
+            {"mixamorig:RightUpLeg", {1.f}},
+            {"mixamorig:LeftLeg", {1.f}},
+            {"mixamorig:RightLeg", {1.f}},
+            {"mixamorig:LeftFoot", {1.f}},
+            {"mixamorig:RightFoot", {1.f}},
+            {"mixamorig:LeftToeBase", {1.f}},
+            {"mixamorig:RightToeBase", {1.f}},
+            {"mixamorig:Neck", {1.f}},
+            {"mixamorig:Head", {1.f}},
+        };
+
+        // these are the bones of the original armature
+        // static const auto hit_boxes = StringMap<Vector3>{
+        //     {"ball_l", {1.0f}},
+        //     {"ball_r", {1.0f}},
+        //     {"calf_l", {1.0f}},
+        //     {"calf_r", {1.0f}},
+        //     {"clavicle_l", {1.0f}},
+        //     {"clavicle_r", {1.0f}},
+        //     {"foot_l", {1.0f}},
+        //     {"foot_r", {1.0f}},
+        //     {"hand_l", {1.0f}},
+        //     {"hand_r", {1.0f}},
+        //     {"head", {2.0f}},
+        //     {"lowerarm_l", {1.0f}},
+        //     {"lowerarm_r", {1.0f}},
+        //     {"lowerarm_twist_01_l", {1.0f}},
+        //     {"lowerarm_twist_01_r", {1.0f}},
+        //     {"spine_01", {2.0f}},
+        //     {"spine_02", {2.0f}},
+        //     {"spine_03", {2.0f}},
+        //     {"thigh_l", {1.0f}},
+        //     {"thigh_r", {1.0f}},
+        //     {"upperarm_l", {1.0f}},
+        //     {"upperarm_r", {1.0f}},
+        // };
+
         for (const auto render_entity_handle : enemy_entity->render_entities())
         {
             const auto render_entity = rem[render_entity_handle];
@@ -67,27 +118,31 @@ namespace ufps
 
             for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
             {
-                const auto parent_index = *node.parent;
-                const auto &parent = parent_transforms[parent_index];
-                bind_poses[index] = parent * node.bind_local;
+                const auto hit_box = hit_boxes.find(node.name);
+                if (hit_box != std::ranges::cend(hit_boxes))
+                {
+                    const auto parent_index = *node.parent;
+                    const auto &parent = parent_transforms[parent_index];
+                    bind_poses[index] = parent * node.bind_local;
 
-                const auto length = Vector3::distance(parent.position, parent_transforms[index].position);
-                const auto half = Vector3{.5f * std::max(length, .1f), .5f, .5f};
-                const auto local = bone_hitbox(parent.position, parent_transforms[index].position);
+                    const auto length = Vector3::distance(parent.position, parent_transforms[index].position);
+                    const auto half = Vector3{.5f * std::max(length, .1f), .5f, .5f};
+                    const auto local = bone_hitbox(parent.position, parent_transforms[index].position);
 
-                const auto rb_handle = ps.create_box(
-                    {.min = -half, .max = half},
-                    (model * local).position,
-                    ObjectLayer::HIT_BOX,
-                    MotionType::STATIC,
-                    enemy_entity_handle);
+                    const auto rb_handle = ps.create_box(
+                        {.min = -half, .max = half},
+                        (model * local).position,
+                        ObjectLayer::HIT_BOX,
+                        MotionType::STATIC,
+                        enemy_entity_handle);
 
-                auto rb = ps[rb_handle];
-                contract_assert(rb);
+                    auto rb = ps[rb_handle];
+                    contract_assert(rb);
 
-                rb->set_parent_transform(model);
-                rb->set_local_transform(local);
-                enemy_entity->add_hit_box(render_entity_handle, node.name, rb_handle);
+                    rb->set_parent_transform(model);
+                    rb->set_local_transform(local);
+                    enemy_entity->add_hit_box(render_entity_handle, node.name, rb_handle);
+                }
             }
         }
 
