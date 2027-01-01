@@ -94,6 +94,12 @@ namespace ufps
         return ss.str();
     }
 
+    auto Skeleton::node_index(std::string_view name) const -> std::optional<std::size_t>
+    {
+        const auto node = std::ranges::find(_nodes, name, &Node::name);
+        return node == std::ranges::cend(_nodes) ? std::nullopt : std::make_optional(std::ranges::distance(std::ranges::cbegin(_nodes), node));
+    }
+
     auto Skeleton::nodes() const -> std::span<const Node>
     {
         return _nodes;

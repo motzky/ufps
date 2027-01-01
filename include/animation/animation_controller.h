@@ -32,7 +32,8 @@ namespace ufps
         constexpr auto parent_transforms() const -> std::span<const Transform>;
 
         constexpr auto set_parent_transforms(std::span<const Transform> transforms) -> void //
-            pre(_is_manual);
+            pre(_is_manual)                                                                 //
+            pre(std::ranges::size(transforms) == std::ranges::size(_parent_transforms));
 
         constexpr auto enable_manual() -> void;
 
@@ -146,10 +147,10 @@ namespace ufps
 
     constexpr auto AnimationController::set_parent_transforms(std::span<const Transform> transforms) -> void
     {
-        std::ranges::copy(transforms, std::ranges::begin(_parent_transforms) + 1zu);
+        std::ranges::copy(transforms, std::ranges::begin(_parent_transforms));
         _bone_data.front() = {};
 
-        for (const auto &[index, node] : std::views::enumerate(_skeleton->nodes()) | std::views::drop(1zu))
+        for (const auto &[index, node] : std::views::enumerate(_skeleton->nodes()))
         {
             _bone_data[index] = _parent_transforms[index] * node.inverse_bind;
         }
