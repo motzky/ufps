@@ -7,10 +7,12 @@
 #include "core/camera_manager.h"
 #include "core/clock.h"
 #include "core/entity_manager.h"
+#include "core/light_manager.h"
 #include "core/render_entity_manager.h"
 #include "core/scene.h"
 #include "core/service_locator.h"
 #include "game/enemy.h"
+#include "graphics/color.h"
 #include "graphics/debug_layer.h"
 #include "math/transform.h"
 #include "math/utils.h"
@@ -31,7 +33,7 @@ namespace ufps
         Scene &scene,
         const Window &window) -> EnemyHandle
     {
-        const auto &[ps, cm, em, rem, sm] = services<PhysicsSystem, CameraManager, EntityManager, RenderEntityManager, SkeletonManager>();
+        const auto &[ps, cm, em, rem, sm, lm] = services<PhysicsSystem, CameraManager, EntityManager, RenderEntityManager, SkeletonManager, LightManager>();
 
         const auto enemy_camera_handle = cm.insert(
             {{},
@@ -147,6 +149,15 @@ namespace ufps
         }
 
         scene.add(enemy_entity_handle);
+
+        {
+            const auto enemy_light_entity = em.insert({"enemy_light", EntityType::DYNAMIC, {}, {}});
+            const auto light = lm.insert({{}, Color::white(), 1.f, .1f, .1f, 32.f, 5.f});
+            em[enemy_light_entity]->set_light(light);
+
+            enemy_entity->attach_to_bone(enemy_entity->render_entities()[1], "mixamorig:LeftHand", enemy_light_entity);
+            scene.add(enemy_light_entity);
+        }
 
         log::debug("emplacing new enemy");
 
