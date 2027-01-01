@@ -16,6 +16,12 @@ namespace ufps
 
     class AnimationController
     {
+        enum class TransformSource
+        {
+            KEYFRAME,
+            MANUAL,
+        };
+
     public:
         enum class PlayMode
         {
@@ -35,7 +41,11 @@ namespace ufps
             pre(_is_manual)                                                                 //
             pre(std::ranges::size(transforms) == std::ranges::size(_parent_transforms));
 
-        constexpr auto enable_manual() -> void;
+        constexpr auto set_transform(std::size_t index, const Transform &world_transform) -> void //
+            pre(_is_manual)                                                                       //
+            pre(index < std::ranges::size(_parent_transforms));
+
+        constexpr auto enable_manual(const Transform &model) -> void;
 
     private:
         Duration _accumulated;
@@ -46,6 +56,8 @@ namespace ufps
         std::size_t _current_keyframe;
         PlayMode _play_mode;
         bool _is_manual;
+        Transform _world_to_model;
+        std::vector<TransformSource> _transform_source;
     };
 
     constexpr AnimationController::AnimationController(Skeleton const *skeleton, Animation const *animation, PlayMode play_mode)
@@ -64,74 +76,86 @@ namespace ufps
 
     constexpr auto AnimationController::update(Duration delta) -> void
     {
-        if (_is_manual)
-        {
-            return;
-        }
-
         const auto frame_duration = _animation->frame_duration().count();
         const auto keyframes_count = _animation->keyframes_count();
 
-        if (_play_mode == PlayMode::SINGLE && _current_keyframe == keyframes_count - 1zu)
+        if (!_is_manual)
         {
-            return;
-        }
-
-        _accumulated += delta;
-
-        while (_accumulated.count() >= frame_duration)
-        {
-            ++_current_keyframe;
-            _accumulated -= _animation->frame_duration();
-
             if (_play_mode == PlayMode::SINGLE && _current_keyframe == keyframes_count - 1zu)
             {
-                break;
+                return;
             }
 
-            _current_keyframe = (_current_keyframe + 1zu) % keyframes_count;
+            _accumulated += delta;
+
+            while (_accumulated.count() >= frame_duration)
+            {
+                ++_current_keyframe;
+                _accumulated -= _animation->frame_duration();
+
+                if (_play_mode == PlayMode::SINGLE && _current_keyframe == keyframes_count - 1zu)
+                {
+                    break;
+                }
+
+                _current_keyframe = _current_keyframe % keyframes_count;
+            }
         }
 
         const auto next_frame = (_current_keyframe + 1zu) % keyframes_count;
         const auto interp_amount = static_cast<float>(_accumulated.count() / frame_duration);
+        const auto nodes = _skeleton->nodes();
 
-        for (const auto &[index, node] : std::views::enumerate(_skeleton->nodes()) | std::views::drop(1zu))
+        for (const auto &[index, node] : std::views::enumerate(nodes))
         {
-            auto animation_transform = node.bind_local;
+            auto &parent_transform = _parent_transforms[index];
 
-            const auto keyframes = _animation->keyframes(node.name);
-            if (!std::ranges::empty(keyframes))
+            if (_is_manual && _transform_source[index] == TransformSource::MANUAL)
             {
-                const auto num_frames = std::ranges::size(keyframes);
-                if (_current_keyframe < num_frames - 1zu)
+                _transform_source[index] = TransformSource::KEYFRAME;
+            }
+            else if (const auto parent = node.parent; parent)
+            {
+                auto local = node.bind_local;
+                const auto keyframes = _animation->keyframes(node.name);
+
+                if (!std::ranges::empty(keyframes))
                 {
-                    animation_transform = Transform::interpolate(
-                        interp_amount,
-                        keyframes[_current_keyframe].transform,
-                        keyframes[next_frame].transform);
-                }
-                else
-                {
-                    // the percentage of the whole animation in terms of animation->keyframes_count()
-                    const auto animation_pct = _current_keyframe / static_cast<float>(keyframes_count);
-                    // compute the current frame for this channel
-                    const auto current_frame = static_cast<std::size_t>(std::floor(num_frames * animation_pct));
-                    if (current_frame < num_frames - 2zu)
+                    const auto num_frames = std::ranges::size(keyframes);
+                    if (_current_keyframe < num_frames - 1zu)
                     {
-                        animation_transform = Transform::interpolate(
-                            animation_pct,
-                            keyframes[current_frame].transform,
-                            keyframes[current_frame + 1zu].transform);
+                        local = Transform::interpolate(
+                            interp_amount,
+                            keyframes[_current_keyframe].transform,
+                            keyframes[next_frame].transform);
                     }
                     else
                     {
-                        animation_transform = keyframes[current_frame].transform;
+                        // the percentage of the whole animation in terms of animation->keyframes_count()
+                        const auto animation_pct = _current_keyframe / static_cast<float>(keyframes_count);
+                        // compute the current frame for this channel
+                        const auto current_frame = static_cast<std::size_t>(std::floor(num_frames * animation_pct));
+                        if (current_frame < num_frames - 2zu)
+                        {
+                            local = Transform::interpolate(
+                                animation_pct,
+                                keyframes[current_frame].transform,
+                                keyframes[current_frame + 1zu].transform);
+                        }
+                        else
+                        {
+                            local = keyframes[current_frame].transform;
+                        }
                     }
                 }
+                parent_transform = _parent_transforms[*parent] * local;
+            }
+            else
+            {
+                parent_transform = node.bind_local;
             }
 
-            _parent_transforms[index] = _parent_transforms[*node.parent] * animation_transform;
-            _bone_data[index] = _parent_transforms[index] * node.inverse_bind;
+            _bone_data[index] = parent_transform * node.inverse_bind;
         }
     }
 
@@ -156,8 +180,16 @@ namespace ufps
         }
     }
 
-    constexpr auto AnimationController::enable_manual() -> void
+    constexpr auto AnimationController::set_transform(std::size_t index, const Transform &world_transform) -> void
+    {
+        _parent_transforms[index] = _world_to_model * world_transform;
+        _transform_source[index] = TransformSource::MANUAL;
+    }
+
+    constexpr auto AnimationController::enable_manual(const Transform &model) -> void
     {
         _is_manual = true;
+        _world_to_model = Transform::invert(model);
+        _transform_source.assign(std::ranges::size(_parent_transforms), TransformSource::MANUAL);
     }
 }

@@ -362,8 +362,6 @@ namespace ufps
                 continue;
             }
 
-            controller->update(delta);
-
             const auto render_entity = rem[render_entity_handle];
             if (!render_entity)
             {
@@ -402,20 +400,16 @@ namespace ufps
             }
             else if (!std::ranges::empty(ragdoll_rigid_bodies))
             {
-                const auto parent_transforms = controller->parent_transforms();
-                const auto ragdoll_transforms =
-                    std::views::enumerate(ragdoll_rigid_bodies) |
-                    std::views::transform(
-                        [&](const auto &e)
-                        {
-                            const auto &[index, handle] = e;
-                            const auto rb = ps[handle];
-                            return rb ? Transform{Matrix4::invert(_transform)} * rb->transform() : parent_transforms[index];
-                        }) |
-                    std::ranges::to<std::vector>();
-
-                controller->set_parent_transforms(ragdoll_transforms);
+                for (const auto &[index, handle] : std::views::enumerate(ragdoll_rigid_bodies))
+                {
+                    if (const auto rb = ps[handle]; rb)
+                    {
+                        controller->set_transform(index, rb->transform());
+                    }
+                }
             }
+
+            controller->update(delta);
         }
     }
 
@@ -441,6 +435,11 @@ namespace ufps
 
     auto Entity::enable_ragdoll() -> void
     {
+        if (_is_ragdoll)
+        {
+            return;
+        }
+
         _is_ragdoll = true;
 
         auto &ps = service<PhysicsSystem>();
@@ -449,7 +448,7 @@ namespace ufps
         {
             auto &[controller, hit_boxes, ragdoll_rigid_bodies] = animation_data;
             contract_assert(controller);
-            controller->enable_manual();
+            controller->enable_manual(_transform);
 
             for (const auto rb_handle : hit_boxes)
             {
