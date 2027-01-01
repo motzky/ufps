@@ -94,7 +94,6 @@ namespace ufps
         auto transform = this->transform();
 
         transform.position = controller->position();
-        set_transform(transform);
 
         switch (_state)
         {
@@ -148,6 +147,8 @@ namespace ufps
             const auto yaw = std::atan2(current_walk_direction.x, current_walk_direction.z);
             transform.rotation = Quaternion(yaw, 0.f, 0.f);
         }
+
+        set_transform(transform);
 
         if (_health < .25f * _max_health)
         {
