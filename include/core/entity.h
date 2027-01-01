@@ -110,6 +110,8 @@ namespace ufps
 
         auto parent_bone_transforms(RenderEntityHandle handle) const -> std::span<const Transform>;
 
+        auto enable_ragdoll() -> void;
+
     private:
         auto update_transforms(const Transform &local, const Transform &parent) -> void;
         auto set_parent_transform(const Transform &transform) -> void;
@@ -129,6 +131,8 @@ namespace ufps
         CameraHandle _camera;
         std::unordered_map<RenderEntityHandle, AnimationController, SparseSet<RenderEntity>::HandleHash> _animation_controllers;
         std::unordered_map<RenderEntityHandle, std::vector<RigidBodyHandle>, SparseSet<RenderEntity>::HandleHash> _hit_boxes;
+        std::unordered_map<RenderEntityHandle, std::vector<RigidBodyHandle>, SparseSet<RenderEntity>::HandleHash> _ragdoll_rigid_bodies;
+        bool _is_ragdoll;
     };
 
 }

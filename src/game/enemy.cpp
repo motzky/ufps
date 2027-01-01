@@ -101,7 +101,7 @@ namespace ufps
         case IDLE:
             if (_health < _max_health)
             {
-                em[_entity]->play_animation("Armature|Running", AnimationController::PlayMode::LOOP);
+                // em[_entity]->play_animation("Armature|Running", AnimationController::PlayMode::LOOP);
                 _state = ROAMING;
             }
             break;
@@ -166,11 +166,12 @@ namespace ufps
     auto Enemy::hit(const Ray &, const IntersectionResult &) -> void
     {
         _health -= 10.f;
+        enable_ragdoll();
 
-        if (_state == State::ROAMING)
-        {
-            _state = State::AGGRO;
-        }
+        // if (_state == State::ROAMING)
+        // {
+        //     _state = State::AGGRO;
+        // }
     }
 
     auto Enemy::is_dead() const -> bool
@@ -186,5 +187,13 @@ namespace ufps
     auto Enemy::character_controller() -> VirtualCharacterControllerHandle
     {
         return _character_controller_handle;
+    }
+
+    auto Enemy::enable_ragdoll() -> void
+    {
+        auto entity = service<EntityManager>()[_entity];
+        contract_assert(entity);
+
+        entity->enable_ragdoll();
     }
 }

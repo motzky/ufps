@@ -39,6 +39,7 @@ namespace ufps
         auto character_controller() -> VirtualCharacterControllerHandle;
 
         auto is_dead() const -> bool;
+        auto enable_ragdoll() -> void;
 
     private:
         float _max_health;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <ranges>
 #include <span>
 #include <vector>
@@ -30,6 +31,11 @@ namespace ufps
 
         constexpr auto parent_transforms() const -> std::span<const Transform>;
 
+        constexpr auto set_parent_transforms(std::span<const Transform> transforms) -> void //
+            pre(_is_manual);
+
+        constexpr auto enable_manual() -> void;
+
     private:
         Duration _accumulated;
         Skeleton const *_skeleton;
@@ -38,6 +44,7 @@ namespace ufps
         std::vector<Transform> _parent_transforms;
         std::size_t _current_keyframe;
         PlayMode _play_mode;
+        bool _is_manual;
     };
 
     constexpr AnimationController::AnimationController(Skeleton const *skeleton, Animation const *animation, PlayMode play_mode)
@@ -47,7 +54,8 @@ namespace ufps
           _bone_data{std::ranges::size(_skeleton->nodes())},
           _parent_transforms{std::ranges::size(_skeleton->nodes())},
           _current_keyframe{},
-          _play_mode{play_mode}
+          _play_mode{play_mode},
+          _is_manual{false}
     {
         _parent_transforms.front() = _skeleton->nodes()[0zu].bind_local;
         _bone_data[0zu] = _parent_transforms.front() * _skeleton->nodes()[0zu].inverse_bind;
@@ -55,6 +63,10 @@ namespace ufps
 
     constexpr auto AnimationController::update(Duration delta) -> void
     {
+        if (_is_manual)
+        {
+            return;
+        }
 
         const auto frame_duration = _animation->frame_duration().count();
         const auto keyframes_count = _animation->keyframes_count();
@@ -130,5 +142,21 @@ namespace ufps
     constexpr auto AnimationController::parent_transforms() const -> std::span<const Transform>
     {
         return _parent_transforms;
+    }
+
+    constexpr auto AnimationController::set_parent_transforms(std::span<const Transform> transforms) -> void
+    {
+        std::ranges::copy(transforms, std::ranges::begin(_parent_transforms) + 1zu);
+        _bone_data.front() = {};
+
+        for (const auto &[index, node] : std::views::enumerate(_skeleton->nodes()) | std::views::drop(1zu))
+        {
+            _bone_data[index] = _parent_transforms[index] * node.inverse_bind;
+        }
+    }
+
+    constexpr auto AnimationController::enable_manual() -> void
+    {
+        _is_manual = true;
     }
 }
