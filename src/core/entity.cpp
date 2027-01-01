@@ -31,7 +31,8 @@ namespace ufps
           _children{},
           _camera{},
           _animation_data{},
-          _is_ragdoll{false}
+          _is_ragdoll{false},
+          _bone_attachments{}
     {
         _animation_data.insert_range(
             _render_entities |
@@ -238,7 +239,7 @@ namespace ufps
             return;
         }
 
-        auto &&[em, ps, cm, lm] = services<EntityManager, PhysicsSystem, CameraManager, LightManager>();
+        auto &&[em, ps] = services<EntityManager, PhysicsSystem>();
 
         update_transforms(transform, _parent_transform);
 
@@ -257,22 +258,6 @@ namespace ufps
         {
             ps[handle]->set_parent_transform(_transform);
         }
-
-        if (_camera)
-        {
-            const auto camera = cm[_camera];
-            contract_assert(camera);
-
-            camera->set_parent_transform(_transform);
-        }
-
-        if (_light)
-        {
-            const auto light = lm[_light];
-            contract_assert(light);
-
-            light->position = _transform.position;
-        }
     }
 
     auto Entity::update_transforms(const Transform &local, const Transform &parent) -> void
@@ -281,7 +266,7 @@ namespace ufps
         _local_transform = local;
         _parent_transform = parent;
 
-        auto &&[em, ps] = services<EntityManager, PhysicsSystem>();
+        auto &&[em, ps, cm, lm] = services<EntityManager, PhysicsSystem, CameraManager, LightManager>();
 
         for (auto handle : _children)
         {
@@ -298,6 +283,22 @@ namespace ufps
             {
                 rb->set_parent_transform(_transform);
             }
+        }
+
+        if (_camera)
+        {
+            const auto camera = cm[_camera];
+            contract_assert(camera);
+
+            camera->set_parent_transform(_transform);
+        }
+
+        if (_light)
+        {
+            const auto light = lm[_light];
+            contract_assert(light);
+
+            light->position = _transform.position;
         }
     }
 
@@ -351,7 +352,7 @@ namespace ufps
 
     auto Entity::update(Duration delta) -> void
     {
-        const auto &[ps, rem, sm] = services<PhysicsSystem, RenderEntityManager, SkeletonManager>();
+        const auto &[ps, rem, sm, em] = services<PhysicsSystem, RenderEntityManager, SkeletonManager, EntityManager>();
 
         for (auto &[render_entity_handle, animation_data] : _animation_data)
         {
@@ -410,6 +411,21 @@ namespace ufps
             }
 
             controller->update(delta);
+
+            for (const auto &[render_entity_handle, attachment_data] : _bone_attachments)
+            {
+                for (const auto &[bone_index, entity_handle] : attachment_data)
+                {
+                    const auto entity = em[entity_handle];
+                    contract_assert(entity);
+
+                    const auto animation_data = _animation_data.find(render_entity_handle);
+                    contract_assert(animation_data != std::ranges::cend(_animation_data));
+
+                    entity->set_parent_transform(
+                        _transform * animation_data->second.controller->parent_transforms()[bone_index]);
+                }
+            }
         }
     }
 
@@ -460,5 +476,29 @@ namespace ufps
 
             ragdoll_rigid_bodies = std::exchange(hit_boxes, std::vector<RigidBodyHandle>{});
         }
+    }
+
+    auto Entity::attach_to_bone(RenderEntityHandle render_entity_handle, std::string_view bone_name, EntityHandle entity_handle) -> void
+    {
+        const auto &[rem, sm, em] = services<RenderEntityManager, SkeletonManager, EntityManager>();
+
+        const auto render_entity = rem[render_entity_handle];
+        contract_assert(render_entity);
+
+        const auto skeleton = sm[render_entity->skeleton_handle()];
+        contract_assert(skeleton);
+
+        const auto node_index = skeleton->node_index(bone_name);
+        contract_assert(node_index);
+
+        const auto entity = em[entity_handle];
+        contract_assert(entity);
+
+        const auto animation_data = _animation_data.find(render_entity_handle);
+        contract_assert(animation_data != std::ranges::cend(_animation_data));
+
+        entity->set_parent_transform(_transform * animation_data->second.controller->parent_transforms()[*node_index]);
+
+        _bone_attachments[render_entity_handle].emplace_back(*node_index, entity_handle);
     }
 }

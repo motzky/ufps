@@ -112,12 +112,20 @@ namespace ufps
 
         auto enable_ragdoll() -> void;
 
+        auto attach_to_bone(RenderEntityHandle render_entity_handle, std::string_view bone_name, EntityHandle entity_handle) -> void;
+
     private:
         struct AnimationData
         {
             std::optional<AnimationController> controller;
             std::vector<RigidBodyHandle> hit_boxes;
             std::vector<RigidBodyHandle> ragdoll_rigid_bodies;
+        };
+
+        struct BoneAttachmentData
+        {
+            std::size_t bone_index;
+            EntityHandle entity_handle;
         };
 
         auto update_transforms(const Transform &local, const Transform &parent) -> void;
@@ -138,6 +146,7 @@ namespace ufps
         CameraHandle _camera;
         std::unordered_map<RenderEntityHandle, AnimationData, SparseSet<RenderEntity>::HandleHash> _animation_data;
         bool _is_ragdoll;
+        std::unordered_map<RenderEntityHandle, std::vector<BoneAttachmentData>, SparseSet<RenderEntity>::HandleHash> _bone_attachments;
     };
 
 }
