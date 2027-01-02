@@ -44,7 +44,6 @@ namespace ufps
         }
     }
 
-    auto load_texture(ResourceLoader &resource_loader, std::string id, bool is_srgb) -> TextureData;
-    auto load_texture(DataBufferView image_data, bool is_srgb) -> TextureData;
+    auto load_texture(DataBufferView image_data, bool is_srgb) -> std::vector<TextureData>;
 
 }

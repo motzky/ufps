@@ -79,7 +79,7 @@ namespace
                         .is_compressed = false,
                     };
 
-                    return ufps::Texture{color_attachment_texture_data, std::format("{}_{}_texture", name, index), sampler};
+                    return ufps::Texture{{color_attachment_texture_data}, std::format("{}_{}_texture", name, index), sampler};
                 }) |
             std::ranges::to<std::vector>();
 
@@ -101,7 +101,7 @@ namespace
             .is_compressed = false,
         };
 
-        auto depth_texture = ufps::Texture{depth_texture_data, std::format("{}_depth_texture", name), sampler};
+        auto depth_texture = ufps::Texture{{depth_texture_data}, std::format("{}_depth_texture", name), sampler};
         const auto depth_texture_index = texture_manager.add(std::move(depth_texture));
 
         auto fb = ufps::FrameBuffer{
@@ -156,7 +156,7 @@ namespace
         };
 
         auto tex = ufps::Texture{
-            ssao_noise_texture_data,
+            {ssao_noise_texture_data},
             "ssao_noise_texture",
             sampler};
 

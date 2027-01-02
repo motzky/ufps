@@ -426,7 +426,7 @@ namespace ufps
     Game::Game()
         : _window{Window{1920u, 1080u, 0u, 0u}},
           _input_map{},
-          _default_sampler{FilterType::LINEAR,
+          _default_sampler{FilterType::LINEAR_MIPMAP,
                            FilterType::LINEAR,
                            WrapMode::REPEAT,
                            WrapMode::REPEAT,
