@@ -266,6 +266,38 @@ namespace ufps
         return create_rigid_body(rb->description(), handle_pair.entity);
     }
 
+    auto PhysicsSystem::create_constraint(RigidBodyHandle rb1_handle, RigidBodyHandle rb2_handle) -> ConstraintHandle
+    {
+        const auto rb1 = (*this)[rb1_handle];
+        contract_assert(rb1);
+
+        const auto rb2 = (*this)[rb2_handle];
+        contract_assert(rb2);
+
+        auto jolt_ids = std::array<::JPH::BodyID, 2zu>{rb1->native_handle(), rb2->native_handle()};
+
+        const auto &lock_interface = _physics_system.GetBodyLockInterface();
+        auto lock = ::JPH::BodyLockMultiWrite{lock_interface, std::ranges::data(jolt_ids), std::ranges::size(jolt_ids)};
+
+        if (auto *b1 = lock.GetBody(0); b1)
+        {
+            if (auto *b2 = lock.GetBody(1); b2)
+            {
+                auto settings = ::JPH::ConeConstraintSettings{};
+                settings.mHalfConeAngle = .75f;
+                settings.mSpace = ::JPH::EConstraintSpace::LocalToBodyCOM;
+                auto *constraint = settings.Create(*b1, *b2);
+                contract_assert(constraint);
+
+                _physics_system.AddConstraint(static_cast<::JPH::TwoBodyConstraint *>(constraint));
+
+                return _constraints.emplace(constraint);
+            }
+        }
+
+        return {};
+    }
+
     auto PhysicsSystem::remove(RigidBodyHandle handle) -> void
     {
         const auto &rb = (*this)[handle];
@@ -385,6 +417,12 @@ namespace ufps
                     settings,
                     std::addressof(*_debug_renderer),
                     std::addressof(filter));
+            }
+
+            if (should_draw(DebugType::CONSTRAINTS))
+            {
+                _debug_renderer->debug_type = DebugType::CONSTRAINTS;
+                _physics_system.DrawConstraints(std::addressof(*_debug_renderer));
             }
 
             for (auto &controller : _character_controllers.data())

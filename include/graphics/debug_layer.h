@@ -35,6 +35,7 @@ namespace ufps
         CHARACTER_CONTROLLER,
         SKELETON,
         PROP,
+        CONSTRAINTS,
     };
 
     struct CubeData

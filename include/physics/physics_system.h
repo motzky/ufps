@@ -17,6 +17,8 @@
 
 namespace ufps
 {
+    using ConstraintHandle = SparseSet<::JPH::TwoBodyConstraint *>::handle_type;
+
     struct IntersectionResult
     {
         EntityHandle entity;
@@ -52,6 +54,7 @@ namespace ufps
         auto create_meshes(ObjectLayer object_layer, MotionType motion_type, EntityHandle entity_hanlde) -> std::vector<RigidBodyHandle>;
 
         auto create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle;
+        auto create_constraint(RigidBodyHandle rb1, RigidBodyHandle rb2) -> ConstraintHandle;
         auto remove(RigidBodyHandle handle) -> void;
         auto remove(std::span<RigidBodyHandle> handles) -> void;
 
@@ -88,6 +91,7 @@ namespace ufps
         ::JPH::PhysicsSystem _physics_system;
         SparseSet<RigidBody> _rigid_bodies;
         SparseSet<VirtualCharacterController> _character_controllers;
+        SparseSet<::JPH::TwoBodyConstraint *> _constraints;
         std::optional<PhysicsDebugRenderer> _debug_renderer;
         std::unordered_map<MeshView, ::JPH::Ref<::JPH::Shape>> _mesh_shape_cache;
     };
