@@ -54,7 +54,7 @@ namespace ufps
         auto create_meshes(ObjectLayer object_layer, MotionType motion_type, EntityHandle entity_hanlde) -> std::vector<RigidBodyHandle>;
 
         auto create_rigid_body(const RigidBody::Description &description, EntityHandle entity) -> RigidBodyHandle;
-        auto create_constraint(RigidBodyHandle rb1, RigidBodyHandle rb2) -> ConstraintHandle;
+        auto create_constraint(RigidBodyHandle rb1, RigidBodyHandle rb2, const Vector3 &anchor) -> ConstraintHandle;
         auto remove(RigidBodyHandle handle) -> void;
         auto remove(std::span<RigidBodyHandle> handles) -> void;
 

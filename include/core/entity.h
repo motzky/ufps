@@ -9,6 +9,7 @@
 
 #include "animation/animation.h"
 #include "animation/animation_controller.h"
+#include "animation/skeleton.h"
 #include "core/camera_manager.h"
 #include "core/clock.h"
 #include "core/light_manager.h"
@@ -85,7 +86,8 @@ namespace ufps
 
         auto set_ray_intersect_rigid_bodies(std::vector<RigidBodyHandle> handles) -> void;
 
-        auto add_hit_box(RenderEntityHandle handle, std::string_view bone, RigidBodyHandle rigid_body_handle) -> void;
+        auto add_hit_box(std::string_view bone, RigidBodyHandle rigid_body_handle) -> void //
+            pre(_animation_data);
 
         auto rigid_bodies() -> std::span<RigidBodyHandle>;
 
@@ -106,17 +108,22 @@ namespace ufps
 
         auto update(Duration delta) -> void;
 
-        auto bone_data(RenderEntityHandle handle) const -> std::span<const Transform>;
+        auto bone_data() const -> std::span<const Transform>;
 
-        auto parent_bone_transforms(RenderEntityHandle handle) const -> std::span<const Transform>;
+        auto parent_bone_transforms() const -> std::span<const Transform>;
 
-        auto enable_ragdoll() -> void;
+        auto enable_ragdoll() -> void //
+            pre(_animation_data);
 
-        auto attach_to_bone(RenderEntityHandle render_entity_handle, std::string_view bone_name, EntityHandle entity_handle) -> void;
+        auto attach_to_bone(std::string_view bone_name, EntityHandle entity_handle) -> void //
+            pre(_animation_data);
+
+        auto skeleton_handle() const -> SkeletonHandle;
 
     private:
         struct AnimationData
         {
+            SkeletonHandle handle;
             std::optional<AnimationController> controller;
             std::vector<RigidBodyHandle> hit_boxes;
             std::vector<RigidBodyHandle> ragdoll_rigid_bodies;
@@ -144,7 +151,7 @@ namespace ufps
         float _emissive_strength;
         std::vector<EntityHandle> _children;
         CameraHandle _camera;
-        std::unordered_map<RenderEntityHandle, AnimationData, SparseSet<RenderEntity>::HandleHash> _animation_data;
+        std::optional<AnimationData> _animation_data;
         bool _is_ragdoll;
         std::unordered_map<RenderEntityHandle, std::vector<BoneAttachmentData>, SparseSet<RenderEntity>::HandleHash> _bone_attachments;
     };

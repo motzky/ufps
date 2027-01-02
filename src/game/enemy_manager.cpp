@@ -102,49 +102,43 @@ namespace ufps
         //     {"upperarm_r", {1.0f}},
         // };
 
-        for (const auto render_entity_handle : enemy_entity->render_entities())
+        const auto skeleton_handle = enemy_entity->skeleton_handle();
+        const auto skeleton = sm[skeleton_handle];
+        contract_assert(skeleton);
+
+        const auto nodes = skeleton->nodes();
+        const auto parent_transforms = enemy_entity->parent_bone_transforms();
+        const auto &model = enemy_entity->transform();
+
+        auto bind_poses = std::vector<Transform>(std::ranges::size(nodes));
+        bind_poses.front() = nodes.front().bind_local;
+
+        for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
         {
-            const auto render_entity = rem[render_entity_handle];
-            contract_assert(render_entity);
-
-            const auto skeleton_handle = render_entity->skeleton_handle();
-            const auto skeleton = sm[skeleton_handle];
-            contract_assert(skeleton);
-
-            const auto nodes = skeleton->nodes();
-            const auto parent_transforms = enemy_entity->parent_bone_transforms(render_entity_handle);
-            const auto &model = enemy_entity->transform();
-
-            auto bind_poses = std::vector<Transform>(std::ranges::size(nodes));
-            bind_poses.front() = nodes.front().bind_local;
-
-            for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
+            const auto hit_box = hit_boxes.find(node.name);
+            if (hit_box != std::ranges::cend(hit_boxes))
             {
-                const auto hit_box = hit_boxes.find(node.name);
-                if (hit_box != std::ranges::cend(hit_boxes))
-                {
-                    const auto parent_index = *node.parent;
-                    const auto &parent = parent_transforms[parent_index];
-                    bind_poses[index] = parent * node.bind_local;
+                const auto parent_index = *node.parent;
+                const auto &parent = parent_transforms[parent_index];
+                bind_poses[index] = parent * node.bind_local;
 
-                    const auto length = Vector3::distance(parent.position, parent_transforms[index].position);
-                    const auto half = Vector3{.5f * std::max(length, .1f), .5f, .5f};
-                    const auto local = bone_hitbox(parent.position, parent_transforms[index].position);
+                const auto length = Vector3::distance(parent.position, parent_transforms[index].position);
+                const auto half = Vector3{.5f * std::max(length, .1f), .5f, .5f} * hit_box->second;
+                const auto local = bone_hitbox(parent.position, parent_transforms[index].position);
 
-                    const auto rb_handle = ps.create_box(
-                        {.min = -half, .max = half},
-                        (model * local).position,
-                        ObjectLayer::HIT_BOX,
-                        MotionType::STATIC,
-                        enemy_entity_handle);
+                const auto rb_handle = ps.create_box(
+                    {.min = -half, .max = half},
+                    (model * local).position,
+                    ObjectLayer::HIT_BOX,
+                    MotionType::STATIC,
+                    enemy_entity_handle);
 
-                    auto rb = ps[rb_handle];
-                    contract_assert(rb);
+                auto rb = ps[rb_handle];
+                contract_assert(rb);
 
-                    rb->set_parent_transform(model);
-                    rb->set_local_transform(local);
-                    enemy_entity->add_hit_box(render_entity_handle, node.name, rb_handle);
-                }
+                rb->set_parent_transform(model);
+                rb->set_local_transform(local);
+                enemy_entity->add_hit_box(node.name, rb_handle);
             }
         }
 
@@ -155,7 +149,7 @@ namespace ufps
             const auto light = lm.insert({{}, Color::white(), 1.f, .1f, .1f, 32.f, 5.f});
             em[enemy_light_entity]->set_light(light);
 
-            enemy_entity->attach_to_bone(enemy_entity->render_entities()[1], "mixamorig:LeftHand", enemy_light_entity);
+            enemy_entity->attach_to_bone("mixamorig:LeftHand", enemy_light_entity);
             scene.add(enemy_light_entity);
         }
 
@@ -222,7 +216,7 @@ namespace ufps
                         }
 
                         const auto nodes = skeleton->nodes();
-                        auto parent_transforms = entity->parent_bone_transforms(render_entity_handle);
+                        auto parent_transforms = entity->parent_bone_transforms();
 
                         for (const auto &[index, node] : std::views::enumerate(nodes) | std::views::drop(1zu))
                         {

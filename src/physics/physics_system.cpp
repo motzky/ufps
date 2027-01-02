@@ -266,7 +266,7 @@ namespace ufps
         return create_rigid_body(rb->description(), handle_pair.entity);
     }
 
-    auto PhysicsSystem::create_constraint(RigidBodyHandle rb1_handle, RigidBodyHandle rb2_handle) -> ConstraintHandle
+    auto PhysicsSystem::create_constraint(RigidBodyHandle rb1_handle, RigidBodyHandle rb2_handle, const Vector3 &anchor) -> ConstraintHandle
     {
         const auto rb1 = (*this)[rb1_handle];
         contract_assert(rb1);
@@ -285,7 +285,9 @@ namespace ufps
             {
                 auto settings = ::JPH::ConeConstraintSettings{};
                 settings.mHalfConeAngle = .75f;
-                settings.mSpace = ::JPH::EConstraintSpace::LocalToBodyCOM;
+                settings.mSpace = ::JPH::EConstraintSpace::WorldSpace;
+                settings.mPoint1 = to_jolt(anchor);
+                settings.mPoint2 = to_jolt(anchor);
                 auto *constraint = settings.Create(*b1, *b2);
                 contract_assert(constraint);
 
