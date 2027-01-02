@@ -70,8 +70,6 @@ namespace ufps
     {
         const auto mip_count = std::ranges::size(textures);
 
-        log::debug("mip count: {}, width {}, height {}", mip_count, _width, _height);
-
         ::glCreateTextures(GL_TEXTURE_2D, 1, &_handle);
         ::glObjectLabel(GL_TEXTURE, _handle, name.length(), name.data());
 
