@@ -163,10 +163,15 @@ namespace ufps
         }
     }
 
-    auto Enemy::hit(const Ray &, const IntersectionResult &) -> void
+    auto Enemy::hit(const Ray &ray, const IntersectionResult &intersection) -> void
     {
         _health -= 10.f;
         enable_ragdoll();
+
+        const auto rb = service<PhysicsSystem>()[intersection.body];
+        contract_assert(rb);
+
+        rb->apply_impulse(ray.direction * 1000.f, rb->transform().position);
 
         // if (_state == State::ROAMING)
         // {
