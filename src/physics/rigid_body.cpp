@@ -58,6 +58,11 @@ namespace ufps
         return _parent_transform;
     }
 
+    auto RigidBody::warp(const Vector3 &position) -> void
+    {
+        _body_interface->SetPosition(_body_id, to_jolt(position), ::JPH::EActivation::Activate);
+    }
+
     auto RigidBody::apply_impulse(const Vector3 &impulse, const Vector3 &point) -> void
     {
         _body_interface->AddImpulse(_body_id, to_jolt(impulse), to_jolt(point));
