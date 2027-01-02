@@ -115,7 +115,7 @@ namespace ufps
 
         _shoot_timer += delta;
 
-        if (const auto mouse_event = input_map.mouse_event; mouse_event && mouse_event->state() == MouseButtonState::DOWN)
+        if (const auto mouse_event = input_map.mouse_event; mouse_event && mouse_event->button() == MouseButton::LEFT && mouse_event->state() == MouseButtonState::DOWN)
         {
             if (_shoot_timer >= _fire_rate)
             {

@@ -341,7 +341,8 @@ namespace ufps
     {
         auto &io = ::ImGui::GetIO();
 
-        io.AddMouseButtonEvent(0, evt.state() == MouseButtonState::DOWN);
+        const auto imgui_mouse_button = evt.button() == MouseButton::LEFT ? 0 : 1;
+        io.AddMouseButtonEvent(imgui_mouse_button, evt.state() == MouseButtonState::DOWN);
 
         if (!io.WantCaptureMouse)
         {

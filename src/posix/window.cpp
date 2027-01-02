@@ -192,15 +192,27 @@ namespace
             return;
         }
 
-        if (button == GLFW_MOUSE_BUTTON_LEFT)
+        auto mb = ufps::MouseButton{};
+
+        switch (button)
         {
-            auto state = action == GLFW_PRESS ? ufps::MouseButtonState::DOWN : ufps::MouseButtonState::UP;
-
-            double xpos, ypos;
-            glfwGetCursorPos(window, &xpos, &ypos);
-
-            g_event_queue.emplace(ufps::MouseButtonEvent{static_cast<float>(xpos), static_cast<float>(ypos), state});
+        case GLFW_MOUSE_BUTTON_LEFT:
+            mb = ufps::MouseButton::LEFT;
+            break;
+        case GLFW_MOUSE_BUTTON_MIDDLE:
+            mb = ufps::MouseButton::MIDDLE;
+            break;
+        case GLFW_MOUSE_BUTTON_RIGHT:
+            mb = ufps::MouseButton::RIGHT;
+            break;
         }
+
+        auto state = action == GLFW_PRESS ? ufps::MouseButtonState::DOWN : ufps::MouseButtonState::UP;
+
+        double xpos, ypos;
+        glfwGetCursorPos(window, &xpos, &ypos);
+
+        g_event_queue.emplace(ufps::MouseButtonEvent{static_cast<float>(xpos), static_cast<float>(ypos), mb, state});
     }
 
     auto mouse_wheel_callback(GLFWwindow *, double, double ypos) -> void
