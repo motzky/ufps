@@ -6,6 +6,7 @@
 #include "core/gun.h"
 #include "core/scene.h"
 #include "events/input_map.h"
+#include "physics/rigid_body.h"
 #include "physics/virtual_character_controller.h"
 
 namespace ufps
@@ -43,6 +44,8 @@ namespace ufps
         float _yaw;
         float _pitch;
         std::vector<Ray> _bullets_fired;
+        RigidBodyHandle _held_item;
+        bool _prev_right_click;
     };
 
 }

@@ -716,9 +716,9 @@ namespace ufps
     {
         const auto &[em, ps, pm, am, dl] = services<EntityManager, PhysicsSystem, ParticleManager, AudioManager, DebugLayer>();
 
-        ps.draw_debug(_view_actor->transform().position, _show_debug_ui);
-
         _update_actor->update(_delta);
+
+        ps.draw_debug(_view_actor->transform().position, _show_debug_ui);
 
         auto fire_cone = _player_actor->gun().fire_cone();
         auto fire_cone_color = Color::white();
@@ -735,6 +735,11 @@ namespace ufps
                 if (rb && rb->object_layer() == ObjectLayer::HIT_BOX)
                 {
                     fire_cone_color = Color::red();
+                }
+
+                if (rb && rb->object_layer() == ObjectLayer::PROP && gun_ray_intersection->distance < 5.f)
+                {
+                    fire_cone_color = Color::blue();
                 }
 
                 fire_cone.extent = Vector3::normalize(fire_cone.extent) * (gun_ray_intersection->distance * .99f);

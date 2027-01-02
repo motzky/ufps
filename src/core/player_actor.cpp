@@ -16,6 +16,7 @@
 #include "math/spring.h"
 #include "math/transform.h"
 #include "math/vector3.h"
+#include "physics/physics_layers.h"
 
 using namespace std::literals;
 
@@ -82,7 +83,9 @@ namespace ufps
           _scene{scene},
           _walk_sound_timer{},
           _yaw{std::numbers::pi_v<float>},
-          _pitch{}
+          _pitch{},
+          _held_item{},
+          _prev_right_click{false}
     {
         service<CameraHandle>() = _camera;
     }
@@ -147,6 +150,53 @@ namespace ufps
         set_transform(new_transform);
 
         _bullets_fired = _gun.update_bullets(delta, _input_map, *camera);
+
+        const auto right_click_pressed = _input_map.mouse_event &&
+                                         _input_map.mouse_event->button() == MouseButton::RIGHT &&
+                                         _input_map.mouse_event->state() == MouseButtonState::DOWN &&
+                                         !_prev_right_click;
+
+        if (_held_item)
+        {
+            const auto rb = ps[_held_item];
+            contract_assert(rb);
+
+            rb->warp(camera->position() + (camera->direction() * 2.f));
+
+            if (_input_map.mouse_event->button() == MouseButton::LEFT &&
+                _input_map.mouse_event->state() == MouseButtonState::DOWN)
+            {
+                rb->set_state(ObjectLayer::PROP, MotionType::DYNAMIC);
+                rb->apply_impulse(camera->direction() * 75.f, rb->transform().position);
+                _held_item = {};
+            }
+            else if (right_click_pressed)
+            {
+                rb->set_state(ObjectLayer::PROP, MotionType::DYNAMIC);
+                _held_item = {};
+            }
+        }
+        else
+        {
+            if (right_click_pressed)
+            {
+                const auto ray = Ray{camera->position(), camera->direction()};
+                if (const auto intersection = ps.cast_ray(ray); intersection)
+                {
+                    if (intersection->distance < 5.f)
+                    {
+                        if (const auto rb = ps[intersection->body]; rb)
+                        {
+                            if (rb->object_layer() == ObjectLayer::PROP)
+                            {
+                                rb->set_state(ObjectLayer::PROP, MotionType::STATIC);
+                                _held_item = intersection->body;
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     auto PlayerActor::yield_bullets_fired() -> std::vector<Ray>
